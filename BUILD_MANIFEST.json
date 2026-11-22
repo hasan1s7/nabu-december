@@ -1,7 +1,7 @@
 {
   "acceptanceBoundary": "Build identity does not establish release acceptance.",
   "applicationVersion": "1.18.0",
-  "buildId": "nabu-1.18.0-lexama-open-dictionary-candidate-60c84d6b1e8a-86e2cf2d6079",
+  "buildId": "nabu-1.18.0-lexama-open-dictionary-candidate-84e89dc91f2b-deb7e2629c0a",
   "channel": "lexama-open-dictionary-candidate",
   "files": {
     ".dockerignore": "c691bdbcec893625af8e33356004316a82580d879bdcd9b7f48a1f6b97958231",
@@ -9,6 +9,7 @@
     ".env.local.example": "7b4875ff026f766ebc0bde65a180109085725ef3e9d3915d2eac24616812c5b4",
     ".python-version": "e72b03ed5b70312f2782f2b05055c55b24670e126d50e24c4f2c559bf288f810",
     "Dockerfile": "5d4a745972b1b900f54f61f31368fc0cef873d3cf5a8ee3420383ab479025087",
+    "Download-Dictionaries.cmd": "557c925028ac800364c027fbdf7b414767fab1dba4238f7679e3b7505c054078",
     "Start-Nabu.cmd": "e110b0b63dbe4729bf4f60c4c9038075651aa2be04babdeb4213bd087d6bffe4",
     "Start-Nabu.command": "7aaab54a1d406a8ca30518682becdb9814d0d6d72ef0950b99e9ad27caaff27e",
     "about.css": "efb8ca5d1250504f917dd60e1bc0df0d48ed7fda4326c4ac58cee2433df273c2",
@@ -459,6 +460,7 @@
     "tests/test_lexa_structure.py": "cd8df4f9e50e55122a7a4369fc461cab9f81dde32c2d5d2fd661340308b1c96b",
     "tests/test_lexama.py": "cf65040adaa726c28d350e501e4cf3854e3847e3a486118e081f8e584c4c1d05",
     "tests/test_lexama_composition.py": "0281e37cdac613113afce5c88385c6ab0c5c399214995747e9c594efa8c4467c",
+    "tests/test_lexama_distribution.py": "200073fc8a1dad856bc122af8b378c69a4a040b7dae5384826c89bbf40d67b00",
     "tests/test_lexama_performance.py": "eb036da041bdf39b5f46cf0ca77199b5e9bff7cbc08bdbc4d1e204d44038506f",
     "tests/test_local_launcher.py": "f9ea76d2bb3de37c43e43afcb05975913ff736b3e059e0059bc5becc9258d055",
     "tests/test_meaning_tools.py": "cfc1e4eb7587145ad78ac14420f9018c0241d9d3318ae5a7ad46a2384915f0a6",
@@ -535,6 +537,7 @@
     "tools/demo_research_backend.py": "1e5fb59174ffcc1faeb746ec106996d7a154951d3cdd5ae631859f0860b182c8",
     "tools/demo_support_cycle.mjs": "8000033cd0067e0d0f5864d5b4a022193c15d5cb976787b7593c5fe9c252950c",
     "tools/desktop_browser_acceptance.py": "45b3c6d753681cb15d5404355bebf29c5011cd22c95fcd930c86fd58537bff04",
+    "tools/download_lexama_dictionary.py": "7a18f7fc0ba2e497fed5054e631845bcf7a01db7a4ee3fa03d9cd9595f3d1a92",
     "tools/evaluate_arabic_mdl.py": "3aee7f1191a551ef3ebd962c4c1b8aaddc220220b9b8f9b0561fa1a7d90bc4e4",
     "tools/evaluate_days23.mjs": "4b2853fbc6b1affb5ed0d0ec3b6e9234d4fe023cb5e207008641211cfed418a2",
     "tools/evaluate_evidence.mjs": "e80e76da10e5d4173e74b45556457a537e74e7ac8371053924da2f3978973b05",
@@ -598,11 +601,11 @@
     "lexaState": 3,
     "sqliteUserVersion": 4
   },
-  "sourceBranch": "work/lexama-open-dictionary",
-  "sourceCommit": "60c84d6b1e8a1283a233ddb58d94744851ea8b4a",
+  "sourceBranch": "main",
+  "sourceCommit": "84e89dc91f2b1ccd9137f7d70921c1ed4aeae5c5",
   "sourceDirtyAtBuild": false,
-  "sourceFileCount": 581,
-  "sourceFingerprint": "86e2cf2d607976a834fa2859d0363812d90b18a26e63ea1a48ec7738cb261a8e",
+  "sourceFileCount": 584,
+  "sourceFingerprint": "deb7e2629c0a3c9f4d1b3ca75da5a84b0db6812d17b7f7a99085a9b3ea6906fe",
   "targetRelease": "1.18.1",
   "workingTreeDirtyAtBuild": false
 }
