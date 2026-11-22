@@ -1,1 +1,0 @@
-{"transport": "real-loopback-HTTP", "operations": 25, "checks": {"retryIdempotent": true, "posteriorReplay": true, "zeroBudgetCancelled": true, "requestedHelpSeparatedFromPractice": true, "originalCircuitResponsesUnmodified": true, "savedSourceAndPositionRecovered": true}, "humanParticipants": 0, "output": "docs/research-integration/http-demo-first.json"}

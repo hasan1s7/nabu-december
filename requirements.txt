@@ -1,7 +1,0 @@
-fastapi==0.165.0
-# Pin the patched framework dependency; do not resolve an older vulnerable release.
-starlette==1.6.0
-uvicorn==0.48.0
-httpx==0.28.1
-boto3==1.43.18
-cryptography==50.0.0

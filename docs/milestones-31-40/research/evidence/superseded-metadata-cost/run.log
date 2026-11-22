@@ -1,9 +1,0 @@
-Running review-study
-review-study: executed
-Running representation
-representation: executed
-Running planning
-planning: executed
-Running arabic
-arabic: executed
-{"status": "executed-with-external-acceptance-unresolved", "sourceInputsUnchangedDuringRun": true, "milestonesExecuted": ["review-study", "representation", "planning", "arabic"], "inputFingerprint": "d7e3d94affcf572a426f3045e0a6064e3ad9f620bda2e863dca114b82c9a5ecb"}

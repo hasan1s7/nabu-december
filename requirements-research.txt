@@ -1,5 +1,0 @@
-# Reproduces the November 19 sources and the new offline sensitivity studies.
-# Runtime inference and production APIs do not import these scientific packages.
-numpy==2.3.5
-scipy==1.17.0
-matplotlib==3.10.8

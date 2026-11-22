@@ -1,2 +1,0 @@
-usage: local_http_smoke.py [-h] [--output OUTPUT]
-local_http_smoke.py: error: Choose a new output path; prior integration evidence is not overwritten.

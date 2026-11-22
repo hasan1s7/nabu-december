@@ -1,3 +1,0 @@
-# Preserved first integration attempt
-
-All gates except Python collection passed. Pytest imported two byte-preserved archived copies of reads_stress_test.py as test modules and stopped with an import-file mismatch before the maintained Python suite ran. These archives execute the original experiment on import. The fix declares testpaths = tests in pytest.ini; all maintained regression tests are in that directory. The source fingerprint was unchanged during this failed attempt. This directory was renamed from final-verification after completion; original commands and receipts are unedited. The subsequent corrected full run uses a fresh final-verification directory.

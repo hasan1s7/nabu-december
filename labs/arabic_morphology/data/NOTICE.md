@@ -1,7 +1,0 @@
-# Arabic PUD attribution
-
-The derived data file `lexicon.json` and the optional source in the delivery’s Reproduction folder are available under CC BY-SA 3.0. The software in this lab and its original lexical entries use the Nabu repository’s MIT license. The bundled upstream README and license give the full credits and terms. [Treebank](https://universaldependencies.org/treebanks/ar_pud/index.html) · [Data license](https://creativecommons.org/licenses/by-sa/3.0/)
-
-The Arabic Parallel Universal Dependencies treebank credits Hans Uszkoreit, Vivien Macketanz, Aljoscha Burchardt, Kim Harris, Katrin Marheinecke, Slav Petrov, Tolga Kayadelen, Mohammed Attia, Ali Elkahky, Zhuoran Yu, Emily Pitler, Saran Lertpradit, Luma Ateyah, Martin Popel, Daniel Zeman, Nizar Habash and Dima Taji. The treebank documentation describes professional translation, annotation and conversion. It identifies the lemmas as automatically assigned. [Upstream README](PUD-UPSTREAM.md)
-
-The lab compiled a derivative of the pinned Arabic CoNLL-U file with SHA-256 `befc6dd18b5b8803644ae8208e2e5f52c0957a36437627c05110914ec42281a3`. Corpus rows were grouped by document and the predetermined evaluation bucket was excluded from extraction. The compiler retained attested singular stems, plural allomorphs and spelling–lemma–part-of-speech triples. Compatible vocalized verb entries supplied proposed sound-root paradigms. No sentences were edited in the included source corpus. [Compiler](../corpus.py)

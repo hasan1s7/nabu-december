@@ -1,9 +1,0 @@
-javascript: passed
-extension_assets: passed
-packaged_runtime: passed
-baseline_http: passed
-recovery: passed
-beta_matrix: passed
-dom: passed
-python: passed
-{"softwareStatus": "passed", "sourceUnchangedDuringRun": true, "output": "/workspace/scratch/b017a2e1f0f3/evidence-phase3/final-gates-01/results.json"}
