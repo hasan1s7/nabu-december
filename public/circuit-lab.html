@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Nabu · Circuit inspector</title>
+  <link rel="stylesheet" href="./circuit-lab.css">
+  <script type="module" src="./circuit-lab.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#workspace">Skip to inspector</a>
+  <main>
+    <header class="page-header">
+      <div><p class="eyebrow">Nabu · Internal research tool</p><h1>Circuit inspector</h1><p class="intro">Follow a source through its card, evidence and next-step decision.</p></div>
+      <a class="back-link" href="./">Back to Nabu</a>
+    </header>
+    <div class="notice"><strong>Provisional model. Shadow mode by default.</strong> This inspector reads your actual account. It does not invent responses, administer an exercise, or establish a learning gain.</div>
+    <section class="session-bar" aria-label="Account session">
+      <p id="session-label">Checking your session…</p>
+      <div class="actions"><button id="session-refresh" type="button">Check session</button><button id="logout" type="button" hidden>Sign out</button></div>
+    </section>
+    <p id="status" class="status" role="status" aria-live="polite"></p>
+    <p id="error" class="error" role="alert" hidden></p>
+    <section id="signin" class="panel" hidden>
+      <h2>Sign in to inspect your circuit</h2>
+      <p>Use your existing Nabu account on this server. Account data stays separate from device-only guest data.</p>
+      <form id="signin-form" class="form-grid">
+        <label>Handle<input id="handle" name="handle" autocomplete="username" required maxlength="64"></label>
+        <label>Password<input id="password" name="password" type="password" autocomplete="current-password" required></label>
+        <button class="primary" type="submit">Sign in</button>
+      </form>
+      <p class="muted">Need an account? <a href="./">Open Nabu</a> to register.</p>
+    </section>
+    <div id="workspace" tabindex="-1" hidden>
+      <div class="columns">
+        <section class="panel" aria-labelledby="source-heading">
+          <div class="section-heading"><h2 id="source-heading">1. Choose a source</h2><span class="badge">No fabricated evidence</span></div>
+          <label>Source language<select id="language"></select></label>
+          <label>Authored catalogue<select id="source"><option value="">Choose a source</option></select></label>
+          <p id="source-note" class="muted">The catalogue lists its available task coverage.</p>
+          <button id="load-source" class="primary" type="button">Inspect this source</button>
+          <details class="intake-details"><summary>Bring your own text</summary>
+            <form id="intake-form">
+              <label>Title<input id="source-title" name="title" maxlength="100" required></label>
+              <label>Text<textarea id="source-text" name="text" rows="5" maxlength="20000" dir="auto" required></textarea></label>
+              <p class="muted">Optionally highlight a word or phrase inside the text box before creating the source. Its range is kept with the full passage.</p>
+              <p class="muted">Pasted text keeps its source identity. It does not receive an invented meaning or scoring rubric.</p>
+              <button type="submit">Create source</button>
+            </form>
+          </details>
+        </section>
+        <section class="panel" aria-labelledby="context-heading">
+          <h2 id="context-heading">2. Set the decision context</h2>
+          <label>Immediate goal<select id="goal"><option value="understand">Understand this piece</option><option value="practice">Practice this material</option><option value="browse">Browse without practice</option></select></label>
+          <fieldset class="check-group"><legend>Current opportunity</legend>
+            <label><input id="boundary" type="checkbox" checked> At a natural boundary</label>
+            <label><input id="busy" type="checkbox"> Learner is busy (explicit setting)</label>
+            <label><input id="requested" type="checkbox"> Learner requested help</label>
+          </fieldset>
+          <label>Requested action<select id="requested-action" disabled><option value="">Any eligible help</option><option value="hint">Hint</option><option value="explain">Explanation</option><option value="save">Save suggestion</option><option value="recognition">Recognition check</option><option value="recall">Recall check</option><option value="bridge">Authored bridge</option></select></label>
+          <p class="muted">Requested versus unsolicited mode stays fixed while a proposal is pending. Cancel it to change that mode.</p>
+          <fieldset class="check-group directions"><legend>Selected directions</legend>
+            <label><input type="checkbox" name="direction" value="reading" checked> Reading</label>
+            <label><input type="checkbox" name="direction" value="listening"> Listening</label>
+            <label><input type="checkbox" name="direction" value="writing"> Writing</label>
+            <label><input type="checkbox" name="direction" value="speaking"> Speaking</label>
+          </fieldset>
+          <p class="muted">Directions apply after saving the account preferences below. The snapshot records the directions actually used.</p>
+          <button id="refresh-snapshot" type="button" disabled>Refresh decision</button>
+        </section>
+      </div>
+      <section class="panel" aria-labelledby="preferences-heading">
+        <details><summary id="preferences-heading">Interruption preferences</summary>
+          <form id="preferences-form">
+            <div class="check-group"><label><input id="unsolicited" type="checkbox"> Allow unsolicited proposals</label><label><input id="allow-audio" type="checkbox"> Audio is available and allowed</label></div>
+            <div class="form-grid limits"><label>Maximum proposals per session<input id="max-count" type="number" min="0" max="100" step="1" value="3" required></label><label>Estimated seconds per session<input id="max-seconds" type="number" min="0" max="36000" step="1" value="120" required></label><label>Minimum gap (seconds)<input id="min-gap" type="number" min="0" max="86400" step="0.001" value="120" required></label></div>
+            <p class="muted">These are account preferences, not measured cognitive costs. Save also stores the selected goal and directions. Requested help is evaluated separately from unsolicited burden.</p>
+            <p class="muted">Per-session limits use this page's declared session ID. The minimum gap still applies across sessions. Seconds are scheduling estimates, not measured attention or time spent.</p>
+            <button type="submit">Save preferences</button><span id="preferences-version" class="muted"></span>
+          </form>
+        </details>
+      </section>
+      <section id="snapshot-panel" class="panel" aria-labelledby="snapshot-heading" hidden>
+        <div class="section-heading"><h2 id="snapshot-heading">3. Inspect the current circuit</h2><span id="snapshot-version" class="badge"></span></div>
+        <div id="common-card"></div>
+        <div class="actions"><button id="keep-practice" type="button">Keep for practice</button><button id="keep-reference" type="button">Keep as reference</button></div>
+        <p id="keep-note" class="muted">Keeping is personal. Private selections must fit the existing 600 UTF-16-unit saved excerpt limit.</p>
+        <h3>Visible ladder</h3><p class="muted">Demonstrated contexts, same-day practice and delayed retention stay separate. An encounter is not a successful response.</p>
+        <div id="ladder" class="table-scroll"></div>
+        <h3>Current recommendation</h3><div id="recommendation" class="recommendation"></div>
+        <details><summary>All candidates and their reasons</summary><div id="candidates" class="table-scroll"></div></details>
+        <details><summary>Uncertain learner estimates</summary><div id="belief"></div></details>
+        <details><summary>Complete snapshot and evidence references</summary><pre id="snapshot-json"></pre></details>
+      </section>
+      <section class="panel" aria-labelledby="lifecycle-heading">
+        <h2 id="lifecycle-heading">4. Prepare, reconsider, record</h2>
+        <p>Both choices use the prepared candidate menu. Change context above, then evaluate again to see why the recommendation changes.</p>
+        <label>Mode<select id="mode"><option value="shadow">Shadow — evaluate without charging burden</option><option value="live">Live proposal receipt — applies delivery gates and burden</option></select></label>
+        <p class="muted">A delivery timestamp records the committed command. It does not prove that an exercise appeared or received attention. This inspector does not display an exercise in the main Nabu reader.</p>
+        <div class="actions"><button id="prepare" class="primary" type="button" disabled>Prepare from current source</button><button id="evaluate" type="button" disabled>Reconsider now</button><button id="deliver" type="button" disabled>Record delivery proposal</button><button id="cancel" type="button" disabled>Cancel pending proposal</button></div>
+        <p id="intervention-label" class="muted">No proposal prepared.</p>
+        <div id="lifecycle-result"></div>
+        <div class="actions"><button id="replay" type="button" disabled>Replay recorded decision</button><button id="refresh-intervention" type="button" disabled>Refresh proposal record</button></div>
+        <details id="replay-details" hidden><summary>Replay result</summary><pre id="replay-json"></pre></details>
+      </section>
+      <section class="panel export-panel" aria-labelledby="export-heading">
+        <div><h2 id="export-heading">Account export</h2><p class="muted">Download your circuit records for inspection. The file may contain your private source text and evidence.</p></div><button id="export" type="button">Download circuit JSON</button>
+      </section>
+    </div>
+    <footer>Internal inspector · Existing Nabu routes are unchanged · Scores are provisional predictions or named rules, never measured learning gains.</footer>
+  </main>
+</body>
+</html>

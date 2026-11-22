@@ -1,0 +1,1409 @@
+{
+  "schemaVersion": 1,
+  "version": "lexama-pieces/1",
+  "reviewStatus": "authored-unreviewed",
+  "assessmentEvidenceCreated": false,
+  "packs": [
+    {
+      "id": "en-pieces",
+      "language": "en",
+      "title": "Prefixes & suffixes",
+      "kind": "join",
+      "note": "These are two declared lexical combinations, not a rule for attaching any affix.",
+      "reviewStatus": "authored-unreviewed",
+      "pieces": [
+        {
+          "id": "un",
+          "text": "un",
+          "label": "negative prefix"
+        },
+        {
+          "id": "help",
+          "text": "help",
+          "label": "base"
+        },
+        {
+          "id": "ful",
+          "text": "ful",
+          "label": "adjective suffix"
+        }
+      ],
+      "recipes": [
+        {
+          "id": "helpful",
+          "order": [
+            "help",
+            "ful"
+          ],
+          "output": "helpful",
+          "meaning": "giving help",
+          "explanation": "The base and suffix join without a spelling change.",
+          "links": [
+            {
+              "pieceIds": [
+                "help"
+              ],
+              "spans": [
+                [
+                  0,
+                  4
+                ]
+              ]
+            },
+            {
+              "pieceIds": [
+                "ful"
+              ],
+              "spans": [
+                [
+                  4,
+                  7
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "unhelpful",
+          "order": [
+            "un",
+            "help",
+            "ful"
+          ],
+          "output": "unhelpful",
+          "meaning": "not helpful",
+          "explanation": "The negative prefix comes before the base and suffix.",
+          "links": [
+            {
+              "pieceIds": [
+                "un"
+              ],
+              "spans": [
+                [
+                  0,
+                  2
+                ]
+              ]
+            },
+            {
+              "pieceIds": [
+                "help"
+              ],
+              "spans": [
+                [
+                  2,
+                  6
+                ]
+              ]
+            },
+            {
+              "pieceIds": [
+                "ful"
+              ],
+              "spans": [
+                [
+                  6,
+                  9
+                ]
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ar-pieces",
+      "language": "ar",
+      "title": "A root inside a pattern",
+      "kind": "template",
+      "note": "Root and pattern contribute to the same stem. These declared words do not license arbitrary roots or meanings.",
+      "reviewStatus": "authored-unreviewed",
+      "pieces": [
+        {
+          "id": "ktb",
+          "text": "ك · ت · ب",
+          "label": "writing root"
+        },
+        {
+          "id": "drs",
+          "text": "د · ر · س",
+          "label": "studying root"
+        },
+        {
+          "id": "past",
+          "text": "فَعَلَ",
+          "label": "active perfect pattern"
+        },
+        {
+          "id": "agent",
+          "text": "فَاعِل",
+          "label": "active-participle pattern"
+        }
+      ],
+      "recipes": [
+        {
+          "id": "wrote",
+          "order": [
+            "ktb",
+            "past"
+          ],
+          "output": "كَتَبَ",
+          "meaning": "he wrote",
+          "explanation": "The root fills the three consonant positions; the pattern supplies the vowels.",
+          "links": [
+            {
+              "pieceIds": [
+                "ktb"
+              ],
+              "spans": [
+                [
+                  0,
+                  1
+                ],
+                [
+                  2,
+                  3
+                ],
+                [
+                  4,
+                  5
+                ]
+              ]
+            },
+            {
+              "pieceIds": [
+                "past"
+              ],
+              "spans": [
+                [
+                  1,
+                  2
+                ],
+                [
+                  3,
+                  4
+                ],
+                [
+                  5,
+                  6
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "studied",
+          "order": [
+            "drs",
+            "past"
+          ],
+          "output": "دَرَسَ",
+          "meaning": "he studied",
+          "explanation": "The same declared pattern combines with a different root.",
+          "links": [
+            {
+              "pieceIds": [
+                "drs"
+              ],
+              "spans": [
+                [
+                  0,
+                  1
+                ],
+                [
+                  2,
+                  3
+                ],
+                [
+                  4,
+                  5
+                ]
+              ]
+            },
+            {
+              "pieceIds": [
+                "past"
+              ],
+              "spans": [
+                [
+                  1,
+                  2
+                ],
+                [
+                  3,
+                  4
+                ],
+                [
+                  5,
+                  6
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "writer",
+          "order": [
+            "ktb",
+            "agent"
+          ],
+          "output": "كَاتِب",
+          "meaning": "writer / writing (active participle)",
+          "explanation": "The long vowel and internal short vowel are supplied by the pattern.",
+          "links": [
+            {
+              "pieceIds": [
+                "ktb"
+              ],
+              "spans": [
+                [
+                  0,
+                  1
+                ],
+                [
+                  3,
+                  4
+                ],
+                [
+                  5,
+                  6
+                ]
+              ]
+            },
+            {
+              "pieceIds": [
+                "agent"
+              ],
+              "spans": [
+                [
+                  1,
+                  3
+                ],
+                [
+                  4,
+                  5
+                ]
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "zh-CN-pieces",
+      "language": "zh-CN",
+      "title": "Character-based compounds",
+      "kind": "join",
+      "note": "Characters, morphemes and words are different units. These are two fixed lexical compounds.",
+      "reviewStatus": "authored-unreviewed",
+      "pieces": [
+        {
+          "id": "learn",
+          "text": "学",
+          "label": "learning-related component"
+        },
+        {
+          "id": "person",
+          "text": "生",
+          "label": "component in student"
+        },
+        {
+          "id": "school",
+          "text": "校",
+          "label": "school-related component"
+        }
+      ],
+      "recipes": [
+        {
+          "id": "student",
+          "order": [
+            "learn",
+            "person"
+          ],
+          "output": "学生",
+          "meaning": "student",
+          "explanation": "These components form the lexical word for student.",
+          "links": [
+            {
+              "pieceIds": [
+                "learn"
+              ],
+              "spans": [
+                [
+                  0,
+                  1
+                ]
+              ]
+            },
+            {
+              "pieceIds": [
+                "person"
+              ],
+              "spans": [
+                [
+                  1,
+                  2
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "school",
+          "order": [
+            "learn",
+            "school"
+          ],
+          "output": "学校",
+          "meaning": "school",
+          "explanation": "These components form the lexical word for school.",
+          "links": [
+            {
+              "pieceIds": [
+                "learn"
+              ],
+              "spans": [
+                [
+                  0,
+                  1
+                ]
+              ]
+            },
+            {
+              "pieceIds": [
+                "school"
+              ],
+              "spans": [
+                [
+                  1,
+                  2
+                ]
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fr-pieces",
+      "language": "fr",
+      "title": "When pieces fuse",
+      "kind": "fusion",
+      "note": "Definite noun phrases in these recipes. The spelling du has other analyses in other contexts.",
+      "reviewStatus": "authored-unreviewed",
+      "pieces": [
+        {
+          "id": "de",
+          "text": "de",
+          "label": "of / from"
+        },
+        {
+          "id": "a",
+          "text": "à",
+          "label": "to / at"
+        },
+        {
+          "id": "le",
+          "text": "le",
+          "label": "definite article"
+        },
+        {
+          "id": "book",
+          "text": "livre",
+          "label": "book"
+        },
+        {
+          "id": "market",
+          "text": "marché",
+          "label": "market"
+        }
+      ],
+      "recipes": [
+        {
+          "id": "book",
+          "order": [
+            "de",
+            "le",
+            "book"
+          ],
+          "output": "du livre",
+          "meaning": "of / from the book",
+          "explanation": "de + le is written du; the noun remains a separate word.",
+          "links": [
+            {
+              "pieceIds": [
+                "de",
+                "le"
+              ],
+              "spans": [
+                [
+                  0,
+                  2
+                ]
+              ]
+            },
+            {
+              "pieceIds": [
+                "book"
+              ],
+              "spans": [
+                [
+                  3,
+                  8
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "market",
+          "order": [
+            "a",
+            "le",
+            "market"
+          ],
+          "output": "au marché",
+          "meaning": "to / at the market",
+          "explanation": "à + le is written au in this declared phrase.",
+          "links": [
+            {
+              "pieceIds": [
+                "a",
+                "le"
+              ],
+              "spans": [
+                [
+                  0,
+                  2
+                ]
+              ]
+            },
+            {
+              "pieceIds": [
+                "market"
+              ],
+              "spans": [
+                [
+                  3,
+                  9
+                ]
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ru-pieces",
+      "language": "ru",
+      "title": "Diminutive & plural",
+      "kind": "join",
+      "note": "The isolated plural form does not determine its grammatical case.",
+      "reviewStatus": "authored-unreviewed",
+      "pieces": [
+        {
+          "id": "house",
+          "text": "дом",
+          "label": "house"
+        },
+        {
+          "id": "small",
+          "text": "ик",
+          "label": "diminutive suffix"
+        },
+        {
+          "id": "plural",
+          "text": "и",
+          "label": "plural ending"
+        }
+      ],
+      "recipes": [
+        {
+          "id": "small",
+          "order": [
+            "house",
+            "small"
+          ],
+          "output": "домик",
+          "meaning": "small house",
+          "explanation": "The diminutive suffix follows the base.",
+          "links": [
+            {
+              "pieceIds": [
+                "house"
+              ],
+              "spans": [
+                [
+                  0,
+                  3
+                ]
+              ]
+            },
+            {
+              "pieceIds": [
+                "small"
+              ],
+              "spans": [
+                [
+                  3,
+                  5
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "plural",
+          "order": [
+            "house",
+            "small",
+            "plural"
+          ],
+          "output": "домики",
+          "meaning": "small houses",
+          "explanation": "The plural ending follows the diminutive stem.",
+          "links": [
+            {
+              "pieceIds": [
+                "house"
+              ],
+              "spans": [
+                [
+                  0,
+                  3
+                ]
+              ]
+            },
+            {
+              "pieceIds": [
+                "small"
+              ],
+              "spans": [
+                [
+                  3,
+                  5
+                ]
+              ]
+            },
+            {
+              "pieceIds": [
+                "plural"
+              ],
+              "spans": [
+                [
+                  5,
+                  6
+                ]
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "es-pieces",
+      "language": "es",
+      "title": "Pronouns & written accents",
+      "kind": "rewrite",
+      "note": "These are affirmative familiar singular commands with attached pronouns.",
+      "reviewStatus": "authored-unreviewed",
+      "pieces": [
+        {
+          "id": "give",
+          "text": "da",
+          "label": "give"
+        },
+        {
+          "id": "me",
+          "text": "me",
+          "label": "to me"
+        },
+        {
+          "id": "it",
+          "text": "lo",
+          "label": "it"
+        }
+      ],
+      "recipes": [
+        {
+          "id": "give",
+          "order": [
+            "give",
+            "me"
+          ],
+          "output": "dame",
+          "meaning": "give me",
+          "explanation": "The pronoun joins directly to this verb form.",
+          "links": [
+            {
+              "pieceIds": [
+                "give"
+              ],
+              "spans": [
+                [
+                  0,
+                  2
+                ]
+              ]
+            },
+            {
+              "pieceIds": [
+                "me"
+              ],
+              "spans": [
+                [
+                  2,
+                  4
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "give-it",
+          "order": [
+            "give",
+            "me",
+            "it"
+          ],
+          "output": "dámelo",
+          "meaning": "give it to me",
+          "explanation": "Adding the second pronoun requires a written accent on dá in the complete word.",
+          "links": [
+            {
+              "pieceIds": [
+                "give"
+              ],
+              "spans": [
+                [
+                  0,
+                  2
+                ]
+              ]
+            },
+            {
+              "pieceIds": [
+                "me"
+              ],
+              "spans": [
+                [
+                  2,
+                  4
+                ]
+              ]
+            },
+            {
+              "pieceIds": [
+                "it"
+              ],
+              "spans": [
+                [
+                  4,
+                  6
+                ]
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "de-pieces",
+      "language": "de",
+      "title": "Connected across a sentence",
+      "kind": "discontinuous",
+      "note": "A related verb particle can be separated in a clause. Spaces and finite inflection matter.",
+      "reviewStatus": "authored-unreviewed",
+      "pieces": [
+        {
+          "id": "up",
+          "text": "auf",
+          "label": "verb particle"
+        },
+        {
+          "id": "stand",
+          "text": "stehen",
+          "label": "infinitive"
+        },
+        {
+          "id": "i",
+          "text": "ich",
+          "label": "I"
+        },
+        {
+          "id": "stem",
+          "text": "steh",
+          "label": "finite stem"
+        },
+        {
+          "id": "ending",
+          "text": "e",
+          "label": "first-person ending"
+        }
+      ],
+      "recipes": [
+        {
+          "id": "infinitive",
+          "order": [
+            "up",
+            "stand"
+          ],
+          "output": "aufstehen",
+          "meaning": "to get up",
+          "explanation": "The particle and infinitive are written together.",
+          "links": [
+            {
+              "pieceIds": [
+                "up"
+              ],
+              "spans": [
+                [
+                  0,
+                  3
+                ]
+              ]
+            },
+            {
+              "pieceIds": [
+                "stand"
+              ],
+              "spans": [
+                [
+                  3,
+                  9
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "finite",
+          "order": [
+            "i",
+            "stem",
+            "ending",
+            "up"
+          ],
+          "output": "ich stehe auf",
+          "meaning": "I get up",
+          "explanation": "steh + e makes stehe; auf remains connected to the verb across a word boundary.",
+          "links": [
+            {
+              "pieceIds": [
+                "i"
+              ],
+              "spans": [
+                [
+                  0,
+                  3
+                ]
+              ]
+            },
+            {
+              "pieceIds": [
+                "stem"
+              ],
+              "spans": [
+                [
+                  4,
+                  8
+                ]
+              ]
+            },
+            {
+              "pieceIds": [
+                "ending"
+              ],
+              "spans": [
+                [
+                  8,
+                  9
+                ]
+              ]
+            },
+            {
+              "pieceIds": [
+                "up"
+              ],
+              "spans": [
+                [
+                  10,
+                  13
+                ]
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "it-pieces",
+      "language": "it",
+      "title": "Do it again",
+      "kind": "join",
+      "note": "These two declared ri- words have the intended repeat reading; other words may behave differently.",
+      "reviewStatus": "authored-unreviewed",
+      "pieces": [
+        {
+          "id": "again",
+          "text": "ri",
+          "label": "again"
+        },
+        {
+          "id": "read",
+          "text": "leggere",
+          "label": "read"
+        },
+        {
+          "id": "write",
+          "text": "scrivere",
+          "label": "write"
+        }
+      ],
+      "recipes": [
+        {
+          "id": "reread",
+          "order": [
+            "again",
+            "read"
+          ],
+          "output": "rileggere",
+          "meaning": "to reread",
+          "explanation": "The prefix attaches to the infinitive.",
+          "links": [
+            {
+              "pieceIds": [
+                "again"
+              ],
+              "spans": [
+                [
+                  0,
+                  2
+                ]
+              ]
+            },
+            {
+              "pieceIds": [
+                "read"
+              ],
+              "spans": [
+                [
+                  2,
+                  9
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "rewrite",
+          "order": [
+            "again",
+            "write"
+          ],
+          "output": "riscrivere",
+          "meaning": "to rewrite",
+          "explanation": "The same prefix combines with the other declared verb.",
+          "links": [
+            {
+              "pieceIds": [
+                "again"
+              ],
+              "spans": [
+                [
+                  0,
+                  2
+                ]
+              ]
+            },
+            {
+              "pieceIds": [
+                "write"
+              ],
+              "spans": [
+                [
+                  2,
+                  10
+                ]
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ja-pieces",
+      "language": "ja",
+      "title": "Stem & polite endings",
+      "kind": "join",
+      "note": "The ending tiles are teaching chunks. Use the declared stem 食べ, not the full dictionary form 食べる.",
+      "reviewStatus": "authored-unreviewed",
+      "pieces": [
+        {
+          "id": "eat",
+          "text": "食べ",
+          "label": "eat: combining stem"
+        },
+        {
+          "id": "polite",
+          "text": "ます",
+          "label": "polite non-past"
+        },
+        {
+          "id": "past",
+          "text": "ました",
+          "label": "polite past"
+        }
+      ],
+      "recipes": [
+        {
+          "id": "nonpast",
+          "order": [
+            "eat",
+            "polite"
+          ],
+          "output": "食べます",
+          "meaning": "eat / will eat, politely",
+          "explanation": "The stem combines with the polite non-past ending.",
+          "links": [
+            {
+              "pieceIds": [
+                "eat"
+              ],
+              "spans": [
+                [
+                  0,
+                  2
+                ]
+              ]
+            },
+            {
+              "pieceIds": [
+                "polite"
+              ],
+              "spans": [
+                [
+                  2,
+                  4
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "past",
+          "order": [
+            "eat",
+            "past"
+          ],
+          "output": "食べました",
+          "meaning": "ate, politely",
+          "explanation": "The past ending replaces the non-past ending.",
+          "links": [
+            {
+              "pieceIds": [
+                "eat"
+              ],
+              "spans": [
+                [
+                  0,
+                  2
+                ]
+              ]
+            },
+            {
+              "pieceIds": [
+                "past"
+              ],
+              "spans": [
+                [
+                  2,
+                  5
+                ]
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ko-pieces",
+      "language": "ko",
+      "title": "Stem & tense chunks",
+      "kind": "join",
+      "note": "Written composition is shown here, not a prediction of pronunciation. Hangul syllables remain intact.",
+      "reviewStatus": "authored-unreviewed",
+      "pieces": [
+        {
+          "id": "eat",
+          "text": "먹",
+          "label": "eat: stem"
+        },
+        {
+          "id": "past",
+          "text": "었",
+          "label": "past marker"
+        },
+        {
+          "id": "polite",
+          "text": "어요",
+          "label": "polite ending"
+        }
+      ],
+      "recipes": [
+        {
+          "id": "nonpast",
+          "order": [
+            "eat",
+            "polite"
+          ],
+          "output": "먹어요",
+          "meaning": "eat / eats, politely",
+          "explanation": "The stem combines with the declared ending.",
+          "links": [
+            {
+              "pieceIds": [
+                "eat"
+              ],
+              "spans": [
+                [
+                  0,
+                  1
+                ]
+              ]
+            },
+            {
+              "pieceIds": [
+                "polite"
+              ],
+              "spans": [
+                [
+                  1,
+                  3
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "past",
+          "order": [
+            "eat",
+            "past",
+            "polite"
+          ],
+          "output": "먹었어요",
+          "meaning": "ate, politely",
+          "explanation": "The past marker precedes the polite ending.",
+          "links": [
+            {
+              "pieceIds": [
+                "eat"
+              ],
+              "spans": [
+                [
+                  0,
+                  1
+                ]
+              ]
+            },
+            {
+              "pieceIds": [
+                "past"
+              ],
+              "spans": [
+                [
+                  1,
+                  2
+                ]
+              ]
+            },
+            {
+              "pieceIds": [
+                "polite"
+              ],
+              "spans": [
+                [
+                  2,
+                  4
+                ]
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pt-pieces",
+      "language": "pt",
+      "title": "Preposition & article",
+      "kind": "fusion",
+      "note": "These are declared definite noun phrases; fused spelling keeps contributions from both pieces.",
+      "reviewStatus": "authored-unreviewed",
+      "pieces": [
+        {
+          "id": "de",
+          "text": "de",
+          "label": "of / from"
+        },
+        {
+          "id": "em",
+          "text": "em",
+          "label": "in / on"
+        },
+        {
+          "id": "article",
+          "text": "o",
+          "label": "definite article"
+        },
+        {
+          "id": "book",
+          "text": "livro",
+          "label": "book"
+        }
+      ],
+      "recipes": [
+        {
+          "id": "of",
+          "order": [
+            "de",
+            "article",
+            "book"
+          ],
+          "output": "do livro",
+          "meaning": "of / from the book",
+          "explanation": "de + o is written do.",
+          "links": [
+            {
+              "pieceIds": [
+                "de",
+                "article"
+              ],
+              "spans": [
+                [
+                  0,
+                  2
+                ]
+              ]
+            },
+            {
+              "pieceIds": [
+                "book"
+              ],
+              "spans": [
+                [
+                  3,
+                  8
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "in",
+          "order": [
+            "em",
+            "article",
+            "book"
+          ],
+          "output": "no livro",
+          "meaning": "in the book",
+          "explanation": "em + o is written no.",
+          "links": [
+            {
+              "pieceIds": [
+                "em",
+                "article"
+              ],
+              "spans": [
+                [
+                  0,
+                  2
+                ]
+              ]
+            },
+            {
+              "pieceIds": [
+                "book"
+              ],
+              "spans": [
+                [
+                  3,
+                  8
+                ]
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tr-pieces",
+      "language": "tr",
+      "title": "Suffixes that agree in shape",
+      "kind": "harmony",
+      "note": "These two fixed allomorph sequences demonstrate selected vowel-harmony patterns, not the complete Turkish grammar.",
+      "reviewStatus": "authored-unreviewed",
+      "pieces": [
+        {
+          "id": "house",
+          "text": "ev",
+          "label": "house"
+        },
+        {
+          "id": "school",
+          "text": "okul",
+          "label": "school"
+        },
+        {
+          "id": "front-pl",
+          "text": "ler",
+          "label": "plural: front vowel"
+        },
+        {
+          "id": "back-pl",
+          "text": "lar",
+          "label": "plural: back vowel"
+        },
+        {
+          "id": "front-our",
+          "text": "imiz",
+          "label": "our: front vowel"
+        },
+        {
+          "id": "back-our",
+          "text": "ımız",
+          "label": "our: back vowel"
+        },
+        {
+          "id": "front-from",
+          "text": "den",
+          "label": "from: front vowel"
+        },
+        {
+          "id": "back-from",
+          "text": "dan",
+          "label": "from: back vowel"
+        }
+      ],
+      "recipes": [
+        {
+          "id": "houses",
+          "order": [
+            "house",
+            "front-pl",
+            "front-our",
+            "front-from"
+          ],
+          "output": "evlerimizden",
+          "meaning": "from our houses",
+          "explanation": "After ev, this recipe uses ler + imiz + den.",
+          "links": [
+            {
+              "pieceIds": [
+                "house"
+              ],
+              "spans": [
+                [
+                  0,
+                  2
+                ]
+              ]
+            },
+            {
+              "pieceIds": [
+                "front-pl"
+              ],
+              "spans": [
+                [
+                  2,
+                  5
+                ]
+              ]
+            },
+            {
+              "pieceIds": [
+                "front-our"
+              ],
+              "spans": [
+                [
+                  5,
+                  9
+                ]
+              ]
+            },
+            {
+              "pieceIds": [
+                "front-from"
+              ],
+              "spans": [
+                [
+                  9,
+                  12
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "schools",
+          "order": [
+            "school",
+            "back-pl",
+            "back-our",
+            "back-from"
+          ],
+          "output": "okullarımızdan",
+          "meaning": "from our schools",
+          "explanation": "After okul, this recipe uses lar + ımız + dan.",
+          "links": [
+            {
+              "pieceIds": [
+                "school"
+              ],
+              "spans": [
+                [
+                  0,
+                  4
+                ]
+              ]
+            },
+            {
+              "pieceIds": [
+                "back-pl"
+              ],
+              "spans": [
+                [
+                  4,
+                  7
+                ]
+              ]
+            },
+            {
+              "pieceIds": [
+                "back-our"
+              ],
+              "spans": [
+                [
+                  7,
+                  11
+                ]
+              ]
+            },
+            {
+              "pieceIds": [
+                "back-from"
+              ],
+              "spans": [
+                [
+                  11,
+                  14
+                ]
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

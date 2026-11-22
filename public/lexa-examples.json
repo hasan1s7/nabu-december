@@ -1,0 +1,444 @@
+{
+  "version": 1,
+  "lexicon": {
+    "ar.k-l-m.candidate": {
+      "l": "",
+      "d": []
+    },
+    "en.look-up": {
+      "l": "look up",
+      "d": []
+    },
+    "en.bank.forms": {
+      "l": "bank",
+      "d": [
+        {
+          "k": "plural",
+          "v": "banks"
+        }
+      ]
+    }
+  },
+  "entries": [
+    {
+      "id": "ar-speech",
+      "language": "ar",
+      "title": "فكلمتلكياهم",
+      "frame": "فكلمتلكياهم",
+      "focus": [
+        "فكلمتلكياهم"
+      ],
+      "lexical": "ar.k-l-m.candidate",
+      "meaning": "So I spoke to them for you",
+      "reason": "One written expression brings together the action and its participants.",
+      "units": [
+        {
+          "id": "connector",
+          "text": "ف",
+          "label": "So / then",
+          "detail": "The surrounding discourse determines the relation."
+        },
+        {
+          "id": "stem",
+          "text": "كلم",
+          "label": "Speech / addressing",
+          "detail": "One candidate is Form II. The spelling leaves vowels and gemination unresolved."
+        },
+        {
+          "id": "person",
+          "text": "ت",
+          "label": "Who spoke?",
+          "detail": "One reading has the speaker doing the talking. Another has the person addressed doing it. Dialect, vocalization or dialogue can distinguish them."
+        },
+        {
+          "id": "beneficiary",
+          "text": "لك",
+          "label": "For / to you",
+          "detail": "The relation and the addressee’s features depend on the context."
+        },
+        {
+          "id": "object",
+          "text": "ياهم",
+          "label": "Them",
+          "detail": "This proposed dialectal object grouping needs review. The spelling alone does not establish a separate vocative."
+        }
+      ],
+      "rootAndPattern": {
+        "root": [
+          "ك",
+          "ل",
+          "م"
+        ],
+        "pattern": "فَعَّلَ",
+        "status": "candidate",
+        "spansOverlapStem": true
+      },
+      "mnemonic": "Speech can help you remember this candidate root. The words كَلام (speech) and كَلِمة (word) have different meanings despite their shared consonants.",
+      "alignment": [
+        {
+          "language": "en",
+          "text": "So",
+          "unitIds": [
+            "connector"
+          ]
+        },
+        {
+          "language": "en",
+          "text": "I spoke",
+          "unitIds": [
+            "stem",
+            "person"
+          ]
+        },
+        {
+          "language": "en",
+          "text": "to them",
+          "unitIds": [
+            "stem",
+            "object"
+          ]
+        },
+        {
+          "language": "en",
+          "text": "for you",
+          "unitIds": [
+            "beneficiary"
+          ]
+        }
+      ],
+      "uncertainty": [
+        "One possible reading. Dialect, person, vocalization and attachment need context."
+      ],
+      "alternatives": [
+        {
+          "unit": "person",
+          "reading": "I spoke",
+          "condition": "The suffix refers back to the speaker."
+        },
+        {
+          "unit": "person",
+          "reading": "You spoke",
+          "condition": "The suffix refers to the addressee in this variety and dialogue."
+        }
+      ]
+    },
+    {
+      "id": "en-look-up",
+      "language": "en",
+      "title": "Look a word up",
+      "frame": "She looked the word up.",
+      "focus": [
+        "looked",
+        "up",
+        "looked the word up"
+      ],
+      "lexical": "en.look-up",
+      "meaning": "searched for the word in a reference",
+      "reason": "The verb looked and the particle up work together across the words the word.",
+      "units": [
+        {
+          "id": "verb",
+          "text": "looked",
+          "label": "Verb",
+          "detail": "The past-tense verb combines with up here."
+        },
+        {
+          "id": "object",
+          "text": "the word",
+          "label": "Object",
+          "detail": "This tells us what she searched for."
+        },
+        {
+          "id": "particle",
+          "text": "up",
+          "label": "Particle",
+          "detail": "The particle completes look up."
+        }
+      ],
+      "alignment": [
+        {
+          "language": "en",
+          "text": "searched for",
+          "unitIds": [
+            "verb",
+            "particle"
+          ]
+        },
+        {
+          "language": "en",
+          "text": "the word",
+          "unitIds": [
+            "object"
+          ]
+        }
+      ],
+      "uncertainty": []
+    },
+    {
+      "id": "en-bank-shore",
+      "language": "en",
+      "title": "Two uses of bank",
+      "frame": "the river bank",
+      "focus": [
+        "bank"
+      ],
+      "lexical": "en.bank.forms",
+      "meaning": "land beside the river",
+      "reason": "River identifies the land alongside the water.",
+      "units": [
+        {
+          "id": "noun",
+          "text": "bank",
+          "label": "Noun",
+          "detail": "River identifies the land alongside the water."
+        }
+      ],
+      "uncertainty": []
+    },
+    {
+      "id": "en-bank-finance",
+      "language": "en",
+      "title": "Two uses of bank",
+      "frame": "the bank opened",
+      "focus": [
+        "bank"
+      ],
+      "lexical": "en.bank.forms",
+      "meaning": "financial institution",
+      "reason": "In this passage, opened refers to an institution opening for business.",
+      "units": [
+        {
+          "id": "noun",
+          "text": "bank",
+          "label": "Noun",
+          "detail": "In this passage, opened refers to an institution opening for business."
+        }
+      ],
+      "uncertainty": []
+    },
+    {
+      "id": "es-phrase",
+      "language": "es",
+      "title": "tomo el pelo",
+      "frame": "Tomo el pelo a mi hermano.",
+      "focus": [
+        "pelo",
+        "el pelo",
+        "Tomo el pelo a mi hermano.",
+        "Tomo"
+      ],
+      "meaning": "tease or pull someone's leg",
+      "reason": "Tomo and el pelo have an idiomatic reading together.",
+      "units": [
+        {
+          "id": "construction",
+          "text": "Tomo el pelo a mi hermano.",
+          "label": "Construction",
+          "detail": "Tomo and el pelo have an idiomatic reading together."
+        }
+      ],
+      "uncertainty": []
+    },
+    {
+      "id": "fr-phrase",
+      "language": "fr",
+      "title": "ne … pas",
+      "frame": "Je ne viens pas.",
+      "focus": [
+        "pas",
+        "ne",
+        "Je ne viens pas."
+      ],
+      "meaning": "I am not coming",
+      "reason": "Ne and pas mark the negative across the verb.",
+      "units": [
+        {
+          "id": "construction",
+          "text": "Je ne viens pas.",
+          "label": "Construction",
+          "detail": "Ne and pas mark the negative across the verb."
+        }
+      ],
+      "uncertainty": []
+    },
+    {
+      "id": "de-phrase",
+      "language": "de",
+      "title": "aufstehen",
+      "frame": "Ich stehe früh auf.",
+      "focus": [
+        "auf",
+        "stehe",
+        "Ich stehe früh auf."
+      ],
+      "meaning": "I get up early",
+      "reason": "Auf belongs to the separable verb stehe … auf.",
+      "units": [
+        {
+          "id": "construction",
+          "text": "Ich stehe früh auf.",
+          "label": "Construction",
+          "detail": "Auf belongs to the separable verb stehe … auf."
+        }
+      ],
+      "uncertainty": []
+    },
+    {
+      "id": "it-phrase",
+      "language": "it",
+      "title": "avere bisogno di",
+      "frame": "Ho bisogno di tempo.",
+      "focus": [
+        "bisogno",
+        "Ho",
+        "Ho bisogno di tempo."
+      ],
+      "meaning": "I need time",
+      "reason": "Ho and bisogno di express a need together.",
+      "units": [
+        {
+          "id": "construction",
+          "text": "Ho bisogno di tempo.",
+          "label": "Construction",
+          "detail": "Ho and bisogno di express a need together."
+        }
+      ],
+      "uncertainty": []
+    },
+    {
+      "id": "pt-phrase",
+      "language": "pt",
+      "title": "ter saudades de",
+      "frame": "Tenho saudades de casa.",
+      "focus": [
+        "saudades",
+        "Tenho",
+        "Tenho saudades de casa."
+      ],
+      "meaning": "I miss home",
+      "reason": "Tenho, saudades and de together express what the speaker misses.",
+      "units": [
+        {
+          "id": "construction",
+          "text": "Tenho saudades de casa.",
+          "label": "Construction",
+          "detail": "Tenho, saudades and de together express what the speaker misses."
+        }
+      ],
+      "uncertainty": []
+    },
+    {
+      "id": "tr-phrase",
+      "language": "tr",
+      "title": "yardım etmek",
+      "frame": "Yardım etmek istiyorum.",
+      "focus": [
+        "etmek",
+        "Yardım",
+        "Yardım etmek istiyorum."
+      ],
+      "meaning": "I want to help",
+      "reason": "Yardım and etmek work together as a verb.",
+      "units": [
+        {
+          "id": "construction",
+          "text": "Yardım etmek istiyorum.",
+          "label": "Construction",
+          "detail": "Yardım and etmek work together as a verb."
+        }
+      ],
+      "uncertainty": []
+    },
+    {
+      "id": "ru-phrase",
+      "language": "ru",
+      "title": "Мне холодно",
+      "frame": "Мне холодно.",
+      "focus": [
+        "холодно",
+        "Мне",
+        "Мне холодно."
+      ],
+      "meaning": "I feel cold",
+      "reason": "Мне identifies the person who experiences the cold.",
+      "units": [
+        {
+          "id": "construction",
+          "text": "Мне холодно.",
+          "label": "Construction",
+          "detail": "Мне identifies the person who experiences the cold."
+        }
+      ],
+      "uncertainty": []
+    },
+    {
+      "id": "ja-phrase",
+      "language": "ja",
+      "title": "雨が降る",
+      "frame": "雨が降る。",
+      "focus": [
+        "雨",
+        "降る",
+        "雨が降る。",
+        "が"
+      ],
+      "meaning": "It rains",
+      "reason": "雨 names the rain and 降る describes it falling.",
+      "units": [
+        {
+          "id": "construction",
+          "text": "雨が降る。",
+          "label": "Construction",
+          "detail": "雨 names the rain and 降る describes it falling."
+        }
+      ],
+      "uncertainty": []
+    },
+    {
+      "id": "ko-phrase",
+      "language": "ko",
+      "title": "비가 와요",
+      "frame": "비가 와요.",
+      "focus": [
+        "와요",
+        "비가",
+        "비가 와요."
+      ],
+      "meaning": "It is raining",
+      "reason": "비가 names the rain and 와요 describes its coming.",
+      "units": [
+        {
+          "id": "construction",
+          "text": "비가 와요.",
+          "label": "Construction",
+          "detail": "비가 names the rain and 와요 describes its coming."
+        }
+      ],
+      "uncertainty": []
+    },
+    {
+      "id": "zh-CN-phrase",
+      "language": "zh-CN",
+      "title": "下雨了",
+      "frame": "下雨了。",
+      "focus": [
+        "下雨",
+        "了",
+        "下雨了。",
+        "下",
+        "雨"
+      ],
+      "meaning": "It has started raining",
+      "reason": "下雨 expresses raining and 了 can signal the change here.",
+      "units": [
+        {
+          "id": "construction",
+          "text": "下雨了。",
+          "label": "Construction",
+          "detail": "下雨 expresses raining and 了 can signal the change here."
+        }
+      ],
+      "uncertainty": []
+    }
+  ]
+}
