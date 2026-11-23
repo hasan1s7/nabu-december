@@ -1,0 +1,548 @@
+{
+  "schemaVersion": 1,
+  "reviewStatus": "draft-unreviewed",
+  "provenance": "Nabu December authored regression fixtures; not qualified linguistic review or measured learner evidence",
+  "entries": [
+    {
+      "id": "ru-net-gen",
+      "language": "ru",
+      "frame": "Нет книги.",
+      "target": "книги",
+      "meaning": "no book / there is no book",
+      "explanation": "Нет requires a genitive complement in this existential negative construction; книги is genitive singular here.",
+      "cues": [
+        {
+          "text": "Нет",
+          "type": "government",
+          "force": "requires",
+          "why": "The negative existential licenses the genitive.",
+          "nth": 0
+        },
+        {
+          "text": "книги",
+          "type": "morphology",
+          "force": "supports",
+          "why": "The form is compatible with genitive singular, but is ambiguous in isolation.",
+          "nth": 0
+        }
+      ],
+      "constructionId": "ru-existential-negative",
+      "candidates": [
+        {
+          "id": "ru-gen-sg",
+          "label": "genitive singular of книга",
+          "status": "supported"
+        },
+        {
+          "id": "ru-nom-pl",
+          "label": "nominative plural of книга",
+          "status": "disfavored",
+          "reason": "Does not fit the complement of нет here."
+        }
+      ]
+    },
+    {
+      "id": "ru-books-plural",
+      "language": "ru",
+      "frame": "Книги лежат на столе.",
+      "target": "Книги",
+      "meaning": "books (subject)",
+      "explanation": "Plural лежат agrees with Книги as the plural subject. На belongs with столе, not with Книги.",
+      "cues": [
+        {
+          "text": "лежат",
+          "type": "agreement",
+          "force": "requires",
+          "why": "The plural verb identifies a plural subject.",
+          "nth": 0
+        },
+        {
+          "text": "на столе",
+          "type": "syntax",
+          "force": "supports",
+          "why": "This prepositional phrase tells where the books are.",
+          "nth": 0
+        }
+      ],
+      "constructionId": "ru-subject-agreement",
+      "candidates": [
+        {
+          "id": "ru-nom-pl",
+          "label": "nominative plural",
+          "status": "supported"
+        },
+        {
+          "id": "ru-gen-sg",
+          "label": "genitive singular",
+          "status": "disfavored",
+          "reason": "A genitive singular noun cannot independently agree with plural лежат as its subject."
+        }
+      ]
+    },
+    {
+      "id": "ru-fronted-object",
+      "language": "ru",
+      "frame": "Эти книги читает студент.",
+      "target": "книги",
+      "meaning": "these books (object of reading)",
+      "explanation": "Студент is the singular subject doing the reading; singular читает agrees with it. Эти книги comes first for information structure, not because it is the subject. The books' ending alone does not decide the role.",
+      "cues": [
+        {
+          "text": "читает",
+          "type": "agreement",
+          "force": "requires",
+          "why": "The verb is third-person singular.",
+          "nth": 0
+        },
+        {
+          "text": "студент",
+          "type": "syntax",
+          "force": "supports",
+          "why": "The singular nominative noun supplies the actor.",
+          "nth": 0
+        },
+        {
+          "text": "Эти",
+          "type": "information-structure",
+          "force": "supports",
+          "why": "The demonstrative belongs to the fronted object phrase.",
+          "nth": 0
+        }
+      ],
+      "constructionId": "ru-fronted-object",
+      "candidates": [
+        {
+          "id": "ru-acc-pl",
+          "label": "accusative plural, fronted object",
+          "status": "supported"
+        },
+        {
+          "id": "ru-nom-pl",
+          "label": "nominative plural subject",
+          "status": "disfavored",
+          "reason": "The singular verb conflicts with a plural subject."
+        }
+      ]
+    },
+    {
+      "id": "en-passive",
+      "language": "en",
+      "frame": "The book was read by Maya.",
+      "target": "book",
+      "meaning": "book (the thing read)",
+      "explanation": "Was read is a passive verb phrase, and by Maya identifies the reader. The book is not the actor merely because it appears first.",
+      "cues": [
+        {
+          "text": "was read",
+          "type": "syntax",
+          "force": "requires",
+          "why": "The auxiliary and participle form a passive verb phrase.",
+          "nth": 0
+        },
+        {
+          "text": "by Maya",
+          "type": "syntax",
+          "force": "supports",
+          "why": "The by-phrase identifies the reader.",
+          "nth": 0
+        }
+      ],
+      "constructionId": "en-passive",
+      "candidates": [
+        {
+          "id": "en-patient",
+          "label": "subject of passive clause; semantic patient",
+          "status": "supported"
+        }
+      ]
+    },
+    {
+      "id": "en-anaphora",
+      "language": "en",
+      "frame": "John left the book for Maya. He called later.",
+      "target": "He",
+      "meaning": "he (probably John)",
+      "explanation": "John in the preceding sentence favors the reading that He refers to John, but the text alone does not prove the reference.",
+      "cues": [
+        {
+          "text": "John",
+          "type": "discourse",
+          "force": "supports",
+          "why": "A recent masculine singular referent is available.",
+          "nth": 0
+        }
+      ],
+      "constructionId": "en-discourse-reference",
+      "candidates": [
+        {
+          "id": "en-john",
+          "label": "refers to John",
+          "status": "favored"
+        },
+        {
+          "id": "en-other",
+          "label": "another male referent",
+          "status": "unresolved"
+        }
+      ]
+    },
+    {
+      "id": "ar-future-clitics",
+      "language": "ar",
+      "frame": "وسأكتبها غدًا.",
+      "target": "وسأكتبها",
+      "meaning": "and I will write it",
+      "explanation": "The attached سـ marks future reference and ـها is the object pronoun. غدًا supports a future-time reading. This is an authored draft, not a verified full morphological parse.",
+      "cues": [
+        {
+          "text": "س",
+          "type": "morphology",
+          "force": "requires",
+          "why": "The future prefix is attached to the verb.",
+          "nth": 0
+        },
+        {
+          "text": "ها",
+          "type": "clitic",
+          "force": "requires",
+          "why": "The attached pronoun is the object.",
+          "nth": 0
+        },
+        {
+          "text": "غدًا",
+          "type": "discourse",
+          "force": "supports",
+          "why": "Tomorrow supports future-time interpretation.",
+          "nth": 0
+        }
+      ],
+      "constructionId": "ar-future-prefix-and-clitic",
+      "candidates": [
+        {
+          "id": "ar-future-clitics:primary",
+          "label": "and I will write it",
+          "status": "supported"
+        }
+      ]
+    },
+    {
+      "id": "zh-aspect",
+      "language": "zh-CN",
+      "frame": "我已经看过这本书了。",
+      "target": "看过",
+      "meaning": "have read / have experienced reading",
+      "explanation": "过 marks prior experience rather than a simple past tense. 这本书 favors interpreting 看 as reading a book.",
+      "cues": [
+        {
+          "text": "过",
+          "type": "particle",
+          "force": "requires",
+          "why": "The experiential aspect marker follows the verb.",
+          "nth": 0
+        },
+        {
+          "text": "这本书",
+          "type": "semantics",
+          "force": "supports",
+          "why": "The object makes 'read' plausible in context.",
+          "nth": 0
+        }
+      ],
+      "constructionId": "zh-experiential-aspect",
+      "candidates": [
+        {
+          "id": "zh-read",
+          "label": "have read",
+          "status": "favored"
+        },
+        {
+          "id": "zh-see",
+          "label": "have seen",
+          "status": "unresolved"
+        }
+      ]
+    },
+    {
+      "id": "fr-discontinuous-negation",
+      "language": "fr",
+      "frame": "Je ne lui ai pas parlé.",
+      "target": "ne lui ai pas parlé",
+      "meaning": "did not speak to him/her",
+      "explanation": "Ne and pas work together to negate the verb phrase; lui is the indirect object. The negative meaning belongs to the expression, not to parlé alone.",
+      "cues": [
+        {
+          "text": "ne",
+          "type": "particle",
+          "force": "supports",
+          "why": "The first part of the written negative frame.",
+          "nth": 0
+        },
+        {
+          "text": "pas",
+          "type": "particle",
+          "force": "requires",
+          "why": "The second part of this negative frame.",
+          "nth": 0
+        },
+        {
+          "text": "lui",
+          "type": "syntax",
+          "force": "supports",
+          "why": "The recipient is represented by an indirect-object pronoun.",
+          "nth": 0
+        }
+      ],
+      "constructionId": "fr-negation",
+      "candidates": [
+        {
+          "id": "fr-neg",
+          "label": "negated speech event",
+          "status": "supported"
+        }
+      ]
+    },
+    {
+      "id": "de-perfect",
+      "language": "de",
+      "frame": "Mia hat das Buch gelesen.",
+      "target": "hat das Buch gelesen",
+      "meaning": "has read the book",
+      "explanation": "Hat and gelesen form the perfect construction. The auxiliary and participle, not just the word order, carry the tense-aspect reading.",
+      "cues": [
+        {
+          "text": "hat",
+          "type": "syntax",
+          "force": "requires",
+          "why": "The finite auxiliary agrees with Mia.",
+          "nth": 0
+        },
+        {
+          "text": "gelesen",
+          "type": "morphology",
+          "force": "requires",
+          "why": "The past participle completes the perfect phrase.",
+          "nth": 0
+        }
+      ],
+      "constructionId": "de-perfect",
+      "candidates": [
+        {
+          "id": "de-perfect:primary",
+          "label": "has read the book",
+          "status": "supported"
+        }
+      ]
+    },
+    {
+      "id": "es-clitics",
+      "language": "es",
+      "frame": "Se lo dije ayer.",
+      "target": "Se lo dije",
+      "meaning": "I told it to him/her",
+      "explanation": "Se represents the indirect-object clitic before lo, the direct object. Dije marks first-person past; the two clitics do not form separate independent words in the translation.",
+      "cues": [
+        {
+          "text": "Se",
+          "type": "clitic",
+          "force": "requires",
+          "why": "Indirect-object clitic in this combination.",
+          "nth": 0
+        },
+        {
+          "text": "lo",
+          "type": "clitic",
+          "force": "requires",
+          "why": "Direct-object clitic.",
+          "nth": 0
+        },
+        {
+          "text": "dije",
+          "type": "morphology",
+          "force": "supports",
+          "why": "First-person preterite verb form.",
+          "nth": 0
+        }
+      ],
+      "constructionId": "es-object-clitics",
+      "candidates": [
+        {
+          "id": "es-clitics:primary",
+          "label": "I told it to him/her",
+          "status": "supported"
+        }
+      ]
+    },
+    {
+      "id": "it-perfect-clitic",
+      "language": "it",
+      "frame": "Non l'ho visto.",
+      "target": "l'ho visto",
+      "meaning": "have seen him/it",
+      "explanation": "The elided l' is an object clitic attached before ho; ho and visto form a compound past. Non negates the larger clause.",
+      "cues": [
+        {
+          "text": "l'",
+          "type": "clitic",
+          "force": "requires",
+          "why": "The object pronoun is elided before the auxiliary.",
+          "nth": 0
+        },
+        {
+          "text": "ho",
+          "type": "syntax",
+          "force": "requires",
+          "why": "Auxiliary in the compound form.",
+          "nth": 0
+        },
+        {
+          "text": "Non",
+          "type": "particle",
+          "force": "requires",
+          "why": "Negation affects the clause.",
+          "nth": 0
+        }
+      ],
+      "constructionId": "it-clitic-compound",
+      "candidates": [
+        {
+          "id": "it-perfect-clitic:primary",
+          "label": "have seen him/it",
+          "status": "supported"
+        }
+      ]
+    },
+    {
+      "id": "ja-object-particle",
+      "language": "ja",
+      "frame": "私は本を読みました。",
+      "target": "本を",
+      "meaning": "book (object of reading)",
+      "explanation": "The particle を marks 本 as the object of 読みました. The subject/topic is not inferred from word order alone.",
+      "cues": [
+        {
+          "text": "を",
+          "type": "particle",
+          "force": "requires",
+          "why": "Marks the object phrase.",
+          "nth": 0
+        },
+        {
+          "text": "読みました",
+          "type": "syntax",
+          "force": "supports",
+          "why": "The predicate means read in a polite past form.",
+          "nth": 0
+        }
+      ],
+      "constructionId": "ja-object-marking",
+      "candidates": [
+        {
+          "id": "ja-object-particle:primary",
+          "label": "book (object of reading)",
+          "status": "supported"
+        }
+      ]
+    },
+    {
+      "id": "ko-object-particle",
+      "language": "ko",
+      "frame": "저는 책을 읽었어요.",
+      "target": "책을",
+      "meaning": "book (object of reading)",
+      "explanation": "The particle 을 marks 책 as the object of 읽었어요; 는 marks the speaker as topic, a different role from the object.",
+      "cues": [
+        {
+          "text": "을",
+          "type": "particle",
+          "force": "requires",
+          "why": "Object marker attached to 책.",
+          "nth": 0
+        },
+        {
+          "text": "저는",
+          "type": "information-structure",
+          "force": "supports",
+          "why": "Marks the topic rather than the object.",
+          "nth": 0
+        }
+      ],
+      "constructionId": "ko-object-topic",
+      "candidates": [
+        {
+          "id": "ko-object-particle:primary",
+          "label": "book (object of reading)",
+          "status": "supported"
+        }
+      ]
+    },
+    {
+      "id": "pt-object-clitic",
+      "language": "pt",
+      "frame": "Eu não a vi ontem.",
+      "target": "a vi",
+      "meaning": "saw her / saw it",
+      "explanation": "The unstressed a before vi is a direct-object clitic. Não negates the clause; it is not part of the pronoun.",
+      "cues": [
+        {
+          "text": "a",
+          "type": "clitic",
+          "force": "requires",
+          "why": "Direct-object clitic before the verb.",
+          "nth": 0
+        },
+        {
+          "text": "não",
+          "type": "particle",
+          "force": "requires",
+          "why": "Negates the clause.",
+          "nth": 0
+        }
+      ],
+      "constructionId": "pt-object-clitic",
+      "candidates": [
+        {
+          "id": "pt-her",
+          "label": "saw her",
+          "status": "unresolved"
+        },
+        {
+          "id": "pt-it",
+          "label": "saw it (feminine referent)",
+          "status": "unresolved"
+        }
+      ]
+    },
+    {
+      "id": "tr-accusative",
+      "language": "tr",
+      "frame": "Kitabı dün okudum.",
+      "target": "Kitabı",
+      "meaning": "the book (specific object)",
+      "explanation": "The suffix -ı marks this as a specific accusative object; okudum supplies the first-person reading. The whole sentence, not the suffix alone, establishes who read it.",
+      "cues": [
+        {
+          "text": "ı",
+          "type": "morphology",
+          "force": "requires",
+          "why": "Accusative suffix on kitap (with consonant voicing).",
+          "nth": 0
+        },
+        {
+          "text": "okudum",
+          "type": "agreement",
+          "force": "supports",
+          "why": "First-person finite predicate identifies the reader.",
+          "nth": 0
+        }
+      ],
+      "constructionId": "tr-accusative",
+      "candidates": [
+        {
+          "id": "tr-accusative:primary",
+          "label": "the book (specific object)",
+          "status": "supported"
+        }
+      ]
+    }
+  ]
+}
