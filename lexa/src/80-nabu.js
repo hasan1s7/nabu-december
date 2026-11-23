@@ -6,6 +6,7 @@ var scribeScope='selection',nabuPresented=new Map(),nabuLegacyLines=new WeakMap(
 var nabuGuestKey='nabu-lexa:guest-v1',nabuStatus='Guest · saved in this browser',nabuCaps=null;
 var nabuGuestBlocked=null,nabuConnectSequence=0,nabuHistoricalVisible=[],nabuPendingGeneration=null;
 var nabuAuthSequence=0,nabuAuthBusy=false,nabuStructure=null,nabuStructureSequence=0;
+var nabuContextSequence=0,nabuContextHighlight=[];
 var nabuJob=null,nabuExposure=new Map(),nabuExposureError='',nabuConnected=false,nabuPositionTimer=null,nabuRestoreFocus=null,nabuSelectionKind='line';
 var nabuOriginalRender=render,nabuOriginalCard=renderCard,nabuOriginalLine=renderLine,nabuOriginalText=renderText,nabuOriginalLayout=renderLayout,nabuOriginalSubj=subj,nabuOriginalSelect=select;
 var nabuClone=function(v){return JSON.parse(JSON.stringify(v));};
@@ -208,7 +209,7 @@ renderCard=function(){
   nabuOriginalCard();var T=cur(),r=nabuSelectedRange(),g=T&&sel&&nabuCard(T,sel.key,r),el=$('#card');nabuLinks(T,subj()?.kind==='term'?r:null);if(!el||!sel||subj()?.kind!=='term'){nabuPresent('dictionary',[]);return;}
   var matched=r&&exampleFor(T,r);
   if(matched?.entry.alternatives?.length)el.insertAdjacentHTML('beforeend','<p class="nabu-ambiguity">Who spoke? Both “I spoke” and “you spoke” remain possible here.</p>');
-  if(r)el.insertAdjacentHTML('beforeend','<button class="btn wide" data-nabu="structure">Lexama · See the pieces</button>');
+  if(r)el.insertAdjacentHTML('beforeend','<button class="btn wide" data-nabu="contextual">Meaning here · contextual cues</button><button class="btn wide" data-nabu="structure">Lexama · See the pieces</button>');
   if(!nabuStandalone)el.insertAdjacentHTML('beforeend','<button class="btn wide" data-nabu="term"'+(sampleState==='ready'?'':' disabled')+'>'+(g&&g._nabu?'Regenerate':'Generate')+' this term card in '+esc(N.languages.find(function(x){return x.code===nabuOutput();}).name)+'</button>');
   if(g){var why=g._example?exampleFor(T,r)?.entry.reason:g._nabu?.context?'The explanation used source offsets '+g._nabu.context.start+'–'+g._nabu.context.end+'.':'This card belongs to the selected occurrence.';
     el.insertAdjacentHTML('beforeend','<details class="nabu-why"><summary>Why this answer?</summary><p>'+esc(why)+'</p></details><p class="nabu-annotation">'+(g._example?'Authored reading · unreviewed · English':g._nabu?'Unreviewed annotation for this occurrence. Stored metadata is not assessment evidence.':'Imported or manually supplied annotation; occurrence context and explanation language have not been verified.')+'</p>');}
@@ -486,6 +487,34 @@ async function nabuApplyRecovered(){
   nabuApplyAnnotations(job,saved.body,saved.targets,T);state.view=T.id;state.explanationLanguage=job.outputLanguage;var first=job.items[0];state.positions[T.id]={start:first.start,end:first.end,anchorStart:first.start,anchorEnd:first.end,unit:'term',kind:'term',sourceAnchor:N.positionAnchor(T)};await nabuClient.saveSnapshot(state);if(epoch!==nabuClient.epoch)throw Object.assign(Error('Your account changed.'),{code:'LEXA_STALE'});nabuClose();render();
 }
 
+async function nabuShowContextual(variant='gloss-highlight'){
+  var seq=++nabuContextSequence,T=cur(),r=nabuRange()||nabuSelectedRange();
+  if(!T||!r)throw Error('Select an expression first.');
+  var ctx=N.contextFor(T,nabuOutput(),r),epoch=nabuClient.epoch;
+  function current(){var now=nabuRange();return seq===nabuContextSequence&&epoch===nabuClient.epoch&&now&&
+    now.start===r.start&&now.end===r.end&&N.contextCurrent(ctx,cur(),nabuOutput());}
+  if(nabuConnected&&N.languageCode(T.language)){
+    if(!T._nabu)await nabuFlush();else if(nabuClient.hasPending())await nabuClient.retry();
+    T=cur();if(!current())throw Error('The source changed. Select the current expression again.');
+    ctx=N.contextFor(T,nabuOutput(),r);
+  }
+  var view;
+  if(nabuConnected&&T._nabu?.sourceRef){
+    var meta=T._nabu,query=new URLSearchParams({start:r.start,end:r.end,
+      revision:meta.revision,sourceHash:meta.sourceHash,modality:'reading',variant:variant});
+    view=await nabuClient.request('/api/lexa/documents/'+encodeURIComponent(meta.documentId)+'/contextual-grammar?'+query);
+  }else view=contextualProjection(T,r,variant);
+  if(!current())return;
+  checkContextual(view,cur(),r);
+  nabuContextHighlight=[r,...(view.cues||[])];
+  document.querySelectorAll('#sheet .t[data-start]').forEach(function(el){
+    var a=+el.dataset.start,b=+el.dataset.end;
+    el.classList.toggle('nabu-cue-hit',nabuContextHighlight.some(x=>a<x.end&&b>x.start));
+  });
+  nabuDialog('Meaning here',contextualMarkup(view)+
+    (variant!=='gloss-highlight-rule'?'<button class="btn" data-nabu="contextual-rule">Show one explanation</button>':''));
+  if(nabuConnected)nabuPresent('structure',[{range:r,value:view,part:'contextual:'+variant}]);
+}
 async function nabuShowStructure(choice=null,profile=null){
   var sequence=++nabuStructureSequence;
   var T=cur(),r=nabuRange()||nabuSelectedRange();
@@ -520,7 +549,7 @@ function nabuStructureUnit(id){
 function nabuDialog(title,content){
   nabuRestoreFocus=document.activeElement&&document.activeElement!==document.body?document.activeElement:$('[data-nabu="account"]');var dialog=$('#nabu-dialog');dialog.innerHTML='<section role="dialog" aria-modal="true" aria-labelledby="nabu-dialog-title"><h2 id="nabu-dialog-title">'+esc(title)+'</h2>'+content+'<div class="row"><button class="btn" data-nabu="close">Close</button></div><div id="nabu-dialog-message" role="status" aria-live="polite"></div></section>';dialog.hidden=false;var first=dialog.querySelector('input,button,select,a[href]');if(first)first.focus();
 }
-function nabuClose(){nabuPuzzle=null;++nabuStructureSequence;nabuPresented.delete('structure');nabuHistoricalVisible.forEach(function(ref){nabuRecordHistorical(ref,true);});nabuHistoricalVisible=[];var d=$('#nabu-dialog');d.hidden=true;d.innerHTML='';var target=nabuRestoreFocus&&nabuRestoreFocus.isConnected?nabuRestoreFocus:$('[data-nabu="account"]');if(target)target.focus();}
+function nabuClose(){nabuContextHighlight=[];document.querySelectorAll('#sheet .nabu-cue-hit').forEach(function(x){x.classList.remove('nabu-cue-hit');});nabuPuzzle=null;++nabuStructureSequence;nabuPresented.delete('structure');nabuHistoricalVisible.forEach(function(ref){nabuRecordHistorical(ref,true);});nabuHistoricalVisible=[];var d=$('#nabu-dialog');d.hidden=true;d.innerHTML='';var target=nabuRestoreFocus&&nabuRestoreFocus.isConnected?nabuRestoreFocus:$('[data-nabu="account"]');if(target)target.focus();}
 function nabuAccount(){
   var user=nabuClient.session.user;
   nabuDialog('Nabu account and Lexa data',(user?'<p>Signed in as <b>'+esc(user.handle)+'</b>. Guest texts are kept separately.</p><button class="btn" data-nabu="logout">Sign out</button><button class="btn" data-nabu="rotate-recovery">Replace recovery code</button>':'<form id="nabu-auth"><label>Handle<input name="handle" autocomplete="username" autocapitalize="none" minlength="3" maxlength="24" pattern="[A-Za-z0-9_]{3,24}" aria-describedby="nabu-handle-help" required></label><p class="small" id="nabu-handle-help">Use 3–24 letters (A–Z), numbers or underscores.</p><label>Password<input name="password" type="password" autocomplete="current-password" minlength="1" maxlength="256" aria-describedby="nabu-password-help" required></label><p class="small" id="nabu-password-help">New accounts require at least 12 characters, up to 128. To sign in, use your existing password.</p><label>Invitation code, if required for a new account<input name="invite" autocomplete="off" maxlength="128" aria-describedby="nabu-invite-help"></label><p class="small" id="nabu-invite-help">Enter the code provided by this server’s operator. An invitation is not needed to sign in to an existing account.</p><div class="row"><button class="btn primary" type="submit">Sign in</button><button class="btn" type="button" data-nabu="register">Create account</button><button class="btn" type="button" data-nabu="recover-account">Forgot password?</button></div></form>')+
@@ -670,6 +699,8 @@ document.addEventListener('click',async function(ev){
     else if(action==='keep')await nabuCircuit(false);
     else if(action==='practice')await nabuCircuit(true);
     else if(action==='learn'){if(nabuClient.session.user){await nabuFlush();nabuDisplayedSupport();await nabuFinishExposures();}window.location.assign('/learn');}
+    else if(action==='contextual')await nabuShowContextual();
+    else if(action==='contextual-rule')await nabuShowContextual('gloss-highlight-rule');
     else if(action==='structure')await nabuShowStructure();
     else if(action==='structure-unit')nabuStructureUnit(control.dataset.unit);
     else if(action==='lexama-choice')await nabuShowStructure(Number(control.dataset.choice),nabuStructure?.view.lexama?.profile);
