@@ -495,7 +495,7 @@ async function nabuShowContextual(variant='gloss-highlight'){
     now.start===r.start&&now.end===r.end&&N.contextCurrent(ctx,cur(),nabuOutput());}
   if(nabuConnected&&N.languageCode(T.language)){
     if(!T._nabu)await nabuFlush();else if(nabuClient.hasPending())await nabuClient.retry();
-    T=cur();if(!current())throw Error('The source changed. Select the current expression again.');
+    T=cur();if(seq!==nabuContextSequence||epoch!==nabuClient.epoch||T.text!==ctx.sourceText||T.language!==ctx.language)throw Error('The source changed. Select the current expression again.');
     ctx=N.contextFor(T,nabuOutput(),r);
   }
   var view;
