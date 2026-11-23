@@ -26,6 +26,7 @@ from lexa_contracts import (ContractError, validate_state, preview_import,
                             utf16_slice, utf16_length)
 import lexa_provider
 from lexa_structure import project_structure
+from contextual_grammar import project_occurrence, capability_matrix
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS lexa_states (
@@ -646,6 +647,310 @@ def install_lexa(app, connection, authenticated, rate, read_intent_context, pref
                 fail(409, 'source-changed', 'The source changed. Select the current expression again.')
             projection = checked(project_structure, json.loads(row['payload']), start, end, profile, choice)
             return {**projection, 'binding': metadata(row)}
+
+    @app.get(prefix + '/contextual-grammar/capabilities')
+    def contextual_capabilities(request: Request, session=Depends(authenticated)):
+        with connection() as conn:
+            authority(conn, session, request, '')
+        return {'schemaVersion': 1, 'languages': capability_matrix(),
+                'reviewStatus': 'draft-unreviewed',
+                'evaluation': 'instrumentation-only; no human learning outcomes'}
+
+    @app.get(prefix + '/documents/{document_id}/contextual-grammar')
+    def contextual_grammar(document_id: str, request: Request,
+                           start: int = Query(ge=0, le=20000),
+                           end: int = Query(gt=0, le=20000),
+                           revision: int = Query(ge=1),
+                           sourceHash: str = Query(pattern=r'^[a-f0-9]{64}    def history(document_id: str, request: Request, session=Depends(authenticated)):
+        with connection() as conn:
+            row = row_for(conn, 'documents', session['user_id'], document_id, deleted=True)
+            authority(conn, session, request, row['scope'])
+            entries = [dict(r) for r in conn.execute('SELECT id,revision,source_ref,payload,created_at,reason FROM lexa_document_history WHERE owner_user_id=? AND document_id=? ORDER BY revision', (session['user_id'], document_id))]
+            return {'schemaVersion': 1, 'documentId': document_id, 'current': dict(row), 'history': entries,
+                    'annotationReviewStatus': 'unreviewed', 'manualMarksAreAssessment': False}
+
+    @app.get(prefix + '/export')
+    def export(request: Request, tenantId: str | None = Query(default=None, pattern=TENANT), session=Depends(authenticated)):
+        with connection() as conn:
+            conn.execute('BEGIN')
+            authority(conn, session, request, tenantId or '')
+            return {**state_output(conn, session['user_id'], tenantId or ''),
+                    'archive': export_lexa(conn, session['user_id'], tenantId or '')}
+
+    @app.delete(prefix + '/history')
+    def erase(body: Erase, request: Request, session=Depends(authenticated)):
+        uid, scope = session['user_id'], body.tenantId or ''
+        fingerprint = digest({'operation': 'erase', 'body': body.model_dump()})
+        with connection() as conn:
+            conn.execute('BEGIN IMMEDIATE')
+            authority(conn, session, request, scope)
+            old = retry(conn, uid, body.requestId, fingerprint)
+            if old is not None:
+                return old
+            if state_output(conn, uid, scope)['revision'] != body.expectedRevision:
+                fail(409, 'state-conflict', 'Lexa changed before this clear request. Reload before clearing.')
+            result = clear_lexa(conn, uid, scope)
+            remember(conn, uid, scope, body.requestId, fingerprint, result, terminal=True)
+            conn.commit()
+            return result
+
+    @app.post(prefix + '/jobs')
+    def create_job(body: Generate, request: Request, session=Depends(authenticated)):
+        uid, at = session['user_id'], now_ms()
+        fingerprint = digest({'operation': 'generation', 'body': body.model_dump(exclude={'contextScope'} if body.contextScope is None else set())})
+        # A replay bypasses new-admission throttling, but still requires current
+        # authority. The write transaction repeats both checks after this read.
+        # Existing rate() owns its transaction and must never run within ours.
+        with connection() as conn:
+            doc = row_for(conn, 'documents', uid, body.documentId)
+            authority(conn, session, request, doc['scope'])
+            old = retry(conn, uid, body.requestId, fingerprint)
+            if old is not None:
+                return old
+        rate('lexa-job-admission', uid, MAX_NEW_JOB_ADMISSIONS_HOUR, 3600)
+        with connection() as conn:
+            conn.execute('BEGIN IMMEDIATE')
+            doc = row_for(conn, 'documents', uid, body.documentId)
+            authority(conn, session, request, doc['scope'])
+            maintain_lexa_jobs(conn)
+            old = retry(conn, uid, body.requestId, fingerprint)
+            if old is not None:
+                return old
+            if doc['revision'] != body.expectedRevision:
+                fail(409, 'document-conflict', 'This text changed. Save/reload its current revision before requesting help.')
+            if not doc['source_ref']:
+                fail(422, 'unresolved-source', 'Supply nonempty text and an explicit supported source language first.')
+            if language_code(body.outputLanguage) != body.outputLanguage:
+                fail(422, 'invalid-language', 'Choose a registered explanation language code.')
+            if len({i.id for i in body.items}) != len(body.items):
+                fail(422, 'duplicate-item', 'Every requested selection needs a distinct item identity.')
+            limit = 15 if body.task == 'term-cards' else 25 if body.task == 'line-translations' else 1
+            if len(body.items) > limit or (body.task == 'question') != (body.question is not None):
+                fail(422, 'task-contract', 'The requested task has an invalid item count or question field.')
+            source = json.loads(doc['payload'])['text']
+            items = [{**i.model_dump(), 'text': checked(utf16_slice, source, i.start, i.end)} for i in body.items]
+            if any(not i['text'].strip() for i in items):
+                fail(422, 'empty-selection', 'Select nonempty text.')
+            provider, capability = configured_provider()
+            if not lexa_provider.scoped_dispatch_available(capability):
+                fail(503, 'provider-unavailable', capability.get('operatingPolicy', {}).get('nextAction') or 'Generation is unavailable. Reading and manual organization remain available.')
+            owner_key = admission_owner(uid)
+            if conn.execute('SELECT COUNT(*) FROM lexa_admission WHERE owner_key=? AND lease_until>?', (owner_key, at)).fetchone()[0] >= MAX_ACTIVE_ACCOUNT or conn.execute('SELECT COUNT(*) FROM lexa_admission WHERE lease_until>?', (at,)).fetchone()[0] >= MAX_ACTIVE_GLOBAL:
+                fail(429, 'concurrency-limit', 'Generation capacity is occupied. Inspect or cancel an existing job before retrying.')
+            # Conservative admission units bound source upload/output; not a dollar estimate.
+            units = len(source.encode('utf-8')) + 4096
+            since = at - 86400000
+            account = conn.execute('SELECT COUNT(*) AS n,COALESCE(SUM(reserved_units),0) AS units FROM lexa_admission WHERE owner_key=? AND created_at>=? AND reserved_units>0', (owner_key, since)).fetchone()
+            global_units = conn.execute('SELECT COALESCE(SUM(reserved_units),0) FROM lexa_admission WHERE created_at>=?', (since,)).fetchone()[0]
+            if account['n'] >= MAX_DAILY_ACCOUNT_JOBS or account['units'] + units > MAX_DAILY_ACCOUNT_UNITS or global_units + units > MAX_DAILY_GLOBAL_UNITS:
+                fail(429, 'quota-exhausted', 'The bounded daily generation allowance is exhausted. Cancellation and reading still work.')
+            bound(conn, 'jobs', uid)
+            identifier = str(uuid.uuid4())
+            payload = {'task': body.task, 'items': items, 'sourceText': source,
+                       'sourceVariety': declared_variety(json.loads(doc['payload'])),
+                       'outputLanguage': body.outputLanguage, 'question': body.question, 'contextScope': body.contextScope,
+                       'providerCapability': capability, 'preferencesVersion': 2,
+                       'preferencesHash': preferences_hash(state_output(conn, uid, doc['scope'])['state'])}
+            conn.execute('INSERT INTO lexa_jobs VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
+                         (identifier, uid, doc['scope'], doc['id'], doc['revision'], doc['source_ref'], doc['source_hash'],
+                          'queued', 1, at, at, None, units, canonical(payload), None, None, None))
+            conn.execute('INSERT INTO lexa_admission VALUES(?,?,?,?,?,?,?)',
+                         (identifier, owner_key, doc['scope'], at, None, units, at + QUEUE_LEASE_MS))
+            remember(conn, uid, doc['scope'], body.requestId, fingerprint, {'jobId': identifier})
+            storage_bound(conn, uid)
+            conn.commit()
+            return {'job': job_output(conn, row_for(conn, 'jobs', uid, identifier))}
+
+    @app.get(prefix + '/jobs/{job_id}')
+    def get_job(job_id: str, request: Request, session=Depends(authenticated)):
+        with connection() as conn:
+            conn.execute('BEGIN IMMEDIATE')
+            row = row_for(conn, 'jobs', session['user_id'], job_id)
+            authority(conn, session, request, row['scope'])
+            maintain_lexa_jobs(conn)
+            row = row_for(conn, 'jobs', session['user_id'], job_id)
+            conn.commit()
+            return {'job': job_output(conn, row)}
+
+    @app.post(prefix + '/jobs/{job_id}/cancel')
+    def cancel_job(job_id: str, body: Transition, request: Request, session=Depends(authenticated)):
+        uid = session['user_id']
+        fingerprint = digest({'operation': 'cancel', 'jobId': job_id, 'body': body.model_dump()})
+        with connection() as conn:
+            conn.execute('BEGIN IMMEDIATE')
+            row = row_for(conn, 'jobs', uid, job_id)
+            authority(conn, session, request, row['scope'])
+            old = retry(conn, uid, body.requestId, fingerprint)
+            if old is not None:
+                return old
+            if row['status'] not in ACTIVE:
+                # No fresh command allocation is needed for an already-terminal
+                # no-op; this cannot bypass history/storage admission limits.
+                return {'job': job_output(conn, row), 'alreadyTerminal': True}
+            else:
+                if row['revision'] != body.expectedRevision:
+                    fail(409, 'job-conflict', 'Generation changed. Inspect its current revision before cancelling.')
+                error = {'code': 'cancelled', 'detail': 'Cancelled locally; upstream execution or billing may still have occurred.',
+                         'externalExecutionUncertain': row['dispatched_at'] is not None}
+                conn.execute("UPDATE lexa_jobs SET status='cancelled',revision=revision+1,updated_at=?,error=? WHERE id=?", (now_ms(), canonical(error), job_id))
+                if row['dispatched_at'] is None:
+                    conn.execute('UPDATE lexa_admission SET reserved_units=0,lease_until=0 WHERE job_id=?', (job_id,))
+                result = {'job': job_output(conn, row_for(conn, 'jobs', uid, job_id))}
+            remember(conn, uid, row['scope'], body.requestId, fingerprint, {'jobId': job_id}, terminal=True)
+            conn.commit()
+            return result
+
+    @app.post(prefix + '/jobs/{job_id}/run')
+    def run_job(job_id: str, body: Transition, request: Request, session=Depends(authenticated)):
+        uid = session['user_id']
+        fingerprint = digest({'operation': 'run', 'jobId': job_id, 'body': body.model_dump()})
+        with connection() as conn:
+            conn.execute('BEGIN IMMEDIATE')
+            row = row_for(conn, 'jobs', uid, job_id)
+            authority(conn, session, request, row['scope'])
+            maintain_lexa_jobs(conn)
+            row = row_for(conn, 'jobs', uid, job_id)
+            old = retry(conn, uid, body.requestId, fingerprint)
+            if old is not None:
+                return old
+            if row['status'] != 'queued' or row['revision'] != body.expectedRevision:
+                fail(409, 'job-conflict', 'Only this queued revision can be dispatched. Inspect the existing job instead of repeating generation.')
+            doc = row_for(conn, 'documents', uid, row['document_id'])
+            payload = json.loads(row['payload'])
+            if doc['source_ref'] != row['source_ref'] or doc['source_hash'] != row['source_hash']:
+                fail(409, 'source-changed', 'The source changed before dispatch. Cancel and request help for its current revision.')
+            if not preferences_match(payload, state_output(conn, uid, row['scope'])['state']):
+                fail(409, 'preferences-changed', 'Explanation preferences changed. Cancel and request current help.')
+            provider, capability = configured_provider()
+            generation_config = lexa_provider.ProviderConfig.from_env() if provider is lexa_provider else None
+            if generation_config is not None:
+                capability = provider.provider_capabilities(generation_config)
+            if not lexa_provider.scoped_dispatch_available(capability) or not lexa_provider.same_provider_configuration(capability, payload['providerCapability']):
+                fail(409, 'provider-changed', 'Generation configuration changed. Cancel and request current help.')
+            at = now_ms()
+            conn.execute("UPDATE lexa_jobs SET status='running',revision=revision+1,updated_at=?,dispatched_at=? WHERE id=?", (at, at, job_id))
+            lease_ms = int(capability.get('limits', {}).get('timeoutSeconds', 60) * 1000) + 15000
+            conn.execute('UPDATE lexa_admission SET dispatched_at=?,lease_until=? WHERE job_id=?', (at, at + lease_ms, job_id))
+            remember(conn, uid, row['scope'], body.requestId, fingerprint, {'jobId': job_id})
+            storage_bound(conn, uid)
+            conn.commit()
+        result, error = None, None
+        try:
+            result = provider.generate(task=payload['task'], source_ref=json.loads(row['source_ref']),
+                       source_text=payload['sourceText'], source_digest=row['source_hash'], items=payload['items'],
+                       source_variety=payload.get('sourceVariety'),
+                       **({'context_scope': payload['contextScope']} if payload.get('contextScope') else {}),
+                       output_language=payload['outputLanguage'], question=payload['question'],
+                       **({'config': generation_config} if generation_config is not None else {}))
+        except lexa_provider.ProviderError as exc:
+            error = {'code': exc.code, 'detail': str(exc), 'externalExecutionUncertain': exc.uncertain}
+        except Exception:
+            # Never echo transport errors, credentials or private prompt contents.
+            error = {'code': 'uncertain-completion', 'detail': 'Generation did not complete with a verified response. Inspect this job before requesting new work.',
+                     'externalExecutionUncertain': True}
+        known_finished = error is None or not error['externalExecutionUncertain']
+        with connection() as conn:
+            conn.execute('BEGIN IMMEDIATE')
+            latest = conn.execute('SELECT * FROM lexa_jobs WHERE owner_user_id=? AND id=?', (uid, job_id)).fetchone()
+            try:
+                # Recheck before saving or returning any result. Trusted service
+                # bookkeeping below never stores private response contents.
+                authority(conn, session, request, row['scope'])
+            except HTTPException:
+                if known_finished:
+                    conn.execute('UPDATE lexa_admission SET lease_until=0 WHERE job_id=?', (job_id,))
+                conn.execute("UPDATE lexa_jobs SET status='uncertain',revision=revision+1,updated_at=?,error=? WHERE owner_user_id=? AND id=? AND status='running'",
+                             (now_ms(), canonical({'code': 'revoked-authority', 'detail': 'Account authority changed while generation ran. No response was retained.', 'externalExecutionUncertain': True}), uid, job_id))
+                conn.commit()
+                raise
+            if known_finished:
+                # Atomic with terminal transition: maintenance must not confuse
+                # a returned response awaiting commit with an expired lease.
+                conn.execute('UPDATE lexa_admission SET lease_until=0 WHERE job_id=?', (job_id,))
+            if latest is None:
+                conn.commit()
+                fail(404, 'unavailable-record', 'This generation job was cleared; its response was not retained.')
+            if latest['status'] != 'running':
+                conn.commit()
+                return {'job': job_output(conn, latest)}
+            document = row_for(conn, 'documents', uid, latest['document_id'], deleted=True)
+            if document['deleted_at'] is not None:
+                error = {'code': 'source-removed', 'detail': 'Removed source; the response was not retained.', 'externalExecutionUncertain': True}
+                status, result = 'cancelled', None
+            elif not preferences_match(payload, state_output(conn, uid, latest['scope'])['state']):
+                error = {'code': 'preferences-changed', 'detail': 'Preferences changed during generation. The response was not applied.', 'externalExecutionUncertain': True}
+                status, result = 'cancelled', None
+            elif not lexa_provider.same_provider_configuration(configured_provider()[1], payload['providerCapability']):
+                error = {'code': 'provider-changed', 'detail': 'Provider configuration changed during generation. The response was not applied.', 'externalExecutionUncertain': False}
+                status, result = 'cancelled', None
+            else:
+                status = ('uncertain' if error['externalExecutionUncertain'] else 'failed') if error else 'completed'
+            # A correction does not rewrite the original source. Completed
+            # results remain historical and report applicableToCurrentSource=false.
+            conn.execute('UPDATE lexa_jobs SET status=?,revision=revision+1,updated_at=?,result=?,result_hash=?,error=? WHERE id=?',
+                         (status, now_ms(), canonical(result) if result is not None else None,
+                          digest(result) if result is not None else None, canonical(error) if error else None, job_id))
+            try:
+                storage_bound(conn, uid)
+            except HTTPException as exc:
+                if not isinstance(exc.detail, dict) or exc.detail.get('code') != 'storage-capacity':
+                    raise
+                # A concurrent write cannot strand a paid call as running.
+                conn.execute("UPDATE lexa_jobs SET status='failed',result=NULL,result_hash=NULL,error=? WHERE id=?",
+                             (canonical({'code': 'result-storage-capacity', 'detail': 'Generation finished but its result could not be retained within the private-history limit. No retry was dispatched.', 'externalExecutionUncertain': False}), job_id))
+            conn.commit()
+            return {'job': job_output(conn, row_for(conn, 'jobs', uid, job_id))}
+
+    @app.post(prefix + '/exposures')
+    def exposure(body: Exposure, request: Request, session=Depends(authenticated)):
+        uid, at = session['user_id'], now_ms()
+        fingerprint = digest({'operation': 'exposure', 'body': body.model_dump(exclude_none=True)})
+        with connection() as conn:
+            conn.execute('BEGIN IMMEDIATE')
+            row = row_for(conn, 'documents', uid, body.documentId)
+            authority(conn, session, request, row['scope'])
+            old = retry(conn, uid, body.requestId, fingerprint)
+            if old is not None:
+                return old
+            if row['revision'] != body.expectedRevision or not row['source_ref']:
+                fail(409, 'document-conflict', 'The exact source revision is required to record displayed help.')
+            ref = json.loads(row['source_ref'])
+            if ((body.sourceHash is not None and body.sourceHash != row['source_hash']) or
+                (body.sourceContentId is not None and body.sourceContentId != ref['contentId']) or
+                (body.sourceVersion is not None and body.sourceVersion != ref['version'])):
+                fail(409, 'document-conflict', 'The original source binding must match the displayed help.')
+            checked(utf16_slice, json.loads(row['payload'])['text'], body.start, body.end)
+            if conn.execute('SELECT COUNT(*) FROM circuit_exposures WHERE owner_user_id=?', (uid,)).fetchone()[0] >= 20000:
+                fail(409, 'exposure-capacity', 'Source exposure history is full. Export before clearing; do not treat uncertain help as unaided.')
+            ref = json.loads(row['source_ref'])
+            identifier = str(uuid.uuid4())
+            value = {'id': identifier, 'sourceRef': ref, 'kind': 'lookup-opened',
+                     'at': at, 'receivedAt': at, 'observedAt': None,
+                     'span': {'start': body.start, 'end': body.end}, 'origin': 'lexa',
+                     'observationBasis': 'client-requested-help-display',
+                     'timeBasis': 'server-received-conservative-exposure-bound',
+                     'attentionClaim': None, 'knowledgeClaim': None,
+                     **body.model_dump(include={'view', 'part', 'artifactId'}, exclude_none=True)}
+            conn.execute('INSERT INTO circuit_exposures VALUES(?,?,?,?,?,?,?)',
+                         (identifier, uid, row['scope'], ref['contentId'], None, canonical(value), at))
+            result = {'exposureId': identifier, 'sourceRef': ref, 'receivedAt': at,
+                      'learningEvidenceCreated': False, 'knowledgeClaim': None}
+            remember(conn, uid, row['scope'], body.requestId, fingerprint, result)
+            storage_bound(conn, uid)
+            conn.commit()
+            return result
+),
+                           modality: Literal['reading', 'listening'] = 'reading',
+                           variant: Literal['gloss-only', 'gloss-highlight', 'gloss-highlight-rule'] = 'gloss-highlight',
+                           session=Depends(authenticated)):
+        with connection() as conn:
+            row = row_for(conn, 'documents', session['user_id'], document_id)
+            authority(conn, session, request, row['scope'])
+            if revision != row['revision'] or sourceHash != row['source_hash']:
+                fail(409, 'source-changed', 'The source changed. Select the current expression again.')
+            projected = checked(project_occurrence, json.loads(row['payload']), start, end,
+                                modality=modality, variant=variant)
+            return {**projected, 'binding': metadata(row)}
 
     @app.get(prefix + '/documents/{document_id}/history')
     def history(document_id: str, request: Request, session=Depends(authenticated)):
