@@ -51,3 +51,8 @@
 .puzzle-output .puzzle-lit{color:#805b06;text-decoration:underline;text-decoration-color:#b98b21;text-decoration-thickness:2px;text-underline-offset:5px}.puzzle-contribution{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:10px;padding:7px 12px;background:#fbf2d7;border-radius:8px;color:#624c1b;font-size:11px}.puzzle-contribution bdi{font-size:22px}
 
 .lexama-senses small{overflow-wrap:anywhere}.lexama-senses a{color:inherit;text-decoration:underline}
+
+/* Contextual cue emphasis never mutates source text or term identities. */
+#sheet .t.nabu-cue-hit{outline:2px solid currentColor;outline-offset:2px;text-decoration:underline;text-decoration-thickness:2px}
+.nabu-contextual ul{padding-inline-start:1.5em}
+.nabu-contextual mark{background:transparent;border-bottom:2px solid currentColor}
