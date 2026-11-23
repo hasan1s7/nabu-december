@@ -1,0 +1,481 @@
+{
+  "schemaVersion": 1,
+  "reviewStatus": "draft-unreviewed",
+  "provenance": {
+    "kind": "authored-regression-fixture",
+    "source": "Nabu December contextual grammar examples",
+    "qualifiedReview": false
+  },
+  "examples": [
+    {
+      "id": "en-look-up-context",
+      "language": "en",
+      "frame": "She looked the word up.",
+      "selected": "looked",
+      "targets": [
+        "looked",
+        "up"
+      ],
+      "meaning": "She searched for the word in a reference.",
+      "candidates": [
+        {
+          "id": "look-up",
+          "label": "look up: consult a reference"
+        }
+      ],
+      "cues": [
+        {
+          "text": "up",
+          "type": "particle",
+          "relation": "favors",
+          "supports": [
+            "look-up"
+          ],
+          "why": "“Looked ... up” works together as an expression, even with “the word” between its parts."
+        }
+      ],
+      "why": "The verb and particle together carry the meaning; translating “up” separately would mislead."
+    },
+    {
+      "id": "ar-speech-context",
+      "language": "ar",
+      "frame": "فكلمتلكياهم",
+      "selected": "فكلمتلكياهم",
+      "targets": [
+        "كلم",
+        "ت",
+        "لك",
+        "ياهم"
+      ],
+      "meaning": "One possible reading: So I spoke to them for you.",
+      "candidates": [
+        {
+          "id": "ar-i",
+          "label": "I spoke (possible)"
+        },
+        {
+          "id": "ar-you",
+          "label": "You spoke (possible)"
+        }
+      ],
+      "cues": [
+        {
+          "text": "ت",
+          "type": "clitic",
+          "relation": "favors",
+          "supports": [
+            "ar-i",
+            "ar-you"
+          ],
+          "why": "The unvowelled person suffix does not decide between the possible speaker and addressee readings."
+        },
+        {
+          "text": "كلم",
+          "type": "root-pattern",
+          "relation": "favors",
+          "supports": [
+            "ar-i",
+            "ar-you"
+          ],
+          "why": "The consonantal stem suggests speaking, but its root-pattern reading still needs review."
+        }
+      ],
+      "why": "This is a draft dialectal segmentation, not a resolved reading."
+    },
+    {
+      "id": "zh-rain-context",
+      "language": "zh-CN",
+      "frame": "下雨了。",
+      "selected": "了",
+      "targets": [
+        "下雨",
+        "了"
+      ],
+      "meaning": "It has started raining.",
+      "candidates": [
+        {
+          "id": "change",
+          "label": "Change in situation"
+        }
+      ],
+      "cues": [
+        {
+          "text": "下雨",
+          "type": "aspect-context",
+          "relation": "favors",
+          "supports": [
+            "change"
+          ],
+          "why": "The final particle follows the rain event and can signal a new situation; it is not simply past tense."
+        }
+      ],
+      "why": "Read the event and final particle together."
+    },
+    {
+      "id": "fr-negation-context",
+      "language": "fr",
+      "frame": "Je ne viens pas.",
+      "selected": "pas",
+      "targets": [
+        "ne",
+        "pas"
+      ],
+      "meaning": "I am not coming.",
+      "candidates": [
+        {
+          "id": "negative",
+          "label": "Negated coming"
+        }
+      ],
+      "cues": [
+        {
+          "text": "ne",
+          "type": "negation-pair",
+          "relation": "favors",
+          "supports": [
+            "negative"
+          ],
+          "why": "“Ne ... pas” surrounds the verb to express negation in this written sentence."
+        }
+      ],
+      "why": "The negation belongs to the paired expression, not to “pas” alone."
+    },
+    {
+      "id": "ru-no-book",
+      "language": "ru",
+      "frame": "Нет книги",
+      "selected": "книги",
+      "targets": [
+        "книги"
+      ],
+      "meaning": "There is no book.",
+      "candidates": [
+        {
+          "id": "genitive-sg",
+          "label": "Genitive singular: book"
+        }
+      ],
+      "cues": [
+        {
+          "text": "Нет",
+          "type": "government",
+          "relation": "requires",
+          "supports": [
+            "genitive-sg"
+          ],
+          "why": "In this absence construction, “нет” requires the genitive; “книги” is genitive singular here."
+        }
+      ],
+      "why": "The governing word “нет” decides the case reading in this occurrence."
+    },
+    {
+      "id": "ru-books-plural",
+      "language": "ru",
+      "frame": "Книги лежат на столе",
+      "selected": "Книги",
+      "targets": [
+        "Книги"
+      ],
+      "meaning": "The books are lying on the table.",
+      "candidates": [
+        {
+          "id": "nominative-pl",
+          "label": "Nominative plural: books"
+        }
+      ],
+      "cues": [
+        {
+          "text": "лежат",
+          "type": "subject-verb-agreement",
+          "relation": "favors",
+          "supports": [
+            "nominative-pl"
+          ],
+          "why": "The plural verb “лежат” agrees with plural “Книги” as its subject. “На” governs “столе,” not “Книги”."
+        }
+      ],
+      "why": "The plural verb—not the following preposition—identifies the role of “Книги”."
+    },
+    {
+      "id": "ru-student-reads",
+      "language": "ru",
+      "frame": "Эти книги читает студент",
+      "selected": "книги",
+      "targets": [
+        "Эти",
+        "книги"
+      ],
+      "meaning": "The student reads these books.",
+      "candidates": [
+        {
+          "id": "object-books",
+          "label": "These books: object of reads"
+        },
+        {
+          "id": "ambiguous-form",
+          "label": "Other form readings require different context"
+        }
+      ],
+      "cues": [
+        {
+          "text": "Эти",
+          "type": "demonstrative-agreement",
+          "relation": "favors",
+          "supports": [
+            "object-books"
+          ],
+          "why": "“Эти” agrees with plural “книги,” helping identify the noun phrase."
+        },
+        {
+          "text": "читает студент",
+          "type": "verb-subject-agreement",
+          "relation": "favors",
+          "supports": [
+            "object-books"
+          ],
+          "why": "“Читает” is singular and fits “студент” as the reader despite its final position; word order alone does not make it passive."
+        }
+      ],
+      "why": "Agreement and the complete sentence favor the student as the reader; the noun ending alone does not settle it."
+    },
+    {
+      "id": "es-idiom-context",
+      "language": "es",
+      "frame": "Tomo el pelo a mi hermano.",
+      "selected": "pelo",
+      "targets": [
+        "Tomo",
+        "el pelo"
+      ],
+      "meaning": "I tease my brother.",
+      "candidates": [
+        {
+          "id": "idiom",
+          "label": "Tomar el pelo: to tease"
+        }
+      ],
+      "cues": [
+        {
+          "text": "Tomo",
+          "type": "construction",
+          "relation": "favors",
+          "supports": [
+            "idiom"
+          ],
+          "why": "“Tomar el pelo a alguien” is an idiomatic phrase; “pelo” is not being translated as literal hair here."
+        }
+      ],
+      "why": "Translate the expression rather than its individual words."
+    },
+    {
+      "id": "de-separable-context",
+      "language": "de",
+      "frame": "Ich stehe früh auf.",
+      "selected": "auf",
+      "targets": [
+        "stehe",
+        "auf"
+      ],
+      "meaning": "I get up early.",
+      "candidates": [
+        {
+          "id": "aufstehen",
+          "label": "Aufstehen: get up"
+        }
+      ],
+      "cues": [
+        {
+          "text": "stehe",
+          "type": "separable-verb",
+          "relation": "favors",
+          "supports": [
+            "aufstehen"
+          ],
+          "why": "“Stehe” and the final particle “auf” are separated pieces of “aufstehen”."
+        }
+      ],
+      "why": "The two distant pieces combine to mean getting up."
+    },
+    {
+      "id": "it-need-context",
+      "language": "it",
+      "frame": "Ho bisogno di tempo.",
+      "selected": "bisogno",
+      "targets": [
+        "Ho",
+        "bisogno"
+      ],
+      "meaning": "I need time.",
+      "candidates": [
+        {
+          "id": "avere-bisogno",
+          "label": "Avere bisogno di: need"
+        }
+      ],
+      "cues": [
+        {
+          "text": "Ho",
+          "type": "construction",
+          "relation": "favors",
+          "supports": [
+            "avere-bisogno"
+          ],
+          "why": "The verb “ho” combines with “bisogno di” to express needing something."
+        }
+      ],
+      "why": "Read “ho bisogno di” together rather than as literal possession."
+    },
+    {
+      "id": "ja-rain-context",
+      "language": "ja",
+      "frame": "雨が降る。",
+      "selected": "が",
+      "targets": [
+        "雨",
+        "が"
+      ],
+      "meaning": "It rains.",
+      "candidates": [
+        {
+          "id": "rain-subject",
+          "label": "Rain as subject"
+        }
+      ],
+      "cues": [
+        {
+          "text": "雨",
+          "type": "particle-role",
+          "relation": "favors",
+          "supports": [
+            "rain-subject"
+          ],
+          "why": "The particle “が” follows “雨” and marks this noun phrase as the subject of “降る”."
+        }
+      ],
+      "why": "The particle tells you the role of the preceding noun phrase."
+    },
+    {
+      "id": "ko-rain-context",
+      "language": "ko",
+      "frame": "비가 와요.",
+      "selected": "가",
+      "targets": [
+        "비",
+        "가"
+      ],
+      "meaning": "It is raining.",
+      "candidates": [
+        {
+          "id": "rain-subject",
+          "label": "Rain as subject"
+        }
+      ],
+      "cues": [
+        {
+          "text": "비",
+          "type": "subject-particle",
+          "relation": "favors",
+          "supports": [
+            "rain-subject"
+          ],
+          "why": "“가” attaches to “비” to identify rain as the subject of the sentence."
+        }
+      ],
+      "why": "The particle helps show what is doing the raining."
+    },
+    {
+      "id": "pt-missing-home",
+      "language": "pt",
+      "frame": "Tenho saudades de casa.",
+      "selected": "saudades",
+      "targets": [
+        "Tenho",
+        "saudades"
+      ],
+      "meaning": "I miss home.",
+      "candidates": [
+        {
+          "id": "saudades",
+          "label": "Ter saudades de: miss"
+        }
+      ],
+      "cues": [
+        {
+          "text": "Tenho",
+          "type": "construction",
+          "relation": "favors",
+          "supports": [
+            "saudades"
+          ],
+          "why": "“Ter saudades de” expresses missing someone or something; “tenho” is not literal possession here."
+        }
+      ],
+      "why": "Translate the expression, not the separate words."
+    },
+    {
+      "id": "tr-want-help",
+      "language": "tr",
+      "frame": "Yardım etmek istiyorum.",
+      "selected": "istiyorum",
+      "targets": [
+        "istiyorum"
+      ],
+      "meaning": "I want to help.",
+      "candidates": [
+        {
+          "id": "want-first",
+          "label": "I want (first-person)"
+        }
+      ],
+      "cues": [
+        {
+          "text": "um",
+          "type": "suffix-chain",
+          "relation": "favors",
+          "supports": [
+            "want-first"
+          ],
+          "why": "The ending of “istiyorum” supplies first-person information; the nearby infinitive gives what is wanted."
+        },
+        {
+          "text": "Yardım etmek",
+          "type": "construction",
+          "relation": "favors",
+          "supports": [
+            "want-first"
+          ],
+          "why": "“Yardım etmek” means to help and supplies the action wanted."
+        }
+      ],
+      "why": "The suffix chain and the neighboring verb phrase do different jobs."
+    },
+    {
+      "id": "fr-cross-sentence",
+      "language": "fr",
+      "frame": "Marie a posé le livre. Elle l'a ouvert.",
+      "selected": "l'",
+      "targets": [
+        "l'"
+      ],
+      "meaning": "She opened the book.",
+      "candidates": [
+        {
+          "id": "book-reference",
+          "label": "The clitic refers to the book"
+        }
+      ],
+      "cues": [
+        {
+          "text": "le livre",
+          "type": "discourse-antecedent",
+          "relation": "favors",
+          "supports": [
+            "book-reference"
+          ],
+          "why": "The preceding sentence supplies “le livre” as the likely referent of “l'”."
+        }
+      ],
+      "why": "The earlier sentence clarifies what was opened."
+    }
+  ]
+}
