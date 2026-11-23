@@ -6,7 +6,7 @@ var scribeScope='selection',nabuPresented=new Map(),nabuLegacyLines=new WeakMap(
 var nabuGuestKey='nabu-lexa:guest-v1',nabuStatus='Guest · saved in this browser',nabuCaps=null;
 var nabuGuestBlocked=null,nabuConnectSequence=0,nabuHistoricalVisible=[],nabuPendingGeneration=null;
 var nabuAuthSequence=0,nabuAuthBusy=false,nabuStructure=null,nabuStructureSequence=0;
-var nabuContextSequence=0,nabuContextHighlight=[];
+var nabuContextSequence=0,nabuContextHighlight=[],nabuContextActive=null;
 var nabuJob=null,nabuExposure=new Map(),nabuExposureError='',nabuConnected=false,nabuPositionTimer=null,nabuRestoreFocus=null,nabuSelectionKind='line';
 var nabuOriginalRender=render,nabuOriginalCard=renderCard,nabuOriginalLine=renderLine,nabuOriginalText=renderText,nabuOriginalLayout=renderLayout,nabuOriginalSubj=subj,nabuOriginalSelect=select;
 var nabuClone=function(v){return JSON.parse(JSON.stringify(v));};
@@ -487,6 +487,18 @@ async function nabuApplyRecovered(){
   nabuApplyAnnotations(job,saved.body,saved.targets,T);state.view=T.id;state.explanationLanguage=job.outputLanguage;var first=job.items[0];state.positions[T.id]={start:first.start,end:first.end,anchorStart:first.start,anchorEnd:first.end,unit:'term',kind:'term',sourceAnchor:N.positionAnchor(T)};await nabuClient.saveSnapshot(state);if(epoch!==nabuClient.epoch)throw Object.assign(Error('Your account changed.'),{code:'LEXA_STALE'});nabuClose();render();
 }
 
+function nabuLogContext(kind,context,flags={}){
+  if(!nabuConnected||!context||!context.source?._nabu?.sourceRef)return;
+  var T=context.source,meta=T._nabu,epoch=nabuClient.epoch;
+  var body={requestId:crypto.randomUUID(),documentId:meta.documentId,expectedRevision:meta.revision,
+    sourceHash:meta.sourceHash,start:context.range.start,end:context.range.end,
+    kind,modality:'reading',variant:context.variant,constructionId:context.constructionId||undefined,
+    assistanceUsed:true,...flags};
+  // Separate private event ledger; neither answers nor mastery are inferred.
+  nabuClient.command('/api/lexa/contextual-grammar/events',body).catch(function(e){
+    if(epoch===nabuClient.epoch){nabuExposureError=e.message;nabuBar();}
+  });
+}
 async function nabuShowContextual(variant='gloss-highlight'){
   var seq=++nabuContextSequence,T=cur(),r=nabuRange()||nabuSelectedRange();
   if(!T||!r)throw Error('Select an expression first.');
@@ -506,6 +518,11 @@ async function nabuShowContextual(variant='gloss-highlight'){
   }else view=contextualProjection(T,r,variant);
   if(!current())return;
   checkContextual(view,cur(),r);
+  nabuContextActive={source:nabuClone(T),range:{start:r.start,end:r.end},variant,
+    constructionId:view.provenance?.constructionId,openedAt:Date.now()};
+  nabuLogContext('gloss',nabuContextActive);
+  if((view.cues||[]).length)nabuLogContext('cue-highlight',nabuContextActive);
+  if(view.explanation)nabuLogContext('explanation',nabuContextActive);
   nabuContextHighlight=[r,...(view.cues||[])];
   document.querySelectorAll('#sheet .t[data-start]').forEach(function(el){
     var a=+el.dataset.start,b=+el.dataset.end;
@@ -549,7 +566,7 @@ function nabuStructureUnit(id){
 function nabuDialog(title,content){
   nabuRestoreFocus=document.activeElement&&document.activeElement!==document.body?document.activeElement:$('[data-nabu="account"]');var dialog=$('#nabu-dialog');dialog.innerHTML='<section role="dialog" aria-modal="true" aria-labelledby="nabu-dialog-title"><h2 id="nabu-dialog-title">'+esc(title)+'</h2>'+content+'<div class="row"><button class="btn" data-nabu="close">Close</button></div><div id="nabu-dialog-message" role="status" aria-live="polite"></div></section>';dialog.hidden=false;var first=dialog.querySelector('input,button,select,a[href]');if(first)first.focus();
 }
-function nabuClose(){nabuContextHighlight=[];document.querySelectorAll('#sheet .nabu-cue-hit').forEach(function(x){x.classList.remove('nabu-cue-hit');});nabuPuzzle=null;++nabuStructureSequence;nabuPresented.delete('structure');nabuHistoricalVisible.forEach(function(ref){nabuRecordHistorical(ref,true);});nabuHistoricalVisible=[];var d=$('#nabu-dialog');d.hidden=true;d.innerHTML='';var target=nabuRestoreFocus&&nabuRestoreFocus.isConnected?nabuRestoreFocus:$('[data-nabu="account"]');if(target)target.focus();}
+function nabuClose(){if(nabuContextActive){nabuLogContext('resume',nabuContextActive,{latencyMs:Math.min(86400000,Date.now()-nabuContextActive.openedAt)});nabuContextActive=null;}nabuContextHighlight=[];document.querySelectorAll('#sheet .nabu-cue-hit').forEach(function(x){x.classList.remove('nabu-cue-hit');});nabuPuzzle=null;++nabuStructureSequence;nabuPresented.delete('structure');nabuHistoricalVisible.forEach(function(ref){nabuRecordHistorical(ref,true);});nabuHistoricalVisible=[];var d=$('#nabu-dialog');d.hidden=true;d.innerHTML='';var target=nabuRestoreFocus&&nabuRestoreFocus.isConnected?nabuRestoreFocus:$('[data-nabu="account"]');if(target)target.focus();}
 function nabuAccount(){
   var user=nabuClient.session.user;
   nabuDialog('Nabu account and Lexa data',(user?'<p>Signed in as <b>'+esc(user.handle)+'</b>. Guest texts are kept separately.</p><button class="btn" data-nabu="logout">Sign out</button><button class="btn" data-nabu="rotate-recovery">Replace recovery code</button>':'<form id="nabu-auth"><label>Handle<input name="handle" autocomplete="username" autocapitalize="none" minlength="3" maxlength="24" pattern="[A-Za-z0-9_]{3,24}" aria-describedby="nabu-handle-help" required></label><p class="small" id="nabu-handle-help">Use 3–24 letters (A–Z), numbers or underscores.</p><label>Password<input name="password" type="password" autocomplete="current-password" minlength="1" maxlength="256" aria-describedby="nabu-password-help" required></label><p class="small" id="nabu-password-help">New accounts require at least 12 characters, up to 128. To sign in, use your existing password.</p><label>Invitation code, if required for a new account<input name="invite" autocomplete="off" maxlength="128" aria-describedby="nabu-invite-help"></label><p class="small" id="nabu-invite-help">Enter the code provided by this server’s operator. An invitation is not needed to sign in to an existing account.</p><div class="row"><button class="btn primary" type="submit">Sign in</button><button class="btn" type="button" data-nabu="register">Create account</button><button class="btn" type="button" data-nabu="recover-account">Forgot password?</button></div></form>')+
