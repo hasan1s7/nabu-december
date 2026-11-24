@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {LANGUAGES} from '../public/nabu-core.js';
 import fixtures from '../public/contextual-grammar-fixtures.json' with {type:'json'};
-import {contextualProjection, checkContextual, contextualMarkup} from '../public/contextual-grammar.js';
+import {contextualProjection, checkContextual} from '../public/contextual-grammar.js';
 
 const codes=LANGUAGES.map(x=>x[0]);
 test('all registry languages have at least one real, labeled draft fixture',()=>{
@@ -32,7 +32,6 @@ for(const e of fixtures.entries){
     const highlight=contextualProjection(source,range,'gloss-highlight');
     assert.ok(highlight.cues.length>0);
     assert.equal(highlight.explanation,null);
-    assert.match(contextualMarkup(full),/no mastery update/);
   });
 }
 test('repeated spellings are not assigned one global case',()=>{
@@ -58,7 +57,7 @@ test('UTF-16 positions, RTL, combining marks, punctuation are preserved',()=>{
   assert.equal(projection.selection.text,'وسأكتبها');
   for(const c of projection.cues)assert.equal(source.text.slice(c.start,c.end),c.text);
 });
-test('stale owner/revision and tampered cues are not rendered',()=>{
+test('stale revisions and tampered cues are rejected',()=>{
   const source={language:'ru',text:'Нет книги.',_nabu:{documentId:'doc',revision:2,sourceHash:'abc'}};
   const range={start:4,end:9};
   const value=contextualProjection(source,range);
@@ -68,10 +67,10 @@ test('stale owner/revision and tampered cues are not rendered',()=>{
   value.cues[0].text='invented';
   assert.throws(()=>checkContextual(value,source,range),/cue/);
 });
-test('all styles escape HTML; no invented rule for unsupported combinations',()=>{
+test('unsupported source abstains and invalid variants are rejected',()=>{
   const source={language:'en',text:'<script> book'};
   const result=contextualProjection(source,{start:0,end:8},'gloss-highlight-rule');
   assert.equal(result.status,'fallback');
-  assert.ok(contextualMarkup(result).includes('&lt;script&gt;'));
   assert.throws(()=>contextualProjection(source,{start:0,end:8},'unsupported'),/Invalid comparison/);
 });
+

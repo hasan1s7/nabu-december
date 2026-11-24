@@ -1,8 +1,7 @@
-/** Portable, fixture-only fallback. Never synthesize grammar for unseen text. */
+/** Headless, fixture-only projection. UI integration belongs to Patrick; see docs/contextual-grammar/UX_HANDOFF.md. */
 import registry from './contextual-grammar-fixtures.json' with {type:'json'};
 import {languages, languageCode, validSpan} from './lexa-core.js';
 
-const escapeHTML = value => String(value??'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const sourceSlice = (text,a,b) => text.slice(a,b);
 const findAll = (s,part) => {const out=[];let i=-1;while((i=s.indexOf(part,i+1))>=0)out.push(i);return out;};
 const known=new Set(languages.map(x=>x.code));
@@ -68,17 +67,4 @@ export function checkContextual(view,source,range){
   }
   return view;
 }
-export function contextualMarkup(view){
-  const cues=(view.cues??[]).map(c=>'<li><mark dir="auto">'+escapeHTML(c.text)+'</mark> <small>'+
-    escapeHTML(c.force==='requires'?'Required by construction':'Favors a reading')+'</small> · '+
-    escapeHTML(c.supports)+'</li>').join('');
-  return '<section class="nabu-contextual"><p class="nabu-structure-source" dir="auto">'+escapeHTML(view.selection.text)+'</p>'+
-    '<p><strong>Here: '+escapeHTML(view.meaning??'Occurrence-specific meaning unavailable')+'</strong></p>'+
-    (cues?'<ul aria-label="Relevant cues">'+cues+'</ul>':'')+
-    (view.explanation?'<p>'+escapeHTML(view.explanation)+'</p>':'')+
-    (view.candidates?.length>1?'<details><summary>Other possible readings</summary><ul>'+
-      view.candidates.map(c=>'<li>'+escapeHTML(c.label)+' · '+escapeHTML(c.status)+
-      (c.reason?' · '+escapeHTML(c.reason):'')+'</li>').join('')+'</ul></details>':'')+
-    '<small>'+escapeHTML(view.provenance?.reviewStatus||'unavailable')+
-    ' · '+escapeHTML(view.status)+' · no mastery update</small></section>';
-}
+
