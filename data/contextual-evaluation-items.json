@@ -1,0 +1,1163 @@
+{
+  "schemaVersion": 1,
+  "reviewStatus": "draft-unreviewed",
+  "scope": "New authored reading contexts; no human-learning results; scoring disabled in ordinary sessions. Listening requires separate reviewed audio assets.",
+  "items": [
+    {
+      "id": "ru-existential-negative-evaluation-1",
+      "version": 1,
+      "language": "ru",
+      "outputLanguage": "en",
+      "constructionId": "ru-existential-negative",
+      "modality": "reading",
+      "text": "У меня нет времени.",
+      "targetSpans": [
+        {
+          "start": 11,
+          "end": 18
+        }
+      ],
+      "prompt": "What does the negative construction say about time?",
+      "responseType": "choice",
+      "options": [
+        {
+          "id": "a",
+          "text": "There is no time available."
+        },
+        {
+          "id": "b",
+          "text": "There are several times available."
+        }
+      ],
+      "answerKey": [
+        "a"
+      ],
+      "reviewStatus": "draft-unreviewed",
+      "provenance": {
+        "kind": "authored-evaluation-draft",
+        "independentLinguisticReview": false
+      },
+      "supports": {
+        "hint": "Use the grammatical cues in the passage. The proposed interpretation has not received qualified linguistic review."
+      }
+    },
+    {
+      "id": "ru-existential-negative-evaluation-2",
+      "version": 1,
+      "language": "ru",
+      "outputLanguage": "en",
+      "constructionId": "ru-existential-negative",
+      "modality": "reading",
+      "text": "Здесь нет воды.",
+      "targetSpans": [
+        {
+          "start": 10,
+          "end": 14
+        }
+      ],
+      "prompt": "What does the negative construction say about water?",
+      "responseType": "choice",
+      "options": [
+        {
+          "id": "a",
+          "text": "There is no water here."
+        },
+        {
+          "id": "b",
+          "text": "Water is performing an action here."
+        }
+      ],
+      "answerKey": [
+        "a"
+      ],
+      "reviewStatus": "draft-unreviewed",
+      "provenance": {
+        "kind": "authored-evaluation-draft",
+        "independentLinguisticReview": false
+      },
+      "supports": {
+        "hint": "Use the grammatical cues in the passage. The proposed interpretation has not received qualified linguistic review."
+      }
+    },
+    {
+      "id": "ru-subject-agreement-evaluation-1",
+      "version": 1,
+      "language": "ru",
+      "outputLanguage": "en",
+      "constructionId": "ru-subject-agreement",
+      "modality": "reading",
+      "text": "Письма лежат на столе.",
+      "targetSpans": [
+        {
+          "start": 0,
+          "end": 6
+        }
+      ],
+      "prompt": "What role do the letters have in this sentence?",
+      "responseType": "choice",
+      "options": [
+        {
+          "id": "a",
+          "text": "They are the plural subject of лежат."
+        },
+        {
+          "id": "b",
+          "text": "They are the object of a singular reader."
+        }
+      ],
+      "answerKey": [
+        "a"
+      ],
+      "reviewStatus": "draft-unreviewed",
+      "provenance": {
+        "kind": "authored-evaluation-draft",
+        "independentLinguisticReview": false
+      },
+      "supports": {
+        "hint": "Use the grammatical cues in the passage. The proposed interpretation has not received qualified linguistic review."
+      }
+    },
+    {
+      "id": "ru-subject-agreement-evaluation-2",
+      "version": 1,
+      "language": "ru",
+      "outputLanguage": "en",
+      "constructionId": "ru-subject-agreement",
+      "modality": "reading",
+      "text": "Машины стоят у дома.",
+      "targetSpans": [
+        {
+          "start": 0,
+          "end": 6
+        }
+      ],
+      "prompt": "What role do the cars have in this sentence?",
+      "responseType": "choice",
+      "options": [
+        {
+          "id": "a",
+          "text": "They are the plural subject of стоят."
+        },
+        {
+          "id": "b",
+          "text": "They are the object of an unstated driver."
+        }
+      ],
+      "answerKey": [
+        "a"
+      ],
+      "reviewStatus": "draft-unreviewed",
+      "provenance": {
+        "kind": "authored-evaluation-draft",
+        "independentLinguisticReview": false
+      },
+      "supports": {
+        "hint": "Use the grammatical cues in the passage. The proposed interpretation has not received qualified linguistic review."
+      }
+    },
+    {
+      "id": "ru-fronted-object-evaluation-1",
+      "version": 1,
+      "language": "ru",
+      "outputLanguage": "en",
+      "constructionId": "ru-fronted-object",
+      "modality": "reading",
+      "text": "Эти письма читает учитель.",
+      "targetSpans": [
+        {
+          "start": 4,
+          "end": 10
+        }
+      ],
+      "prompt": "Who or what is being read?",
+      "responseType": "choice",
+      "options": [
+        {
+          "id": "a",
+          "text": "The letters."
+        },
+        {
+          "id": "b",
+          "text": "The teacher."
+        }
+      ],
+      "answerKey": [
+        "a"
+      ],
+      "reviewStatus": "draft-unreviewed",
+      "provenance": {
+        "kind": "authored-evaluation-draft",
+        "independentLinguisticReview": false
+      },
+      "supports": {
+        "hint": "Use the grammatical cues in the passage. The proposed interpretation has not received qualified linguistic review."
+      }
+    },
+    {
+      "id": "ru-fronted-object-evaluation-2",
+      "version": 1,
+      "language": "ru",
+      "outputLanguage": "en",
+      "constructionId": "ru-fronted-object",
+      "modality": "reading",
+      "text": "Эти журналы читает девушка.",
+      "targetSpans": [
+        {
+          "start": 4,
+          "end": 11
+        }
+      ],
+      "prompt": "Who or what is doing the reading?",
+      "responseType": "choice",
+      "options": [
+        {
+          "id": "a",
+          "text": "The girl."
+        },
+        {
+          "id": "b",
+          "text": "The magazines."
+        }
+      ],
+      "answerKey": [
+        "a"
+      ],
+      "reviewStatus": "draft-unreviewed",
+      "provenance": {
+        "kind": "authored-evaluation-draft",
+        "independentLinguisticReview": false
+      },
+      "supports": {
+        "hint": "Use the grammatical cues in the passage. The proposed interpretation has not received qualified linguistic review."
+      }
+    },
+    {
+      "id": "en-passive-evaluation-1",
+      "version": 1,
+      "language": "en",
+      "outputLanguage": "en",
+      "constructionId": "en-passive",
+      "modality": "reading",
+      "text": "The letter was written by Nora.",
+      "targetSpans": [
+        {
+          "start": 4,
+          "end": 10
+        }
+      ],
+      "prompt": "What role does the letter have in the writing event?",
+      "responseType": "choice",
+      "options": [
+        {
+          "id": "a",
+          "text": "It is what was written."
+        },
+        {
+          "id": "b",
+          "text": "It is the writer."
+        }
+      ],
+      "answerKey": [
+        "a"
+      ],
+      "reviewStatus": "draft-unreviewed",
+      "provenance": {
+        "kind": "authored-evaluation-draft",
+        "independentLinguisticReview": false
+      },
+      "supports": {
+        "hint": "Use the grammatical cues in the passage. The proposed interpretation has not received qualified linguistic review."
+      }
+    },
+    {
+      "id": "en-passive-evaluation-2",
+      "version": 1,
+      "language": "en",
+      "outputLanguage": "en",
+      "constructionId": "en-passive",
+      "modality": "reading",
+      "text": "The window was opened by Amir.",
+      "targetSpans": [
+        {
+          "start": 4,
+          "end": 10
+        }
+      ],
+      "prompt": "What role does the window have in the opening event?",
+      "responseType": "choice",
+      "options": [
+        {
+          "id": "a",
+          "text": "It is what was opened."
+        },
+        {
+          "id": "b",
+          "text": "It is the person opening something."
+        }
+      ],
+      "answerKey": [
+        "a"
+      ],
+      "reviewStatus": "draft-unreviewed",
+      "provenance": {
+        "kind": "authored-evaluation-draft",
+        "independentLinguisticReview": false
+      },
+      "supports": {
+        "hint": "Use the grammatical cues in the passage. The proposed interpretation has not received qualified linguistic review."
+      }
+    },
+    {
+      "id": "en-discourse-reference-evaluation-1",
+      "version": 1,
+      "language": "en",
+      "outputLanguage": "en",
+      "constructionId": "en-discourse-reference",
+      "modality": "reading",
+      "text": "The door was open. It closed suddenly.",
+      "targetSpans": [
+        {
+          "start": 19,
+          "end": 21
+        }
+      ],
+      "prompt": "What does It refer back to in this passage?",
+      "responseType": "choice",
+      "options": [
+        {
+          "id": "a",
+          "text": "The door."
+        },
+        {
+          "id": "b",
+          "text": "A person introduced in the passage."
+        }
+      ],
+      "answerKey": [
+        "a"
+      ],
+      "reviewStatus": "draft-unreviewed",
+      "provenance": {
+        "kind": "authored-evaluation-draft",
+        "independentLinguisticReview": false
+      },
+      "supports": {
+        "hint": "Use the grammatical cues in the passage. The proposed interpretation has not received qualified linguistic review."
+      }
+    },
+    {
+      "id": "en-discourse-reference-evaluation-2",
+      "version": 1,
+      "language": "en",
+      "outputLanguage": "en",
+      "constructionId": "en-discourse-reference",
+      "modality": "reading",
+      "text": "A lamp stood by the bed. It flickered.",
+      "targetSpans": [
+        {
+          "start": 25,
+          "end": 27
+        }
+      ],
+      "prompt": "Which earlier object most plausibly flickered?",
+      "responseType": "choice",
+      "options": [
+        {
+          "id": "a",
+          "text": "The lamp."
+        },
+        {
+          "id": "b",
+          "text": "The bed."
+        }
+      ],
+      "answerKey": [
+        "a"
+      ],
+      "reviewStatus": "draft-unreviewed",
+      "provenance": {
+        "kind": "authored-evaluation-draft",
+        "independentLinguisticReview": false
+      },
+      "supports": {
+        "hint": "Use the grammatical cues in the passage. The proposed interpretation has not received qualified linguistic review."
+      }
+    },
+    {
+      "id": "ar-future-prefix-and-clitic-evaluation-1",
+      "version": 1,
+      "language": "ar",
+      "outputLanguage": "en",
+      "constructionId": "ar-future-prefix-and-clitic",
+      "modality": "reading",
+      "text": "سأقرأه غدًا.",
+      "targetSpans": [
+        {
+          "start": 0,
+          "end": 6
+        }
+      ],
+      "prompt": "When is the reading presented as taking place?",
+      "responseType": "choice",
+      "options": [
+        {
+          "id": "a",
+          "text": "In the future."
+        },
+        {
+          "id": "b",
+          "text": "As a completed past event."
+        }
+      ],
+      "answerKey": [
+        "a"
+      ],
+      "reviewStatus": "draft-unreviewed",
+      "provenance": {
+        "kind": "authored-evaluation-draft",
+        "independentLinguisticReview": false
+      },
+      "supports": {
+        "hint": "Use the grammatical cues in the passage. The proposed interpretation has not received qualified linguistic review."
+      }
+    },
+    {
+      "id": "ar-future-prefix-and-clitic-evaluation-2",
+      "version": 1,
+      "language": "ar",
+      "outputLanguage": "en",
+      "constructionId": "ar-future-prefix-and-clitic",
+      "modality": "reading",
+      "text": "وسأرسلها مساءً.",
+      "targetSpans": [
+        {
+          "start": 0,
+          "end": 8
+        }
+      ],
+      "prompt": "When is the sending presented as taking place?",
+      "responseType": "choice",
+      "options": [
+        {
+          "id": "a",
+          "text": "In the future."
+        },
+        {
+          "id": "b",
+          "text": "As a completed past event."
+        }
+      ],
+      "answerKey": [
+        "a"
+      ],
+      "reviewStatus": "draft-unreviewed",
+      "provenance": {
+        "kind": "authored-evaluation-draft",
+        "independentLinguisticReview": false
+      },
+      "supports": {
+        "hint": "Use the grammatical cues in the passage. The proposed interpretation has not received qualified linguistic review."
+      }
+    },
+    {
+      "id": "zh-experiential-aspect-evaluation-1",
+      "version": 1,
+      "language": "zh-CN",
+      "outputLanguage": "en",
+      "constructionId": "zh-experiential-aspect",
+      "modality": "reading",
+      "text": "我吃过这种菜。",
+      "targetSpans": [
+        {
+          "start": 1,
+          "end": 3
+        }
+      ],
+      "prompt": "What does 过 contribute here?",
+      "responseType": "choice",
+      "options": [
+        {
+          "id": "a",
+          "text": "Prior experience of eating this kind of dish."
+        },
+        {
+          "id": "b",
+          "text": "A promise to eat this dish tomorrow."
+        }
+      ],
+      "answerKey": [
+        "a"
+      ],
+      "reviewStatus": "draft-unreviewed",
+      "provenance": {
+        "kind": "authored-evaluation-draft",
+        "independentLinguisticReview": false
+      },
+      "supports": {
+        "hint": "Use the grammatical cues in the passage. The proposed interpretation has not received qualified linguistic review."
+      }
+    },
+    {
+      "id": "zh-experiential-aspect-evaluation-2",
+      "version": 1,
+      "language": "zh-CN",
+      "outputLanguage": "en",
+      "constructionId": "zh-experiential-aspect",
+      "modality": "reading",
+      "text": "她去过北京。",
+      "targetSpans": [
+        {
+          "start": 1,
+          "end": 3
+        }
+      ],
+      "prompt": "What does the sentence say about Beijing?",
+      "responseType": "choice",
+      "options": [
+        {
+          "id": "a",
+          "text": "She has been there before."
+        },
+        {
+          "id": "b",
+          "text": "She has never been there."
+        }
+      ],
+      "answerKey": [
+        "a"
+      ],
+      "reviewStatus": "draft-unreviewed",
+      "provenance": {
+        "kind": "authored-evaluation-draft",
+        "independentLinguisticReview": false
+      },
+      "supports": {
+        "hint": "Use the grammatical cues in the passage. The proposed interpretation has not received qualified linguistic review."
+      }
+    },
+    {
+      "id": "fr-negation-evaluation-1",
+      "version": 1,
+      "language": "fr",
+      "outputLanguage": "en",
+      "constructionId": "fr-negation",
+      "modality": "reading",
+      "text": "Je ne connais pas cette ville.",
+      "targetSpans": [
+        {
+          "start": 3,
+          "end": 5
+        },
+        {
+          "start": 14,
+          "end": 17
+        }
+      ],
+      "prompt": "Does the speaker say they know this city?",
+      "responseType": "choice",
+      "options": [
+        {
+          "id": "a",
+          "text": "No."
+        },
+        {
+          "id": "b",
+          "text": "Yes."
+        }
+      ],
+      "answerKey": [
+        "a"
+      ],
+      "reviewStatus": "draft-unreviewed",
+      "provenance": {
+        "kind": "authored-evaluation-draft",
+        "independentLinguisticReview": false
+      },
+      "supports": {
+        "hint": "Use the grammatical cues in the passage. The proposed interpretation has not received qualified linguistic review."
+      }
+    },
+    {
+      "id": "fr-negation-evaluation-2",
+      "version": 1,
+      "language": "fr",
+      "outputLanguage": "en",
+      "constructionId": "fr-negation",
+      "modality": "reading",
+      "text": "Nous ne regardons pas ce film.",
+      "targetSpans": [
+        {
+          "start": 5,
+          "end": 7
+        },
+        {
+          "start": 18,
+          "end": 21
+        }
+      ],
+      "prompt": "Does the sentence say we are watching this film?",
+      "responseType": "choice",
+      "options": [
+        {
+          "id": "a",
+          "text": "No."
+        },
+        {
+          "id": "b",
+          "text": "Yes."
+        }
+      ],
+      "answerKey": [
+        "a"
+      ],
+      "reviewStatus": "draft-unreviewed",
+      "provenance": {
+        "kind": "authored-evaluation-draft",
+        "independentLinguisticReview": false
+      },
+      "supports": {
+        "hint": "Use the grammatical cues in the passage. The proposed interpretation has not received qualified linguistic review."
+      }
+    },
+    {
+      "id": "de-perfect-evaluation-1",
+      "version": 1,
+      "language": "de",
+      "outputLanguage": "en",
+      "constructionId": "de-perfect",
+      "modality": "reading",
+      "text": "Lena hat den Brief geschrieben.",
+      "targetSpans": [
+        {
+          "start": 5,
+          "end": 8
+        },
+        {
+          "start": 19,
+          "end": 30
+        }
+      ],
+      "prompt": "How is the letter-writing event presented?",
+      "responseType": "choice",
+      "options": [
+        {
+          "id": "a",
+          "text": "As having taken place."
+        },
+        {
+          "id": "b",
+          "text": "As a question about a future plan."
+        }
+      ],
+      "answerKey": [
+        "a"
+      ],
+      "reviewStatus": "draft-unreviewed",
+      "provenance": {
+        "kind": "authored-evaluation-draft",
+        "independentLinguisticReview": false
+      },
+      "supports": {
+        "hint": "Use the grammatical cues in the passage. The proposed interpretation has not received qualified linguistic review."
+      }
+    },
+    {
+      "id": "de-perfect-evaluation-2",
+      "version": 1,
+      "language": "de",
+      "outputLanguage": "en",
+      "constructionId": "de-perfect",
+      "modality": "reading",
+      "text": "Paul hat die Tür geöffnet.",
+      "targetSpans": [
+        {
+          "start": 5,
+          "end": 8
+        },
+        {
+          "start": 17,
+          "end": 25
+        }
+      ],
+      "prompt": "What does the sentence report?",
+      "responseType": "choice",
+      "options": [
+        {
+          "id": "a",
+          "text": "Paul has opened the door."
+        },
+        {
+          "id": "b",
+          "text": "Paul will open the door later."
+        }
+      ],
+      "answerKey": [
+        "a"
+      ],
+      "reviewStatus": "draft-unreviewed",
+      "provenance": {
+        "kind": "authored-evaluation-draft",
+        "independentLinguisticReview": false
+      },
+      "supports": {
+        "hint": "Use the grammatical cues in the passage. The proposed interpretation has not received qualified linguistic review."
+      }
+    },
+    {
+      "id": "es-object-clitics-evaluation-1",
+      "version": 1,
+      "language": "es",
+      "outputLanguage": "en",
+      "constructionId": "es-object-clitics",
+      "modality": "reading",
+      "text": "Se la envié ayer.",
+      "targetSpans": [
+        {
+          "start": 0,
+          "end": 11
+        }
+      ],
+      "prompt": "Which clitic refers to what was sent?",
+      "responseType": "choice",
+      "options": [
+        {
+          "id": "a",
+          "text": "la"
+        },
+        {
+          "id": "b",
+          "text": "se"
+        }
+      ],
+      "answerKey": [
+        "a"
+      ],
+      "reviewStatus": "draft-unreviewed",
+      "provenance": {
+        "kind": "authored-evaluation-draft",
+        "independentLinguisticReview": false
+      },
+      "supports": {
+        "hint": "Use the grammatical cues in the passage. The proposed interpretation has not received qualified linguistic review."
+      }
+    },
+    {
+      "id": "es-object-clitics-evaluation-2",
+      "version": 1,
+      "language": "es",
+      "outputLanguage": "en",
+      "constructionId": "es-object-clitics",
+      "modality": "reading",
+      "text": "Se los mostré anoche.",
+      "targetSpans": [
+        {
+          "start": 0,
+          "end": 13
+        }
+      ],
+      "prompt": "Which clitic refers to what was shown?",
+      "responseType": "choice",
+      "options": [
+        {
+          "id": "a",
+          "text": "los"
+        },
+        {
+          "id": "b",
+          "text": "se"
+        }
+      ],
+      "answerKey": [
+        "a"
+      ],
+      "reviewStatus": "draft-unreviewed",
+      "provenance": {
+        "kind": "authored-evaluation-draft",
+        "independentLinguisticReview": false
+      },
+      "supports": {
+        "hint": "Use the grammatical cues in the passage. The proposed interpretation has not received qualified linguistic review."
+      }
+    },
+    {
+      "id": "it-clitic-compound-evaluation-1",
+      "version": 1,
+      "language": "it",
+      "outputLanguage": "en",
+      "constructionId": "it-clitic-compound",
+      "modality": "reading",
+      "text": "Non l'ho comprato.",
+      "targetSpans": [
+        {
+          "start": 4,
+          "end": 17
+        }
+      ],
+      "prompt": "Which part refers to the thing that was not bought?",
+      "responseType": "choice",
+      "options": [
+        {
+          "id": "a",
+          "text": "l'"
+        },
+        {
+          "id": "b",
+          "text": "ho"
+        }
+      ],
+      "answerKey": [
+        "a"
+      ],
+      "reviewStatus": "draft-unreviewed",
+      "provenance": {
+        "kind": "authored-evaluation-draft",
+        "independentLinguisticReview": false
+      },
+      "supports": {
+        "hint": "Use the grammatical cues in the passage. The proposed interpretation has not received qualified linguistic review."
+      }
+    },
+    {
+      "id": "it-clitic-compound-evaluation-2",
+      "version": 1,
+      "language": "it",
+      "outputLanguage": "en",
+      "constructionId": "it-clitic-compound",
+      "modality": "reading",
+      "text": "L'ho trovato ieri.",
+      "targetSpans": [
+        {
+          "start": 0,
+          "end": 12
+        }
+      ],
+      "prompt": "Which part refers to the thing that was found?",
+      "responseType": "choice",
+      "options": [
+        {
+          "id": "a",
+          "text": "L'"
+        },
+        {
+          "id": "b",
+          "text": "ho"
+        }
+      ],
+      "answerKey": [
+        "a"
+      ],
+      "reviewStatus": "draft-unreviewed",
+      "provenance": {
+        "kind": "authored-evaluation-draft",
+        "independentLinguisticReview": false
+      },
+      "supports": {
+        "hint": "Use the grammatical cues in the passage. The proposed interpretation has not received qualified linguistic review."
+      }
+    },
+    {
+      "id": "ja-object-marking-evaluation-1",
+      "version": 1,
+      "language": "ja",
+      "outputLanguage": "en",
+      "constructionId": "ja-object-marking",
+      "modality": "reading",
+      "text": "私は手紙を読みました。",
+      "targetSpans": [
+        {
+          "start": 2,
+          "end": 5
+        }
+      ],
+      "prompt": "What role does を mark for the letter?",
+      "responseType": "choice",
+      "options": [
+        {
+          "id": "a",
+          "text": "The object of reading."
+        },
+        {
+          "id": "b",
+          "text": "The person doing the reading."
+        }
+      ],
+      "answerKey": [
+        "a"
+      ],
+      "reviewStatus": "draft-unreviewed",
+      "provenance": {
+        "kind": "authored-evaluation-draft",
+        "independentLinguisticReview": false
+      },
+      "supports": {
+        "hint": "Use the grammatical cues in the passage. The proposed interpretation has not received qualified linguistic review."
+      }
+    },
+    {
+      "id": "ja-object-marking-evaluation-2",
+      "version": 1,
+      "language": "ja",
+      "outputLanguage": "en",
+      "constructionId": "ja-object-marking",
+      "modality": "reading",
+      "text": "彼は水を飲みました。",
+      "targetSpans": [
+        {
+          "start": 2,
+          "end": 4
+        }
+      ],
+      "prompt": "What role does を mark for the water?",
+      "responseType": "choice",
+      "options": [
+        {
+          "id": "a",
+          "text": "The object of drinking."
+        },
+        {
+          "id": "b",
+          "text": "The person doing the drinking."
+        }
+      ],
+      "answerKey": [
+        "a"
+      ],
+      "reviewStatus": "draft-unreviewed",
+      "provenance": {
+        "kind": "authored-evaluation-draft",
+        "independentLinguisticReview": false
+      },
+      "supports": {
+        "hint": "Use the grammatical cues in the passage. The proposed interpretation has not received qualified linguistic review."
+      }
+    },
+    {
+      "id": "ko-object-topic-evaluation-1",
+      "version": 1,
+      "language": "ko",
+      "outputLanguage": "en",
+      "constructionId": "ko-object-topic",
+      "modality": "reading",
+      "text": "저는 편지를 읽었어요.",
+      "targetSpans": [
+        {
+          "start": 3,
+          "end": 6
+        }
+      ],
+      "prompt": "What role does 를 mark for the letter?",
+      "responseType": "choice",
+      "options": [
+        {
+          "id": "a",
+          "text": "The object of reading."
+        },
+        {
+          "id": "b",
+          "text": "The person doing the reading."
+        }
+      ],
+      "answerKey": [
+        "a"
+      ],
+      "reviewStatus": "draft-unreviewed",
+      "provenance": {
+        "kind": "authored-evaluation-draft",
+        "independentLinguisticReview": false
+      },
+      "supports": {
+        "hint": "Use the grammatical cues in the passage. The proposed interpretation has not received qualified linguistic review."
+      }
+    },
+    {
+      "id": "ko-object-topic-evaluation-2",
+      "version": 1,
+      "language": "ko",
+      "outputLanguage": "en",
+      "constructionId": "ko-object-topic",
+      "modality": "reading",
+      "text": "저는 사과를 먹었어요.",
+      "targetSpans": [
+        {
+          "start": 3,
+          "end": 6
+        }
+      ],
+      "prompt": "What role does 를 mark for the apple?",
+      "responseType": "choice",
+      "options": [
+        {
+          "id": "a",
+          "text": "The object of eating."
+        },
+        {
+          "id": "b",
+          "text": "The person doing the eating."
+        }
+      ],
+      "answerKey": [
+        "a"
+      ],
+      "reviewStatus": "draft-unreviewed",
+      "provenance": {
+        "kind": "authored-evaluation-draft",
+        "independentLinguisticReview": false
+      },
+      "supports": {
+        "hint": "Use the grammatical cues in the passage. The proposed interpretation has not received qualified linguistic review."
+      }
+    },
+    {
+      "id": "pt-object-clitic-evaluation-1",
+      "version": 1,
+      "language": "pt",
+      "outputLanguage": "en",
+      "constructionId": "pt-object-clitic",
+      "modality": "reading",
+      "text": "Eu não o encontrei ontem.",
+      "targetSpans": [
+        {
+          "start": 7,
+          "end": 18
+        }
+      ],
+      "prompt": "What role does o have here?",
+      "responseType": "choice",
+      "options": [
+        {
+          "id": "a",
+          "text": "It refers to the person or thing not found."
+        },
+        {
+          "id": "b",
+          "text": "It refers to the speaker doing the finding."
+        }
+      ],
+      "answerKey": [
+        "a"
+      ],
+      "reviewStatus": "draft-unreviewed",
+      "provenance": {
+        "kind": "authored-evaluation-draft",
+        "independentLinguisticReview": false
+      },
+      "supports": {
+        "hint": "Use the grammatical cues in the passage. The proposed interpretation has not received qualified linguistic review."
+      }
+    },
+    {
+      "id": "pt-object-clitic-evaluation-2",
+      "version": 1,
+      "language": "pt",
+      "outputLanguage": "en",
+      "constructionId": "pt-object-clitic",
+      "modality": "reading",
+      "text": "Ela não os viu ontem.",
+      "targetSpans": [
+        {
+          "start": 8,
+          "end": 14
+        }
+      ],
+      "prompt": "What role does os have here?",
+      "responseType": "choice",
+      "options": [
+        {
+          "id": "a",
+          "text": "It refers to those who were not seen."
+        },
+        {
+          "id": "b",
+          "text": "It refers to the person doing the seeing."
+        }
+      ],
+      "answerKey": [
+        "a"
+      ],
+      "reviewStatus": "draft-unreviewed",
+      "provenance": {
+        "kind": "authored-evaluation-draft",
+        "independentLinguisticReview": false
+      },
+      "supports": {
+        "hint": "Use the grammatical cues in the passage. The proposed interpretation has not received qualified linguistic review."
+      }
+    },
+    {
+      "id": "tr-accusative-evaluation-1",
+      "version": 1,
+      "language": "tr",
+      "outputLanguage": "en",
+      "constructionId": "tr-accusative",
+      "modality": "reading",
+      "text": "Mektubu dün okudum.",
+      "targetSpans": [
+        {
+          "start": 0,
+          "end": 7
+        }
+      ],
+      "prompt": "What role does Mektubu have here?",
+      "responseType": "choice",
+      "options": [
+        {
+          "id": "a",
+          "text": "It is the letter that was read."
+        },
+        {
+          "id": "b",
+          "text": "It is the person doing the reading."
+        }
+      ],
+      "answerKey": [
+        "a"
+      ],
+      "reviewStatus": "draft-unreviewed",
+      "provenance": {
+        "kind": "authored-evaluation-draft",
+        "independentLinguisticReview": false
+      },
+      "supports": {
+        "hint": "Use the grammatical cues in the passage. The proposed interpretation has not received qualified linguistic review."
+      }
+    },
+    {
+      "id": "tr-accusative-evaluation-2",
+      "version": 1,
+      "language": "tr",
+      "outputLanguage": "en",
+      "constructionId": "tr-accusative",
+      "modality": "reading",
+      "text": "Kapıyı yavaşça açtım.",
+      "targetSpans": [
+        {
+          "start": 0,
+          "end": 6
+        }
+      ],
+      "prompt": "What role does Kapıyı have here?",
+      "responseType": "choice",
+      "options": [
+        {
+          "id": "a",
+          "text": "It is the door that was opened."
+        },
+        {
+          "id": "b",
+          "text": "It is the person doing the opening."
+        }
+      ],
+      "answerKey": [
+        "a"
+      ],
+      "reviewStatus": "draft-unreviewed",
+      "provenance": {
+        "kind": "authored-evaluation-draft",
+        "independentLinguisticReview": false
+      },
+      "supports": {
+        "hint": "Use the grammatical cues in the passage. The proposed interpretation has not received qualified linguistic review."
+      }
+    }
+  ]
+}

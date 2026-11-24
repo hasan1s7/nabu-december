@@ -1,0 +1,185 @@
+{
+  "schemaVersion": 1,
+  "demonstration": "isolated authenticated HTTP protocol; synthetic actor",
+  "persistentUserDataUsed": false,
+  "externalProviderCalls": 0,
+  "audioFetchedOrHeard": false,
+  "clockAdvancedForTest": true,
+  "clockAdvanceMs": 86400000,
+  "humanLearningValidated": false,
+  "masteryUpdated": false,
+  "testedLanguages": [
+    "ar",
+    "de",
+    "en",
+    "es",
+    "fr",
+    "it",
+    "ja",
+    "ko",
+    "pt",
+    "ru",
+    "tr",
+    "zh-CN"
+  ],
+  "languages": [
+    {
+      "language": "en",
+      "analysisStatus": "authored-hypothesis",
+      "helpBasis": "authored-lexical",
+      "assignedVariant": "gloss-only",
+      "helpReceiptCount": 1,
+      "immediate": "unscored",
+      "earlyNextDayRejected": true
+    },
+    {
+      "language": "ar",
+      "analysisStatus": "authored-hypothesis",
+      "helpBasis": "authored-lexical",
+      "assignedVariant": "gloss-only",
+      "helpReceiptCount": 1,
+      "immediate": "unscored",
+      "earlyNextDayRejected": true
+    },
+    {
+      "language": "zh-CN",
+      "analysisStatus": "authored-hypothesis",
+      "helpBasis": "authored-lexical",
+      "assignedVariant": "gloss-only",
+      "helpReceiptCount": 1,
+      "immediate": "unscored",
+      "earlyNextDayRejected": true
+    },
+    {
+      "language": "fr",
+      "analysisStatus": "authored-hypothesis",
+      "helpBasis": "authored-lexical",
+      "assignedVariant": "gloss-only",
+      "helpReceiptCount": 1,
+      "immediate": "unscored",
+      "earlyNextDayRejected": true
+    },
+    {
+      "language": "ru",
+      "analysisStatus": "local-construction-hypotheses",
+      "helpBasis": "authored-lexical",
+      "assignedVariant": "gloss-only",
+      "helpReceiptCount": 1,
+      "immediate": "unscored",
+      "earlyNextDayRejected": true
+    },
+    {
+      "language": "es",
+      "analysisStatus": "authored-hypothesis",
+      "helpBasis": "authored-lexical",
+      "assignedVariant": "gloss-only",
+      "helpReceiptCount": 1,
+      "immediate": "unscored",
+      "earlyNextDayRejected": true
+    },
+    {
+      "language": "de",
+      "analysisStatus": "authored-hypothesis",
+      "helpBasis": "authored-lexical",
+      "assignedVariant": "gloss-only",
+      "helpReceiptCount": 1,
+      "immediate": "unscored",
+      "earlyNextDayRejected": true
+    },
+    {
+      "language": "it",
+      "analysisStatus": "authored-hypothesis",
+      "helpBasis": "authored-lexical",
+      "assignedVariant": "gloss-only",
+      "helpReceiptCount": 1,
+      "immediate": "unscored",
+      "earlyNextDayRejected": true
+    },
+    {
+      "language": "ja",
+      "analysisStatus": "local-construction-hypotheses",
+      "helpBasis": "authored-lexical",
+      "assignedVariant": "gloss-only",
+      "helpReceiptCount": 1,
+      "immediate": "unscored",
+      "earlyNextDayRejected": true
+    },
+    {
+      "language": "ko",
+      "analysisStatus": "local-construction-hypotheses",
+      "helpBasis": "authored-lexical",
+      "assignedVariant": "gloss-only",
+      "helpReceiptCount": 1,
+      "immediate": "unscored",
+      "earlyNextDayRejected": true
+    },
+    {
+      "language": "pt",
+      "analysisStatus": "authored-hypothesis",
+      "helpBasis": "authored-lexical",
+      "assignedVariant": "gloss-only",
+      "helpReceiptCount": 1,
+      "immediate": "unscored",
+      "earlyNextDayRejected": true
+    },
+    {
+      "language": "tr",
+      "analysisStatus": "authored-hypothesis",
+      "helpBasis": "authored-lexical",
+      "assignedVariant": "gloss-only",
+      "helpReceiptCount": 1,
+      "immediate": "unscored",
+      "earlyNextDayRejected": true
+    }
+  ],
+  "issuedAssessments": 24,
+  "unscoredResponses": 24,
+  "freshNextDayContexts": 12,
+  "audio": {
+    "initiallyHidden": true,
+    "timingStatus": "provided-cue",
+    "playbackUnconfirmed": true,
+    "confirmedPlaybackCount": 0,
+    "explicitCaptionHelp": true
+  },
+  "discontinuousExample": {
+    "text": "Elle ne dessine pas.",
+    "spans": [
+      {
+        "start": 5,
+        "end": 7
+      },
+      {
+        "start": 16,
+        "end": 19
+      }
+    ],
+    "outputLanguage": "tr",
+    "variants": [
+      {
+        "variant": "gloss-only",
+        "cueCount": 0,
+        "hasRule": false,
+        "meaningKind": "construction"
+      },
+      {
+        "variant": "gloss-highlight",
+        "cueCount": 2,
+        "hasRule": false,
+        "meaningKind": "construction"
+      },
+      {
+        "variant": "gloss-highlight-rule",
+        "cueCount": 2,
+        "hasRule": true,
+        "meaningKind": "construction"
+      }
+    ]
+  },
+  "limits": [
+    "draft language content and assessment bank",
+    "no human review or measured learning",
+    "no provider call or real media playback",
+    "no active reader integration"
+  ]
+}

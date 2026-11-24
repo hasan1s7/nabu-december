@@ -91,7 +91,16 @@ def bundled():
     override = os.environ.get('NABU_LEXAMA_DICTIONARY', '')
     if not override:
         from .open_dictionary import OpenDictionary
-        return OpenDictionary(Path(__file__).parent / 'data')
+        dictionary = OpenDictionary(Path(__file__).parent / 'data')
+        # The source distribution contains the manifest; the optional multi-GB
+        # data pack is installed separately. Missing files are not empty senses
+        # and must not turn a source-exact help request into an HTTP 500.
+        if all((dictionary.directory / name).is_file() for name in dictionary.manifest['files']):
+            return dictionary
+        pilot = Lexicon(json.loads((Path(__file__).parent / 'pilot-lexicon.json').read_text(encoding='utf-8')))
+        pilot.availability = {'status': 'fallback', 'reason': 'optional-dictionary-not-installed',
+                              'source': 'bundled-original-pilot', 'generalDictionaryAvailable': False}
+        return pilot
     path = Path(override)
     if path.stat().st_size > 32 * 1024 * 1024:
         raise ValueError('Dictionary pack exceeds 32 MiB')

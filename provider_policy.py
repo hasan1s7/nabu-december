@@ -22,7 +22,7 @@ import uuid
 
 from intents import LANGUAGES
 
-TASKS = frozenset(('term-cards', 'context-analysis', 'line-translations', 'question'))
+TASKS = frozenset(('term-cards', 'context-analysis', 'line-translations', 'question', 'contextual-grammar'))
 _MODEL = re.compile(r'^claude-[A-Za-z0-9_.-]{1,100}$')
 _DIGEST = re.compile(r'^[a-f0-9]{64}$')
 _ID = re.compile(r'^[A-Za-z0-9_.:-]{1,100}$')

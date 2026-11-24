@@ -12,9 +12,10 @@ RUN python -m pip install --no-cache-dir --upgrade pip==26.2 && python -m pip in
 # .dockerignore admits exact public inputs and denies private files by default.
 COPY --chown=nabu:nabu \
     .dockerignore .env.example .env.local.example .python-version Dockerfile \
-    Start-Nabu.cmd Start-Nabu.command about.css about.html backup_service.py \
+    Start-Nabu.cmd Start-Nabu.command Download-Dictionaries.cmd about.css about.html backup_service.py \
     build_identity.py capacitor.config.json capture-demo.css capture-demo.html capture-demo.js \
     circuit_backend.py circuit_feedback.py circuit_media.py circuit_runtime.py compose.yaml \
+    contextual_analysis.py contextual_audio.py contextual_backend.py contextual_evaluation.py contextual_grammar.py \
     content_progress.py decision_engine.py desktop_diagnostics.py index.html institutions.py \
     intents.py language_services.py lexa_backend.py lexa_contracts.py lexa_provider.py lexa_structure.py local_data.py provider_policy.py recovery_quarantine.py \
     media_services.py moments.py nabu-3-walkthrough.vtt nabu-diagnostics.css nabu-diagnostics.html \

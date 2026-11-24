@@ -15,6 +15,11 @@ from provider_policy import load_policy,ledger_summary,PolicyError
 from build_identity import runtime_identity
 
 
+# Milestones 31/32 authorize an explicit four-task acceptance set. Adding an
+# adapter capability must not expand this probe's scope or spending implicitly.
+MILESTONE_HELP_TASKS = frozenset(('term-cards', 'context-analysis', 'line-translations', 'question'))
+
+
 def read_cases(path):
  d=json.loads(Path(path).read_text())
  if not isinstance(d,dict) or set(d)!={'schemaVersion','cases'} or d['schemaVersion']!=1 or not isinstance(d['cases'],list) or not 1<=len(d['cases'])<=100:
@@ -29,7 +34,7 @@ def read_cases(path):
         'items':case['items'],'output_language':case['outputLanguage'],'question':case.get('question'),'source_variety':case.get('sourceVariety')}
   provider._validate_input(**args)
   cases.append((case['id'],args))
- if {args['task'] for _,args in cases}!=set(provider.TASKS):raise ValueError('Acceptance set must exercise all four supported help types.')
+ if {args['task'] for _,args in cases}!=MILESTONE_HELP_TASKS:raise ValueError('Acceptance set must exercise exactly the four help types defined by milestones 31 and 32.')
  return cases
 
 
@@ -37,6 +42,7 @@ def run_probe(cases_path,output,*,execute=False,config=None,transport=None):
  output=Path(output).resolve();output.mkdir(parents=True,exist_ok=False,mode=0o700)
  config=config or provider.ProviderConfig.from_env();caps=provider.provider_capabilities(config)
  report={'schemaVersion':1,'milestones':[31,32],'observedAtEpoch':int(time.time()),'status':'blocked','build':runtime_identity(),
+   'requiredHelpTasks':sorted(MILESTONE_HELP_TASKS),
    'providerCapabilities':caps,'generationAttempts':0,'externalExecution':'not-dispatched','checks':[],'liveIntegrationVerified':False,'qualifiedReview':False,
    'usableOutputObserved':False,'humanLearningEvidence':False,'desktopAcceptanceChanged':False,
    'transportScope':'deterministic-fixture' if transport is not None else 'provider-network'}

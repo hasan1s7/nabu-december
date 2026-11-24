@@ -6,7 +6,7 @@ import hashlib,json
 import httpx
 import pytest
 from test_provider_operating_policy import configured,CONFIG,TEXT,SHA,document
-from tools.verify_live_help_milestone import run_probe as help_probe
+from tools.verify_live_help_milestone import run_probe as help_probe, MILESTONE_HELP_TASKS
 from tools.verify_hosted_milestone import run_probe as hosted_probe,validate_manifest
 from tools.offsite_recovery_milestone import fetch_ciphertext
 from recovery_quarantine import RecoveryBlocked
@@ -42,7 +42,28 @@ def test_all_four_help_types_bound_and_fixture_output_never_claims_live_or_quali
  assert r['status']=='fixture-structural-checks-passed' and len(r['checks'])==4 and len(set(seen))==4
  assert not r['liveIntegrationVerified'] and not r['qualifiedReview'] and not r['usableOutputObserved']
  assert all(x['outputLanguage']=='de' and x['itemIds']==['selected'] for x in r['checks'])
+ assert set(seen)==MILESTONE_HELP_TASKS==set(r['requiredHelpTasks'])
+ assert 'contextual-grammar' not in seen
  assert r['ledger']['amountReservedMicroUsd']==400
+
+def test_legacy_help_milestone_does_not_silently_adopt_an_added_provider_task(tmp_path):
+ import lexa_provider
+ assert 'contextual-grammar' in lexa_provider.TASKS
+ # Even an explicitly broader synthetic policy does not widen this milestone.
+ config=configured(tmp_path,maxRequests=5,spendingLimitMicroUsd=500,tasks=list(lexa_provider.TASKS))
+ policy_before=Path(config.operating_policy_path).read_bytes()
+ path=cases(tmp_path);value=json.loads(path.read_text())
+ contextual=deepcopy(value['cases'][0])
+ contextual.update(id='new-contextual-case',task='contextual-grammar')
+ contextual.pop('question',None)
+ value['cases'].append(contextual);path.write_text(json.dumps(value))
+ report=help_probe(path,tmp_path/'evidence',execute=True,config=config,
+  transport=httpx.MockTransport(lambda _:pytest.fail('Expanded acceptance scope dispatched')))
+ assert report['status']=='blocked' and report['generationAttempts']==0
+ assert set(report['requiredHelpTasks'])==MILESTONE_HELP_TASKS
+ assert not report['liveIntegrationVerified'] and not report['humanLearningEvidence']
+ assert not Path(config.operating_ledger_path).exists()
+ assert Path(config.operating_policy_path).read_bytes()==policy_before
 
 def deployment():
  return {'schemaVersion':1,'ownerReference':'fixture operator only','origin':'https://fixture.invalid','persistentMount':'/data','databasePath':'/data/nabu.sqlite3','secretStoreReference':'fixture private store',

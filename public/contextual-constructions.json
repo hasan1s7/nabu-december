@@ -1,0 +1,712 @@
+{
+  "schemaVersion": 1,
+  "version": "contextual-constructions-1",
+  "reviewStatus": "draft-unreviewed",
+  "sourcePolicy": "Local grammar hypotheses with cited descriptions; neither complete parsers nor reviewed linguistic analyses.",
+  "rules": [
+    {
+      "id": "en-do-negation",
+      "language": "en",
+      "pattern": "(do|does|did)\\s+(not)\\s+([A-Za-zÀ-ÖØ-öø-ÿĀ-ž]+)",
+      "flags": "i",
+      "focusGroup": 3,
+      "cueGroups": [
+        {
+          "group": 1,
+          "type": "auxiliary",
+          "force": "requires"
+        },
+        {
+          "group": 2,
+          "type": "negation",
+          "force": "requires"
+        }
+      ],
+      "concept": "negation",
+      "features": {
+        "Polarity": "Neg",
+        "VerbForm": "Inf"
+      },
+      "sourceUrls": [
+        "https://learnenglish.britishcouncil.org/free-resources/grammar/english-grammar-reference/questions-negatives"
+      ],
+      "reviewStatus": "draft-unreviewed",
+      "guard": "en-do",
+      "extendFocus": true,
+      "stopWords": [
+        "and",
+        "but",
+        "or",
+        "because",
+        "when",
+        "although",
+        "that"
+      ]
+    },
+    {
+      "id": "fr-paired-negation",
+      "language": "fr",
+      "pattern": "(ne(?=\\s)|n[’'])\\s*([A-Za-zÀ-ÖØ-öø-ÿĀ-ž]+(?:\\s+[A-Za-zÀ-ÖØ-öø-ÿĀ-ž]+){0,3})\\s+(pas|jamais|plus)",
+      "flags": "i",
+      "focusGroup": 2,
+      "cueGroups": [
+        {
+          "group": 1,
+          "type": "negation",
+          "force": "supports"
+        },
+        {
+          "group": 3,
+          "type": "negation",
+          "force": "requires"
+        }
+      ],
+      "concept": "negation",
+      "features": {
+        "Polarity": "Neg"
+      },
+      "sourceUrls": [
+        "https://www.laits.utexas.edu/tex/gr/neg1.html"
+      ],
+      "reviewStatus": "draft-unreviewed",
+      "guard": "fr-negation"
+    },
+    {
+      "id": "ru-negative-existence-genitive",
+      "language": "ru",
+      "pattern": "(нет)\\s+((?:[А-Яа-яЁё\\u0301]+(?:ой|ей|ого|его|ых|их)\\s+)?[А-Яа-яЁё\\u0301]+)",
+      "flags": "i",
+      "focusGroup": 2,
+      "cueGroups": [
+        {
+          "group": 1,
+          "type": "government",
+          "force": "requires"
+        }
+      ],
+      "concept": "genitive",
+      "features": {
+        "Case": "Gen",
+        "Polarity": "Neg",
+        "Number": "Unresolved"
+      },
+      "sourceUrls": [
+        "https://universaldependencies.org/ru/"
+      ],
+      "reviewStatus": "draft-unreviewed",
+      "guard": "ru-net"
+    },
+    {
+      "id": "de-dative-government",
+      "language": "de",
+      "pattern": "([Mm]it|[Bb]ei|[Vv]on|[Zz]u|[Aa]us|[Ss]eit)\\s+(dem|der|den|einem|einer|einen)\\s+((?:[a-zà-öø-ÿā-ž]+(?:en|em|er|es|e)\\s+){0,2}[A-ZÀ-ÖØ-ÞĀ-Ž][A-Za-zÀ-ÖØ-öø-ÿĀ-ž]*)",
+      "flags": "",
+      "focusGroup": 3,
+      "cueGroups": [
+        {
+          "group": 1,
+          "type": "government",
+          "force": "requires"
+        },
+        {
+          "group": 2,
+          "type": "agreement",
+          "force": "supports"
+        }
+      ],
+      "concept": "dative",
+      "features": {
+        "Case": "Dat"
+      },
+      "sourceUrls": [
+        "https://sites.lsa.umich.edu/german-resources/grammatik/standard-case-overview/"
+      ],
+      "reviewStatus": "draft-unreviewed",
+      "guard": "de-dative"
+    },
+    {
+      "id": "es-negative-existence",
+      "language": "es",
+      "pattern": "(no)\\s+(hay|había|hubo|habrá)\\s+([A-Za-zÀ-ÖØ-öø-ÿĀ-ž]+(?:\\s+[A-Za-zÀ-ÖØ-öø-ÿĀ-ž]+){0,2})",
+      "flags": "i",
+      "focusGroup": 3,
+      "cueGroups": [
+        {
+          "group": 1,
+          "type": "negation",
+          "force": "requires"
+        },
+        {
+          "group": 2,
+          "type": "construction",
+          "force": "supports"
+        }
+      ],
+      "concept": "negativeExistence",
+      "features": {
+        "Polarity": "Neg",
+        "Construction": "Existential"
+      },
+      "sourceUrls": [
+        "https://www.fundeu.es/recomendacion/habia-habian-muchas-personas-haber-uso-impersonal/"
+      ],
+      "reviewStatus": "draft-unreviewed",
+      "guard": "es-existence",
+      "stopWords": [
+        "que",
+        "pero",
+        "porque",
+        "y",
+        "ni",
+        "aunque"
+      ]
+    },
+    {
+      "id": "it-privative-phrase",
+      "language": "it",
+      "pattern": "(senza)\\s+([A-Za-zÀ-ÖØ-öø-ÿĀ-ž]+(?:\\s+[A-Za-zÀ-ÖØ-öø-ÿĀ-ž]+){0,2})",
+      "flags": "i",
+      "focusGroup": 2,
+      "cueGroups": [
+        {
+          "group": 1,
+          "type": "preposition",
+          "force": "requires"
+        }
+      ],
+      "concept": "privative",
+      "features": {
+        "SemanticRelation": "Privative"
+      },
+      "sourceUrls": [
+        "https://www.treccani.it/magazine/lingua_italiana/domande_e_risposte/grammatica/grammatica_813.html"
+      ],
+      "reviewStatus": "draft-unreviewed",
+      "stopWords": [
+        "che",
+        "ma",
+        "perché",
+        "e",
+        "né",
+        "se"
+      ]
+    },
+    {
+      "id": "pt-privative-phrase",
+      "language": "pt",
+      "pattern": "(sem)\\s+([A-Za-zÀ-ÖØ-öø-ÿĀ-ž]+(?:\\s+[A-Za-zÀ-ÖØ-öø-ÿĀ-ž]+){0,2})",
+      "flags": "i",
+      "focusGroup": 2,
+      "cueGroups": [
+        {
+          "group": 1,
+          "type": "preposition",
+          "force": "requires"
+        }
+      ],
+      "concept": "privative",
+      "features": {
+        "SemanticRelation": "Privative"
+      },
+      "sourceUrls": [
+        "https://www.infopedia.pt/dicionarios/lingua-portuguesa/sem"
+      ],
+      "reviewStatus": "draft-unreviewed",
+      "stopWords": [
+        "que",
+        "mas",
+        "porque",
+        "e",
+        "nem",
+        "se"
+      ]
+    },
+    {
+      "id": "ar-lam-jussive",
+      "language": "ar",
+      "pattern": "(لَ?مْ?)\\s+([أإينت][ء-يَ-ْٰ]+)",
+      "flags": "i",
+      "focusGroup": 2,
+      "cueGroups": [
+        {
+          "group": 1,
+          "type": "government",
+          "force": "requires"
+        }
+      ],
+      "concept": "jussive",
+      "features": {
+        "Mood": "Jus",
+        "Polarity": "Neg",
+        "TemporalReference": "Past"
+      },
+      "sourceUrls": [
+        "https://corpus.quran.com/documentation/mood.jsp"
+      ],
+      "reviewStatus": "draft-unreviewed",
+      "guard": "msa"
+    },
+    {
+      "id": "ar-lan-subjunctive",
+      "language": "ar",
+      "pattern": "(لَ?نْ?)\\s+([أإينت][ء-يَ-ْٰ]+)",
+      "flags": "i",
+      "focusGroup": 2,
+      "cueGroups": [
+        {
+          "group": 1,
+          "type": "government",
+          "force": "requires"
+        }
+      ],
+      "concept": "subjunctive",
+      "features": {
+        "Mood": "Sub",
+        "Polarity": "Neg",
+        "TemporalReference": "Future"
+      },
+      "sourceUrls": [
+        "https://corpus.quran.com/documentation/mood.jsp"
+      ],
+      "reviewStatus": "draft-unreviewed",
+      "guard": "msa"
+    },
+    {
+      "id": "zh-progressive-context",
+      "language": "zh-CN",
+      "pattern": "(正在)\\s*([㐀-鿿]{1,24})",
+      "flags": "i",
+      "focusGroup": 2,
+      "cueGroups": [
+        {
+          "group": 1,
+          "type": "aspect",
+          "force": "supports"
+        }
+      ],
+      "concept": "progressive",
+      "features": {
+        "Aspect": "Prog",
+        "Scope": "PredicatePhrase",
+        "TargetRole": "Unresolved"
+      },
+      "sourceUrls": [
+        "https://www.ctcfl.ox.ac.uk/media/pages/pdf/lang-work_grammar-database_grammar-database-for-hard-copy.pdf"
+      ],
+      "reviewStatus": "draft-unreviewed",
+      "boundary": "cjk"
+    },
+    {
+      "id": "zh-negative-context",
+      "language": "zh-CN",
+      "pattern": "(没有)\\s*([㐀-鿿]{1,24})",
+      "flags": "i",
+      "focusGroup": 2,
+      "cueGroups": [
+        {
+          "group": 1,
+          "type": "negation",
+          "force": "supports"
+        }
+      ],
+      "concept": "negativeContext",
+      "features": {
+        "Polarity": "Neg",
+        "Scope": "Clause",
+        "TargetRole": "Unresolved"
+      },
+      "sourceUrls": [
+        "https://universaldependencies.org/zh/index.html"
+      ],
+      "reviewStatus": "draft-unreviewed",
+      "boundary": "cjk",
+      "alternatives": [
+        {
+          "id": "negative-existence",
+          "concept": "negativeExistence",
+          "features": {
+            "Construction": "Existential",
+            "Polarity": "Neg"
+          }
+        },
+        {
+          "id": "negative-completion",
+          "concept": "negativeContext",
+          "features": {
+            "Aspect": "Perf",
+            "Polarity": "Neg"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ja-wo-argument",
+      "language": "ja",
+      "pattern": "([一-龯ァ-ヿーA-Za-z0-9]{1,24})(を)([一-龯ぁ-んァ-ヿー]{1,24})",
+      "flags": "i",
+      "focusGroup": 1,
+      "cueGroups": [
+        {
+          "group": 2,
+          "type": "particle",
+          "force": "supports"
+        }
+      ],
+      "concept": "object",
+      "features": {
+        "TargetRole": "Unresolved"
+      },
+      "sourceUrls": [
+        "https://universaldependencies.org/ja/overview/introduction.html",
+        "https://www.kyozai.jpf.go.jp/kyozai/material/BTS00041/ja/render.do"
+      ],
+      "reviewStatus": "draft-unreviewed",
+      "boundary": "cjk",
+      "alternatives": [
+        {
+          "id": "object",
+          "concept": "object",
+          "features": {
+            "Relation": "Object"
+          }
+        },
+        {
+          "id": "path",
+          "concept": "path",
+          "features": {
+            "Relation": "TraversedPath"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ko-object-particle",
+      "language": "ko",
+      "pattern": "([가-힣]{1,24}?)(을|를)\\s+((?:읽|먹|보|찾|만들|사|배우|기다리|마시)[가-힣]{0,20}(?:다|요))",
+      "flags": "i",
+      "focusGroup": 1,
+      "cueGroups": [
+        {
+          "group": 2,
+          "type": "particle",
+          "force": "requires"
+        },
+        {
+          "group": 3,
+          "type": "predicate",
+          "force": "supports"
+        }
+      ],
+      "concept": "object",
+      "features": {
+        "Case": "Acc",
+        "Relation": "Object"
+      },
+      "sourceUrls": [
+        "https://universaldependencies.org/ko/index.html"
+      ],
+      "reviewStatus": "draft-unreviewed",
+      "guard": "ko-allomorph"
+    },
+    {
+      "id": "tr-proper-name-case",
+      "language": "tr",
+      "pattern": "([A-ZÇĞİÖŞÜ][A-Za-zÇĞİÖŞÜçğıöşü]{1,40})['’](da|de|ta|te|yı|yi|yu|yü|ı|i|u|ü)",
+      "flags": "",
+      "focusGroup": 1,
+      "cueGroups": [
+        {
+          "group": 2,
+          "type": "morphology",
+          "force": "requires"
+        }
+      ],
+      "concept": "locative",
+      "features": {},
+      "sourceUrls": [
+        "https://laits.utexas.edu/phonology/turkish/harmony5.html",
+        "https://tdk.gov.tr/icerik/yazim-kurallari/kesme-isareti/"
+      ],
+      "reviewStatus": "draft-unreviewed",
+      "guard": "tr-harmony"
+    }
+  ],
+  "locales": {
+    "en": {
+      "labels": {
+        "negation": "negated predicate",
+        "negativeExistence": "negated existence or availability",
+        "genitive": "genitive nominal in a negative existential construction",
+        "dative": "dative nominal licensed by the preposition",
+        "privative": "absence or exclusion of the following expression",
+        "progressive": "ongoing event in this predicate phrase",
+        "negativeContext": "negative context; existence versus completion remains unresolved",
+        "object": "possible direct object",
+        "path": "possible traversed place or path",
+        "jussive": "jussive imperfect verb after لم",
+        "subjunctive": "subjunctive imperfect verb after لن",
+        "locative": "locative case on a proper name",
+        "accusative": "accusative case on a proper name",
+        "morphology": "unresolved morphological readings"
+      },
+      "explanation": "Evidence: {cues}. Possible construction: {label}.",
+      "uncertainty": "Draft analysis; other readings may exist. This does not translate the selected words.",
+      "unavailable": "No supported local construction was found for this occurrence.",
+      "fixtureOutputUnavailable": "The authored lexical explanation is available only in English.",
+      "reviewStatus": "draft-unreviewed"
+    },
+    "ar": {
+      "labels": {
+        "negation": "مسند منفي",
+        "negativeExistence": "نفي الوجود أو التوفر",
+        "genitive": "اسم في حالة الإضافة ضمن تركيب نفي الوجود",
+        "dative": "اسم في حالة الداتيف تحكمها أداة الجر",
+        "privative": "غياب العبارة التالية أو استثناؤها",
+        "progressive": "حدث مستمر في هذه العبارة الفعلية",
+        "negativeContext": "سياق منفي؛ لم يُحسم نفي الوجود أم اكتمال الحدث",
+        "object": "مفعول به محتمل",
+        "path": "مكان أو مسار عبور محتمل",
+        "jussive": "فعل مضارع مجزوم بعد لم",
+        "subjunctive": "فعل مضارع منصوب بعد لن",
+        "locative": "لاحقة مكانية متصلة باسم علم",
+        "accusative": "لاحقة مفعول به متصلة باسم علم",
+        "morphology": "تحليلات صرفية غير محسومة"
+      },
+      "explanation": "الدليل: {cues}. التركيب المحتمل: {label}.",
+      "uncertainty": "تحليل أولي؛ قد توجد قراءات أخرى. هذا ليس ترجمة للكلمات المحددة.",
+      "unavailable": "لم يُعثر على تركيب محلي مدعوم لهذا الموضع.",
+      "fixtureOutputUnavailable": "الشرح المعجمي المؤلف متوفر بالإنجليزية فقط.",
+      "reviewStatus": "draft-unreviewed"
+    },
+    "zh-CN": {
+      "labels": {
+        "negation": "否定谓语",
+        "negativeExistence": "否定存在或可用性",
+        "genitive": "否定存在结构中的属格名词性成分",
+        "dative": "介词支配的与格名词性成分",
+        "privative": "后续表达所指事物的缺失或排除",
+        "progressive": "该谓语短语中的进行事件",
+        "negativeContext": "否定语境；尚未确定是不存在还是未完成",
+        "object": "可能的直接宾语",
+        "path": "可能的经过地点或路径",
+        "jussive": "لم 后的阿拉伯语未完成体切格动词",
+        "subjunctive": "لن 后的阿拉伯语未完成体虚拟式动词",
+        "locative": "专有名词的处所格",
+        "accusative": "专有名词的宾格",
+        "morphology": "尚未确定的形态分析"
+      },
+      "explanation": "依据：{cues}。可能的结构：{label}。",
+      "uncertainty": "初步分析；可能还有其他解读。这不是所选词语的翻译。",
+      "unavailable": "未找到适用于该处的本地结构分析。",
+      "fixtureOutputUnavailable": "编写的词义解释仅有英文版本。",
+      "reviewStatus": "draft-unreviewed"
+    },
+    "fr": {
+      "labels": {
+        "negation": "prédicat nié",
+        "negativeExistence": "existence ou disponibilité niée",
+        "genitive": "groupe nominal au génitif dans une construction existentielle négative",
+        "dative": "groupe nominal au datif régi par la préposition",
+        "privative": "absence ou exclusion de l’expression suivante",
+        "progressive": "événement en cours dans ce groupe verbal",
+        "negativeContext": "contexte négatif ; existence ou accomplissement non résolu",
+        "object": "objet direct possible",
+        "path": "lieu ou trajet parcouru possible",
+        "jussive": "verbe arabe inaccompli au jussif après لم",
+        "subjunctive": "verbe arabe inaccompli au subjonctif après لن",
+        "locative": "cas locatif sur un nom propre",
+        "accusative": "cas accusatif sur un nom propre",
+        "morphology": "analyses morphologiques non résolues"
+      },
+      "explanation": "Indices : {cues}. Construction possible : {label}.",
+      "uncertainty": "Analyse provisoire ; d’autres lectures sont possibles. Les mots sélectionnés ne sont pas traduits.",
+      "unavailable": "Aucune construction locale étayée n’a été trouvée pour cette occurrence.",
+      "fixtureOutputUnavailable": "L’explication lexicale rédigée est disponible uniquement en anglais.",
+      "reviewStatus": "draft-unreviewed"
+    },
+    "ru": {
+      "labels": {
+        "negation": "отрицаемый предикат",
+        "negativeExistence": "отрицание существования или наличия",
+        "genitive": "именная группа в родительном падеже при отрицании существования",
+        "dative": "именная группа в дательном падеже под управлением предлога",
+        "privative": "отсутствие или исключение следующего выражения",
+        "progressive": "продолжающееся событие в этой глагольной группе",
+        "negativeContext": "отрицательный контекст; отсутствие или незавершённость пока не различены",
+        "object": "возможное прямое дополнение",
+        "path": "возможное место или путь движения",
+        "jussive": "арабский глагол имперфекта в джуссиве после لم",
+        "subjunctive": "арабский глагол имперфекта в сослагательном наклонении после لن",
+        "locative": "местный падеж имени собственного",
+        "accusative": "винительный падеж имени собственного",
+        "morphology": "неразрешённые морфологические разборы"
+      },
+      "explanation": "Признаки: {cues}. Возможная конструкция: {label}.",
+      "uncertainty": "Предварительный разбор; возможны и другие чтения. Это не перевод выбранных слов.",
+      "unavailable": "Для этого вхождения не найдена поддерживаемая локальная конструкция.",
+      "fixtureOutputUnavailable": "Подготовленное лексическое объяснение доступно только на английском.",
+      "reviewStatus": "draft-unreviewed"
+    },
+    "es": {
+      "labels": {
+        "negation": "predicado negado",
+        "negativeExistence": "existencia o disponibilidad negada",
+        "genitive": "grupo nominal en genitivo en una construcción existencial negativa",
+        "dative": "grupo nominal en dativo regido por la preposición",
+        "privative": "ausencia o exclusión de la expresión siguiente",
+        "progressive": "evento en curso en este grupo verbal",
+        "negativeContext": "contexto negativo; existencia o finalización sin resolver",
+        "object": "posible objeto directo",
+        "path": "posible lugar o trayecto recorrido",
+        "jussive": "verbo árabe imperfectivo en yusivo después de لم",
+        "subjunctive": "verbo árabe imperfectivo en subjuntivo después de لن",
+        "locative": "caso locativo en un nombre propio",
+        "accusative": "caso acusativo en un nombre propio",
+        "morphology": "análisis morfológicos sin resolver"
+      },
+      "explanation": "Indicios: {cues}. Construcción posible: {label}.",
+      "uncertainty": "Análisis provisional; puede haber otras lecturas. No es una traducción de las palabras seleccionadas.",
+      "unavailable": "No se encontró una construcción local respaldada para esta aparición.",
+      "fixtureOutputUnavailable": "La explicación léxica redactada solo está disponible en inglés.",
+      "reviewStatus": "draft-unreviewed"
+    },
+    "de": {
+      "labels": {
+        "negation": "verneintes Prädikat",
+        "negativeExistence": "verneinte Existenz oder Verfügbarkeit",
+        "genitive": "Nominalgruppe im Genitiv bei verneinter Existenz",
+        "dative": "von der Präposition regierte Nominalgruppe im Dativ",
+        "privative": "Fehlen oder Ausschluss des folgenden Ausdrucks",
+        "progressive": "andauerndes Ereignis in dieser Verbalgruppe",
+        "negativeContext": "negativer Kontext; Existenz oder Abschluss bleibt offen",
+        "object": "mögliches direktes Objekt",
+        "path": "möglicher durchquerter Ort oder Weg",
+        "jussive": "arabisches imperfektives Verb im Jussiv nach لم",
+        "subjunctive": "arabisches imperfektives Verb im Subjunktiv nach لن",
+        "locative": "Lokativ an einem Eigennamen",
+        "accusative": "Akkusativ an einem Eigennamen",
+        "morphology": "offene morphologische Analysen"
+      },
+      "explanation": "Hinweise: {cues}. Mögliche Konstruktion: {label}.",
+      "uncertainty": "Vorläufige Analyse; weitere Lesarten sind möglich. Die ausgewählten Wörter werden nicht übersetzt.",
+      "unavailable": "Für dieses Vorkommen wurde keine gestützte lokale Konstruktion gefunden.",
+      "fixtureOutputUnavailable": "Die verfasste lexikalische Erklärung ist nur auf Englisch verfügbar.",
+      "reviewStatus": "draft-unreviewed"
+    },
+    "it": {
+      "labels": {
+        "negation": "predicato negato",
+        "negativeExistence": "esistenza o disponibilità negata",
+        "genitive": "sintagma nominale al genitivo in una costruzione esistenziale negativa",
+        "dative": "sintagma nominale al dativo retto dalla preposizione",
+        "privative": "assenza o esclusione dell’espressione seguente",
+        "progressive": "evento in corso in questo sintagma verbale",
+        "negativeContext": "contesto negativo; esistenza o compimento non risolti",
+        "object": "possibile oggetto diretto",
+        "path": "possibile luogo o percorso attraversato",
+        "jussive": "verbo arabo imperfettivo allo iussivo dopo لم",
+        "subjunctive": "verbo arabo imperfettivo al congiuntivo dopo لن",
+        "locative": "caso locativo su un nome proprio",
+        "accusative": "caso accusativo su un nome proprio",
+        "morphology": "analisi morfologiche non risolte"
+      },
+      "explanation": "Indizi: {cues}. Costruzione possibile: {label}.",
+      "uncertainty": "Analisi provvisoria; sono possibili altre letture. Non è una traduzione delle parole selezionate.",
+      "unavailable": "Non è stata trovata una costruzione locale supportata per questa occorrenza.",
+      "fixtureOutputUnavailable": "La spiegazione lessicale redatta è disponibile solo in inglese.",
+      "reviewStatus": "draft-unreviewed"
+    },
+    "ja": {
+      "labels": {
+        "negation": "否定された述語",
+        "negativeExistence": "存在または利用可能性の否定",
+        "genitive": "否定存在構文の属格名詞句",
+        "dative": "前置詞が要求する与格名詞句",
+        "privative": "後続表現が指すものの欠如または除外",
+        "progressive": "この述語句で進行している出来事",
+        "negativeContext": "否定の文脈。存在の否定か完了の否定かは未確定",
+        "object": "直接目的語の可能性",
+        "path": "通過する場所または経路の可能性",
+        "jussive": "لم の後のアラビア語未完了形の接続的短形",
+        "subjunctive": "لن の後のアラビア語未完了形の接続法",
+        "locative": "固有名詞の場所格",
+        "accusative": "固有名詞の対格",
+        "morphology": "未確定の形態分析"
+      },
+      "explanation": "根拠：{cues}。考えられる構文：{label}。",
+      "uncertainty": "暫定的な分析です。他の解釈もあり得ます。選択語句の翻訳ではありません。",
+      "unavailable": "この用例に適用できるローカル構文は見つかりませんでした。",
+      "fixtureOutputUnavailable": "作成済みの語彙説明は英語のみです。",
+      "reviewStatus": "draft-unreviewed"
+    },
+    "ko": {
+      "labels": {
+        "negation": "부정된 서술어",
+        "negativeExistence": "존재 또는 이용 가능성의 부정",
+        "genitive": "부정 존재 구문의 속격 명사구",
+        "dative": "전치사가 요구하는 여격 명사구",
+        "privative": "뒤따르는 표현이 가리키는 대상의 부재 또는 제외",
+        "progressive": "이 서술어구에서 진행 중인 사건",
+        "negativeContext": "부정 문맥; 존재 부정인지 완료 부정인지는 미확정",
+        "object": "직접 목적어일 가능성",
+        "path": "통과 장소 또는 경로일 가능성",
+        "jussive": "لم 뒤의 아랍어 미완료형 단축법 동사",
+        "subjunctive": "لن 뒤의 아랍어 미완료형 접속법 동사",
+        "locative": "고유 명사의 처소격",
+        "accusative": "고유 명사의 대격",
+        "morphology": "아직 확정되지 않은 형태 분석"
+      },
+      "explanation": "근거: {cues}. 가능한 구문: {label}.",
+      "uncertainty": "초안 분석이며 다른 해석도 가능합니다. 선택한 단어의 번역이 아닙니다.",
+      "unavailable": "이 용례에 적용할 수 있는 로컬 구문을 찾지 못했습니다.",
+      "fixtureOutputUnavailable": "작성된 어휘 설명은 영어로만 제공됩니다.",
+      "reviewStatus": "draft-unreviewed"
+    },
+    "pt": {
+      "labels": {
+        "negation": "predicado negado",
+        "negativeExistence": "existência ou disponibilidade negada",
+        "genitive": "grupo nominal no genitivo numa construção existencial negativa",
+        "dative": "grupo nominal no dativo regido pela preposição",
+        "privative": "ausência ou exclusão da expressão seguinte",
+        "progressive": "evento em curso neste grupo verbal",
+        "negativeContext": "contexto negativo; existência ou conclusão por resolver",
+        "object": "possível objeto direto",
+        "path": "possível lugar ou percurso atravessado",
+        "jussive": "verbo árabe imperfetivo no jussivo após لم",
+        "subjunctive": "verbo árabe imperfetivo no conjuntivo após لن",
+        "locative": "caso locativo num nome próprio",
+        "accusative": "caso acusativo num nome próprio",
+        "morphology": "análises morfológicas por resolver"
+      },
+      "explanation": "Indícios: {cues}. Construção possível: {label}.",
+      "uncertainty": "Análise provisória; podem existir outras leituras. Não é uma tradução das palavras selecionadas.",
+      "unavailable": "Não foi encontrada uma construção local sustentada para esta ocorrência.",
+      "fixtureOutputUnavailable": "A explicação lexical redigida está disponível apenas em inglês.",
+      "reviewStatus": "draft-unreviewed"
+    },
+    "tr": {
+      "labels": {
+        "negation": "olumsuz yüklem",
+        "negativeExistence": "varlığın veya bulunabilirliğin olumsuzlanması",
+        "genitive": "olumsuz varlık yapısında ilgi durumundaki ad öbeği",
+        "dative": "edatın gerektirdiği yönelme durumundaki ad öbeği",
+        "privative": "sonraki ifadenin yokluğu veya dışlanması",
+        "progressive": "bu yüklem öbeğinde sürmekte olan olay",
+        "negativeContext": "olumsuz bağlam; yokluk mu tamamlanmama mı olduğu belirsiz",
+        "object": "olası doğrudan nesne",
+        "path": "olası geçilen yer veya yol",
+        "jussive": "لم sonrasında cezimli Arapça muzari fiil",
+        "subjunctive": "لن sonrasında mansup Arapça muzari fiil",
+        "locative": "özel adda bulunma durumu",
+        "accusative": "özel adda belirtme durumu",
+        "morphology": "henüz çözümlenmemiş biçimbilimsel okumalar"
+      },
+      "explanation": "Kanıtlar: {cues}. Olası yapı: {label}.",
+      "uncertainty": "Taslak çözümleme; başka okumalar olabilir. Seçilen sözcüklerin çevirisi değildir.",
+      "unavailable": "Bu kullanım için desteklenen yerel bir yapı bulunamadı.",
+      "fixtureOutputUnavailable": "Hazırlanmış sözcük anlamı açıklaması yalnızca İngilizce sunuluyor.",
+      "reviewStatus": "draft-unreviewed"
+    }
+  }
+}
