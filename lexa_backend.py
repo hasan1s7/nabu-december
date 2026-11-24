@@ -288,6 +288,7 @@ class Exposure(Command):
 
 
 class ContextEvent(Model):
+    requestId: str = Field(pattern=UUID_PATTERN)
     documentId: str = Field(pattern=UUID_PATTERN)
     expectedRevision: int = Field(ge=1)
     sourceHash: str = Field(pattern=r'^[0-9a-f]{64}$')
