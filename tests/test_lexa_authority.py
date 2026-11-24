@@ -16,6 +16,7 @@ from fastapi.testclient import TestClient
 from test_social import env, PASSWORD
 import lexa_backend
 import lexa_provider
+from contextual_evaluation import TABLES as EVALUATION_TABLES
 import server
 
 
@@ -431,11 +432,17 @@ def test_capacity_reduction_during_call_commits_small_terminal_failure(env, monk
 
 
 def _route_matrix(state, job):
-    """The complete private surface, including the visual projection."""
+    """The complete private surface, including contextual help and evaluation."""
     document = state['state']['texts'][0]['_nabu']['documentId']
     meta = state['state']['texts'][0]['_nabu']
     change = {'requestId': key(), 'expectedRevision': state['revision']}
     transition = {'requestId': key(), 'expectedRevision': job['revision']}
+    contextual = '/contextual-grammar'
+    session, episode, attempt, presentation = key(), key(), key(), key()
+    bound = {'requestId': key(), 'documentId': document, 'expectedRevision': meta['revision'],
+             'sourceHash': meta['sourceHash'], 'sourceRef': deepcopy(meta['sourceRef'])}
+    selection = {**bound, 'spans': [{'start': 0, 'end': 1}], 'outputLanguage': 'en',
+                 'modality': 'reading', 'variant': 'gloss-highlight-rule'}
     return [
         ('GET', '/capabilities', '/capabilities', None),
         ('POST', '/compose', '/compose', {'requestId': key(), 'puzzleId': 'en-pieces', 'pieceIds': [], 'catalogVersion': 'lexama-pieces/1'}),
@@ -453,6 +460,37 @@ def _route_matrix(state, job):
         ('POST', '/jobs/{job_id}/run', '/jobs/' + job['id'] + '/run', transition),
         ('POST', '/exposures', '/exposures', {'requestId': key(), 'documentId': document,
             'expectedRevision': 1, 'kind': 'support-viewed', 'start': 0, 'end': 7}),
+        ('GET', contextual + '/capabilities', contextual + '/capabilities', None),
+        ('GET', '/documents/{document_id}/contextual-grammar',
+            '/documents/' + document + '/contextual-grammar?start=0&end=1&revision=' + str(meta['revision']) +
+            '&sourceHash=' + meta['sourceHash'] + '&outputLanguage=en', None),
+        ('POST', contextual + '/analyses', contextual + '/analyses', selection),
+        ('POST', contextual + '/provider-analyses', contextual + '/provider-analyses',
+            {**selection, 'providerJobId': job['id']}),
+        ('POST', contextual + '/events', contextual + '/events', {**bound, 'kind': 'gloss',
+            'start': 0, 'end': 1, 'modality': 'reading', 'variant': 'gloss-highlight-rule',
+            'presentationId': presentation}),
+        ('POST', contextual + '/listening', contextual + '/listening',
+            {**selection, 'modality': 'listening'}),
+        ('GET', contextual + '/listening/{session_id}', contextual + '/listening/' + session, None),
+        ('POST', contextual + '/listening/{session_id}/actions', contextual + '/listening/' + session + '/actions',
+            {**bound, 'expectedSessionRevision': 1, 'action': 'show-captions'}),
+        ('POST', contextual + '/listening/{session_id}/help', contextual + '/listening/' + session + '/help',
+            {**bound, 'expectedSessionRevision': 1, 'providerJobId': job['id']}),
+        ('POST', contextual + '/episodes', contextual + '/episodes',
+            {**selection, 'constructionId': 'fr-negation'}),
+        ('POST', contextual + '/episodes/{episode_id}/help', contextual + '/episodes/' + episode + '/help',
+            {**bound, 'providerJobId': job['id']}),
+        ('POST', contextual + '/episodes/{episode_id}/complete', contextual + '/episodes/' + episode + '/complete', bound),
+        ('POST', contextual + '/episodes/{episode_id}/assessments', contextual + '/episodes/' + episode + '/assessments',
+            {**bound, 'phase': 'immediate'}),
+        ('POST', contextual + '/assessments/{attempt_id}/listening', contextual + '/assessments/' + attempt + '/listening', bound),
+        ('POST', contextual + '/episodes/{episode_id}/assistance', contextual + '/episodes/' + episode + '/assistance',
+            {**bound, 'kind': 'hint', 'attemptId': attempt}),
+        ('POST', contextual + '/assessments/{attempt_id}/responses', contextual + '/assessments/' + attempt + '/responses',
+            {**bound, 'outcome': 'skip'}),
+        ('GET', contextual + '/evaluation/due', contextual + '/evaluation/due', None),
+        ('GET', contextual + '/evaluation/report', contextual + '/evaluation/report', None),
     ]
 
 
@@ -471,7 +509,9 @@ def test_complete_private_route_matrix_denies_anonymous_without_mutation_or_cach
                   if getattr(route, 'path', '').startswith(prefix + '/')
                   for method in getattr(route, 'methods', ())}
     assert registered == {(method, template) for method, template, _, _ in matrix}
-    tables = ['lexa_' + name for name in lexa_backend.TABLES] + ['lexa_admission', 'circuit_inputs']
+    tables = (['lexa_' + name for name in lexa_backend.TABLES] +
+              ['contextual_eval_' + name for name in EVALUATION_TABLES] +
+              ['lexa_admission', 'circuit_inputs', 'research_observations', 'content_events'])
     before = {table: count(app, table) for table in tables}
     headers = {'Origin': 'chrome-extension://' + 'a' * 32 if extension else 'http://testserver',
                'X-Nabu-Account': owner.headers['X-Nabu-Account']}

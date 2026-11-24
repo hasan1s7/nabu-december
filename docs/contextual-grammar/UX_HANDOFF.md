@@ -1,72 +1,86 @@
 # Contextual grammar: handoff for Patrick and Claude
 
-## Ownership
+## Ownership and current boundary
 
-```yaml
-handoff_version: 1
-ux_owner: Patrick
-audience: [Patrick, Claude]
-status: draft_contracts_only
-active_reader_integration: false
-presentation_decisions: Patrick
-```
+Patrick owns the UX. This branch supplies backend capabilities, headless adapters, and readable engineering notes. Placement, appearance, copy, interaction, accessibility behavior, and the eventual reading/listening experience remain Patrick's decisions.
 
-Hasan's instruction: Patrick owns the UX. This branch supplies data contracts and engineering notes. It does not prescribe placement, layout, copy, highlighting, controls, or a listening flow. Do not automatically restore the removed interface during a build or subsequent implementation.
+The active reader has no contextual integration. `lexa/src/00-imports.js`, `lexa/src/80-nabu.js`, and `lexa/src/81-nabu.css` retain their original reader behavior; the earlier contextual button, dialog, handlers, and styles were removed. The new helpers render no HTML and are not imported by those reader sources. Do not restore the removed interface as a build side effect.
 
-The product objective remains occurrence-specific understanding, with the smallest useful evidence and an easy return to the source. Patrick decides how that fits the existing experience.
+## Implementation map
 
-## What was removed
-
-The contextual import, card button, dialog content, cue styles, click handlers, close behavior, and reader event emitter were removed. These files are restored to the exact PR base (`cbd427ed9f2655838d4f7c41f17d5208ba89ee05`):
-
-- `lexa/src/00-imports.js`
-- `lexa/src/80-nabu.js`
-- `lexa/src/81-nabu.css`
-
-`public/contextual-grammar.js` is now a headless projection/validation helper; its HTML renderer was removed. Existing generated reader assets were not changed. No new contextual events are emitted by the reader.
-
-## Available draft contracts
-
-| Surface | Current contract |
+| File | Responsibility |
 |---|---|
-| `GET /api/lexa/contextual-grammar/capabilities` | Registry-derived capabilities and draft review status. |
-| `GET /api/lexa/documents/{documentId}/contextual-grammar` | Required query: `start`, `end`, `revision`, `sourceHash`. Optional: `modality` and `variant`. Uses existing account authorization and rejects stale revision/hash. |
-| `POST /api/lexa/contextual-grammar/events` | Private interaction receipt. Required fields: `requestId`, `documentId`, `expectedRevision`, `sourceHash`, `start`, `end`, `kind`, `modality`, `variant`. See `ContextEvent` in `lexa_backend.py` for optional assistance/response fields. |
-| `contextualProjection(source, range, variant, modality)` | Pure JavaScript fixture projection for potential guest/offline use. It is not imported by the active reader. |
-| `checkContextual(view, source, range)` | Partial client validation of selection, optional revision binding, and cue spans. It is not a complete integration guard. |
+| [contextual_grammar.py](../../contextual_grammar.py), [contextual_analysis.py](../../contextual_analysis.py) | Exact occurrence projection, bounded local hypotheses, Arabic Lexama candidates, available dictionary evidence, and exact bound saved annotations. No remote calls. |
+| [public/contextual-constructions.json](../../public/contextual-constructions.json) | Shared rules, source references, and draft localized templates. |
+| [public/contextual-grammar.js](../../public/contextual-grammar.js) | Pure local projection and strict `checkContextual` validation. Server-only morphology, dictionary assets, and saved-annotation reuse are not reproduced locally. |
+| [public/contextual-client.js](../../public/contextual-client.js) | Connected reading adapter: `analyze`, `recordDisplayed`, `beginEpisode`, `completeEpisode`, `invalidate`, `close`. Uses the existing `LexaClient` and account-bound outbox. |
+| [contextual_backend.py](../../contextual_backend.py), [contextual_evaluation.py](../../contextual_evaluation.py) | Authenticated routes, assistance receipts, assignment, fresh assessments, immutable responses, and descriptive reports. |
+| [contextual_audio.py](../../contextual_audio.py), [public/contextual-audio.js](../../public/contextual-audio.js) | Bound listening state, conditional alignment, guarded byte playback, and receipt reconciliation. The host supplies playback and authenticated transport. |
+| [lexa_provider.py](../../lexa_provider.py) | Optional typed `contextual-grammar` task through existing generation jobs, policy, and budgets. Completed-job projection causes no new provider call. |
 
-Offsets are half-open UTF-16 code-unit ranges into the original text. Do not normalize, transliterate, retokenize, or convert them to Python character indices before matching the source.
+## Source and client contract
 
-Responses include `selection`, `targetSpans`, `meaning`, `candidates`, `cues`, `translationAlignment`, `explanation`, `provenance`, `capabilities`, and `audio`. Cue `force` distinguishes `requires` from `supports`; unresolved alternatives must remain distinguishable. Translation alignment is expression-level, not a word-for-word gloss.
+Connected commands carry a stable `requestId`, `documentId`, `expectedRevision`, `sourceHash`, and the captured `sourceRef`. Selection requests also carry `spans`, `outputLanguage`, `modality`, and `variant`. Reading, listening, and evaluation selections accept one to eight ordered, nonoverlapping spans; completed provider projections can accept up to sixteen, matching the provider job contract. Offsets are half-open **UTF-16 code-unit offsets into the original text**; the source limit is 20,000 units.
 
-Variants are `gloss-only`, `gloss-highlight`, and `gloss-highlight-rule`; modality is `reading` or `listening`. These are data/experiment labels, not approved UI controls or copy.
+Preserve original script, diacritics, whitespace, and revision identity. Responses supply exact `sourceSpans`/`targetSpans` and an NFC-to-original mapping. `sourceHash` hashes raw source bytes; `sourceSnapshotHash` uses the JavaScript-compatible serialized-text digest. They are different fields, not interchangeable checksums.
 
-## Limits to keep visible in engineering decisions
+`checkContextual(view, source, range, {outputLanguage, modality, variant, targetSpans})` checks schema, complete connected binding, full source snapshot, exact spans/cues, normalization, language, and condition parity. It does not establish linguistic truth.
 
-- The 15 authored fixtures cover all 12 registry languages, but are `draft-unreviewed`. They are exact example matches, not general grammar inference. Unknown occurrences fall back without inventing an analysis.
-- Help text is currently English and there is no output-language parameter. The contract accepts one continuous selected range; `targetSpans` currently contains only that range. Discontinuous target selection is not implemented.
-- Listening grammar is unavailable. A returned audio status of `verified-cue` currently means a single supplied subtitle timing passed the draft checks. It does not establish media/transcript correspondence or word-level alignment. Guest JavaScript projection always reports audio unavailable.
-- Help and interaction receipts return `learningEvidenceCreated: false` and `masteryUpdated: false`. Client claims of correctness, freshness, or lack of assistance are not validated learning evidence.
+`createContextualClient` guards account, CSRF/session epoch, document/revision, immutable source, selection, output language, and request generation. Provide `getSelection`, or call `invalidate()` when selection changes. `close()` discards late results permanently; it cannot undo an accepted command. Use the unchanged frozen receipt. Call `recordDisplayed` only after its named, nonempty part was actually displayed. Routes beyond the adapter's listed methods still require host integration.
 
-## Backend follow-up before UI integration
+## API flow
 
-These are backend responsibilities; do not hide them with presentation workarounds.
+The routes below use `/api/lexa/contextual-grammar` as their prefix and existing account, origin, CSRF, and source authorization.
 
-1. Strengthen matching boundaries, language/output contracts, multi-span targets, and client/server parity. Require complete connected-response binding, not only the optional checks in the current helper.
-2. Define and test event privacy/retention: `clear_lexa` currently does not delete `context_events`. Event `id` is globally primary-keyed even though lookups use the owner. Resolve the ownership/idempotency contract before collecting real sessions.
-3. Validate audio provenance and rename or strengthen `verified-cue` before presenting it as verified replay.
-4. Validate assessment freshness and assistance from authoritative records before any learning inference. The draft event validator does not establish these facts.
+| Operation | Route and behavior |
+|---|---|
+| Capabilities | `GET /capabilities`: registry, conditional capabilities, review status. |
+| Reading help | `POST /analyses`: `presentationId` and bound analysis. `POST /provider-analyses` also needs an eligible completed `providerJobId`. |
+| Explicit interaction | `POST /events`: help display requires its presentation and matching occurrence, modality, variant, and construction. Client correctness/freshness claims are rejected. |
+| Start episode | `POST /episodes`: selected occurrence and supported `constructionId`. The server returns `assignedVariant`, stable for that learner/scope/study. A fetched analysis is not an assigned study arm. |
+| Assigned reading help | `POST /episodes/{episodeId}/help`: episode selection, language, and assigned condition; optional completed provider support remains unreviewed. |
+| Complete training | `POST /episodes/{episodeId}/complete`: completion only, with no success/learning inference. |
+| Fresh check | `POST /episodes/{episodeId}/assessments`, `phase: immediate` or `next-day`. Issuance freezes training if needed. Next-day eligibility begins 24 hours after server-recorded completion. |
+| Response/help | `POST /assessments/{attemptId}/responses`: response or skip. `POST /episodes/{episodeId}/assistance`: available server-held help for an open attempt, receipted before return. |
+| Results | `GET /evaluation/due`, `GET /evaluation/report`: descriptive results with missing, skipped, unscored, and scored outcomes separate. |
 
-## Integration requirements when Patrick takes this on
+The older `GET /api/lexa/documents/{documentId}/contextual-grammar` is a read-only reading projection without a presentation. It is blocked during a related open check so support delivery uses a command receipt. Generic reading analysis routes reject listening requests.
 
-Discard late responses after account, document, revision, source text, selection, modality, or output-language changes. Closing help must cancel its pending presentation. Bind requests and receipts to the same account/source occurrence.
+## Conditions and semantic coverage
 
-Record only assistance actually shown or audio actually played. A dialog close is not proof that reading resumed. Preserve distinctions between gloss, cue, explanation, captions, replay, and independent responses; do not silently treat exposure as mastery.
+| Variant | Returned assistance |
+|---|---|
+| `gloss-only` | Available `meaning`; cues, candidate explanations, separate rule/explanation fields, detailed morphology, and dictionary entries are withheld. Hypotheses retain identifiers/review metadata only. |
+| `gloss-highlight` | Available meaning and exact cue spans; no `explanation` or `cues[].supports` prose. Candidate labels/meanings/reasons and detailed lexical/morphological evidence are withheld. |
+| `gloss-highlight-rule` | Available meaning, cues, explanatory hypotheses, and supported evidence details, with uncertainty/provenance. |
 
-The `cues[].supports` field itself contains explanatory prose. If comparing highlight-only against highlight-plus-rule, decide explicitly which content each condition exposes; otherwise the conditions are confounded.
+These are API/experiment labels, not approved controls or product copy. Do not reconstruct withheld content from the catalog for a restricted condition.
 
-Keep saved cards, Arabic morphology, authentication, exact product modes (including `productMode: null`), and desktop/offline/static behavior intact. Use `public/nabu-core.js` as the language authority. Presentation, accessibility behavior, and the eventual listening flow remain Patrick's decisions.
+There are **14 bounded local construction rules across all 12 registry languages**: Arabic, Chinese, English, French, Russian, German, Spanish, Italian, Portuguese, Japanese, Korean, and Turkish. They analyze suitable unseen contexts as well as authored examples. Coverage is incomplete: novel cues express conditional support, alternatives stay unresolved, and unknown contexts abstain. Arabic morphology preserves multiple analyses. Missing optional dictionary shards report a pilot fallback, not broad dictionary coverage.
 
-## Verification
+Local templates cover registered output languages. Python's omitted output defaults to the document's declared explanation/output language, then source language; connected selection requests specify output explicitly. `meaningKind: construction` is a structural paraphrase, not a translated lexical gloss. Keep `meaningKind`, `lexicalMeaningStatus`, `outputStatus`, and evaluation `helpBasis` distinct when interpreting comparisons. Saved meanings require exact source, occurrence, context, and output language; authorship/semantics remain unreviewed.
 
-On 2026-11-23 (America/New_York), the focused JavaScript suite passed before and after removing the renderer: `node --test tests/contextual-grammar.test.mjs`, 21 tests passed under Node v24.22.3. This verifies the isolated fixture/data helper tests only. Python/HTTP suites, full builds, browser flows, linguistic review, and learning outcomes remain unverified. See [PR_REPORT.md](PR_REPORT.md).
+The optional provider contract covers **12 × 12 = 144 source/output combinations**. Deterministic checks establish typed requests, original-span validation, and projection filtering, not a live model's grammar, translation quality, or actual output language. Provider results retain `linguisticTruthVerified: false` and `outputLanguageVerified: false`; local rules, fixtures, and templates are `draft-unreviewed`.
+
+## Listening and fresh audio identity
+
+Start source playback with `POST /listening`, optionally bound to an episode. Read `GET /listening/{sessionId}` and send session-revision-bound actions to `POST /listening/{sessionId}/actions`. Explicit transcript analysis uses `POST /listening/{sessionId}/help`, revealing captions and recording assistance. Grammar is transcript-derived (`evidenceMode: transcript`), not inferred from hearing.
+
+Fresh assessment playback starts at `POST /assessments/{attemptId}/listening`. It has **two bindings**:
+
+- `binding`: the fresh item's transcript/media. Validate audio, hashes, and playback against it.
+- `requestBinding`: the original training document authorizing the episode. Use it for command preconditions; never substitute the training clip for the fresh item.
+
+Pass these as `expectedBinding` and `expectedRequestBinding` to `createListeningController`; validate against captured authority. Hidden views omit transcript, selected text, cue labels, and answers until explicit reveal. Supplied timing is `provided-cue`; a separate trusted review bound to transcript, timing, and media bytes is needed for `reviewed-cue`. Neither establishes word-level alignment or attention. Synthetic cues have a separate status.
+
+The controller takes `sendAction` and `playBytes`. Preserve command IDs across transport retries. A play request is not playback evidence; acknowledge only actual media start. If playback started but acknowledgment failed, retry that acknowledgment. After reload, reconcile unresolved tokens as `playback-unconfirmed`; never convert uncertainty to failure or unaided performance. Pending receipts block completion/response. Hiding captions does not erase exposure; closing a session does not prove reading resumed.
+
+## Measurement, storage, and remaining acceptance
+
+Server-delivered support during an open check is conservatively recorded without requiring a display callback, including cached redelivery. Explicit display events remain separately labeled client reports. Existing source-support exposure and training-source replay can mark a related check assisted; they cannot satisfy the fresh item's initial playback requirement. Frozen responses cannot acquire retroactive assistance or correctness changes. External assistance and attention remain unknown. Help, clicks, and exercise results never update mastery; learning flags remain false.
+
+Records are owner/scope bound. Export/clear cover contextual records; clear retains existing immutable Circuit source/assessment history and source tombstones. Evaluation exports withhold fresh answer keys and unopened listening transcripts. Ordinary job views and exports withhold raw contextual provider results; access uses a condition-specific projection. Older job history remains intact.
+
+The shipped [assessment bank](../../data/contextual-evaluation-items.json) has **draft reading items with English output** for all registered source languages and is unscored by default. A missing language/output, construction, fresh item, or required review returns unavailable, without substitution. No reviewed listening assessment bank is supplied. Trusted configured banks are supported; synthetic audio exercises the protocol without claiming reviewed production audio.
+
+Automated Python/HTTP and headless JavaScript checks exercise contracts and regressions; see [PR_REPORT.md](PR_REPORT.md) for the consolidated run record. This work does not establish qualified linguistic review, live-provider acceptance, native/browser playback acceptance, Patrick's UX acceptance, or improved human comprehension/retention. Those remain separate acceptance work before presenting the feature as complete.

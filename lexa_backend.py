@@ -26,7 +26,9 @@ from lexa_contracts import (ContractError, validate_state, preview_import,
                             utf16_slice, utf16_length)
 import lexa_provider
 from lexa_structure import project_structure
-from contextual_grammar import project_occurrence, capability_matrix
+import contextual_evaluation
+from contextual_backend import (SCHEMA as CONTEXTUAL_SCHEMA, EXTRA_TABLES,
+                                install_contextual, migrate_context_events, evaluation_storage_bytes)
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS lexa_states (
@@ -70,14 +72,14 @@ CREATE TABLE IF NOT EXISTS lexa_admission (
  lease_until INTEGER NOT NULL);
 CREATE INDEX IF NOT EXISTS lexa_admission_owner ON lexa_admission(owner_key,created_at);
 CREATE TABLE IF NOT EXISTS lexa_context_events (
- id TEXT PRIMARY KEY, owner_user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+ id TEXT NOT NULL, owner_user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
  scope TEXT NOT NULL, document_id TEXT NOT NULL, source_revision INTEGER NOT NULL,
  source_hash TEXT NOT NULL, created_at INTEGER NOT NULL, payload TEXT NOT NULL,
- UNIQUE(owner_user_id,id));
+ PRIMARY KEY(owner_user_id,id));
 CREATE INDEX IF NOT EXISTS lexa_context_events_owner ON lexa_context_events(owner_user_id,scope,created_at);
-"""
+""" + CONTEXTUAL_SCHEMA
 
-TABLES = ('states', 'documents', 'document_history', 'commands', 'imports', 'jobs', 'context_events')
+TABLES = ('states', 'documents', 'document_history', 'commands', 'imports', 'jobs', 'context_events', *EXTRA_TABLES)
 UUID_PATTERN = r'^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$'
 MAX_RECORDS = 5000
 MAX_STORAGE_BYTES = 32 * 1024 * 1024
@@ -162,6 +164,7 @@ def maintain_lexa_jobs(conn):
 
 def recover_lexa_jobs(conn):
     """Conservative startup recovery: never repeat an uncertain external call."""
+    migrate_context_events(conn)
     error = canonical({'code': 'uncertain-completion',
                        'detail': 'The server restarted while generation was in progress. External execution may have occurred.',
                        'externalExecutionUncertain': True})
@@ -171,11 +174,20 @@ def recover_lexa_jobs(conn):
 
 
 def export_lexa(conn, uid, scope):
+    tables = {table: [dict(row) for row in conn.execute(
+        'SELECT * FROM lexa_' + table + ' WHERE owner_user_id=? AND scope=?', (uid, scope))]
+        for table in TABLES}
+    for row in tables['jobs']:
+        if json.loads(row['payload']).get('task') == 'contextual-grammar':
+            # Preserve stored history and its hash; exporting cannot bypass
+            # occurrence/condition validation to expose a hidden full rule.
+            row['result'] = None
+            row['contextualResultWithheld'] = True
+            row['resultAccess'] = 'source-bound contextual projection'
     return {'schemaVersion': 1, 'exportedAt': now_ms(),
-            **{table: [dict(row) for row in conn.execute(
-                'SELECT * FROM lexa_' + table + ' WHERE owner_user_id=? AND scope=?', (uid, scope))]
-               for table in TABLES},
+            **tables,
             'admission': [dict(row) for row in conn.execute('SELECT * FROM lexa_admission WHERE owner_key=? AND scope=?', (admission_owner(uid), scope))],
+            'contextualEvaluation': contextual_evaluation.export_evaluation(conn, uid, scope),
             'assessmentEvidenceIncluded': False,
             'sourceHistoryLocation': 'Existing Circuit export; immutable source references are retained here.'}
 
@@ -192,7 +204,8 @@ def clear_lexa(conn, uid, scope):
     # provider request. Unsent reservations can be released immediately.
     conn.execute('UPDATE lexa_admission SET reserved_units=0,lease_until=0 WHERE owner_key=? AND scope=? AND dispatched_at IS NULL',
                  (admission_owner(uid), scope))
-    for table in ('document_history', 'commands', 'imports', 'jobs'):
+    contextual_evaluation.clear_evaluation(conn, uid, scope)
+    for table in ('document_history', 'commands', 'imports', 'jobs', 'context_events', *EXTRA_TABLES):
         conn.execute('DELETE FROM lexa_' + table + ' WHERE owner_user_id=? AND scope=?', (uid, scope))
     return {'schemaVersion': 1, 'revision': revision, 'state': empty_state(),
             'retainsSourceAndAssessmentHistory': True,
@@ -239,10 +252,16 @@ class ImportState(Scoped):
     confirmImport: Literal[True]
 
 
+class TargetSpan(Model):
+    start: int = Field(ge=0, le=20000)
+    end: int = Field(ge=1, le=20000)
+
+
 class Item(Model):
     id: str = Field(min_length=1, max_length=160)
     start: int = Field(ge=0, le=20000)
     end: int = Field(ge=1, le=20000)
+    targetSpans: list[TargetSpan] | None = Field(default=None, min_length=1, max_length=16)
 
     @model_validator(mode='after')
     def nonempty(self):
@@ -254,7 +273,7 @@ class Item(Model):
 class Generate(Command):
     documentId: str = Field(pattern=UUID_PATTERN)
     expectedRevision: int = Field(ge=1, le=1000000000)
-    task: Literal['term-cards', 'context-analysis', 'line-translations', 'question']
+    task: Literal['term-cards', 'context-analysis', 'line-translations', 'question', 'contextual-grammar']
     outputLanguage: str = Field(min_length=2, max_length=16)
     items: list[Item] = Field(min_length=1, max_length=25)
     contextScope: Literal['selection', 'line', 'nearby', 'topic'] | None = None
@@ -265,6 +284,8 @@ class Generate(Command):
             raise ValueError('Topic discussion requires a Scribe question.')
         if self.contextScope in ('selection', 'line', 'topic') and len(self.items) != 1:
             raise ValueError('This context scope requires one selection.')
+        if any(item.targetSpans is not None for item in self.items) and self.task != 'contextual-grammar':
+            raise ValueError('Discontinuous target spans belong to the contextual grammar task.')
         return self
     question: str | None = Field(default=None, min_length=1, max_length=2000)
 
@@ -285,42 +306,6 @@ class Exposure(Command):
     part: str | None = Field(default=None, min_length=1, max_length=120)
     start: int = Field(ge=0, le=20000)
     end: int = Field(ge=1, le=20000)
-
-
-class ContextEvent(Model):
-    requestId: str = Field(pattern=UUID_PATTERN)
-    documentId: str = Field(pattern=UUID_PATTERN)
-    expectedRevision: int = Field(ge=1)
-    sourceHash: str = Field(pattern=r'^[0-9a-f]{64}$')
-    start: int = Field(ge=0, le=20000)
-    end: int = Field(gt=0, le=20000)
-    kind: Literal['encounter', 'gloss', 'cue-highlight', 'explanation', 'assisted-answer',
-                  'unaided-response', 'caption-opened', 'audio-replay', 'resume']
-    modality: Literal['reading', 'listening']
-    variant: Literal['gloss-only', 'gloss-highlight', 'gloss-highlight-rule']
-    constructionId: str | None = Field(default=None, max_length=100)
-    itemId: str | None = Field(default=None, max_length=100)
-    assistanceUsed: bool = False
-    captionsUsed: bool = False
-    replayUsed: bool = False
-    hintUsed: bool = False
-    isFreshItem: bool = False
-    latencyMs: int | None = Field(default=None, ge=0, le=86400000)
-    responseCorrect: bool | None = None
-
-    @model_validator(mode='after')
-    def evidence_boundary(self):
-        if self.end <= self.start:
-            raise ValueError('Invalid source occurrence.')
-        if self.kind == 'unaided-response' and (self.assistanceUsed or self.captionsUsed or self.hintUsed):
-            raise ValueError('A response with assistance cannot be labeled unaided.')
-        if self.kind in ('assisted-answer', 'unaided-response') and not self.itemId:
-            raise ValueError('A response needs a distinct assessment item ID.')
-        if self.kind == 'unaided-response' and not self.isFreshItem:
-            raise ValueError('Unaided checks require a separately identified fresh item.')
-        if self.kind not in ('assisted-answer', 'unaided-response') and self.responseCorrect is not None:
-            raise ValueError('Help interactions cannot report correctness.')
-        return self
 
 
 class Erase(Scoped):
@@ -368,10 +353,13 @@ def install_lexa(app, connection, authenticated, rate, read_intent_context, pref
     def storage_bound(conn, uid):
         total = 0
         columns = {'states': ('payload',), 'documents': ('payload',), 'document_history': ('payload',),
-                   'commands': ('result',), 'imports': ('payload', 'result'), 'jobs': ('payload', 'result'), 'context_events': ('payload',)}
+                   'commands': ('result',), 'imports': ('payload', 'result'), 'jobs': ('payload', 'result'),
+                   'context_events': ('payload',), 'context_presentations': ('payload',),
+                   'context_listening': ('payload',), 'context_commands': ('result',)}
         for table, fields in columns.items():
             expression = '+'.join('COALESCE(length(CAST(' + field + ' AS BLOB)),0)' for field in fields)
             total += conn.execute('SELECT COALESCE(SUM(' + expression + '),0) FROM lexa_' + table + ' WHERE owner_user_id=?', (uid,)).fetchone()[0]
+        total += evaluation_storage_bytes(conn, uid)
         total += OUTPUT_RESERVATION_BYTES * conn.execute("SELECT COUNT(*) FROM lexa_jobs WHERE owner_user_id=? AND status IN ('queued','running')", (uid,)).fetchone()[0]
         if total > MAX_STORAGE_BYTES:
             fail(409, 'storage-capacity', 'Lexa private history reached its 32 MiB pilot bound. Export and clear history before adding data; the original was preserved.')
@@ -547,7 +535,7 @@ def install_lexa(app, connection, authenticated, rate, read_intent_context, pref
     def preferences_match(payload, state):
         return preferences_hash(state, payload.get('preferencesVersion', 1)) == payload['preferencesHash']
 
-    def job_output(conn, row):
+    def job_output(conn, row, *, include_contextual_result=False):
         payload = json.loads(row['payload'])
         doc = conn.execute('SELECT * FROM lexa_documents WHERE owner_user_id=? AND id=?', (row['owner_user_id'], row['document_id'])).fetchone()
         applicable = bool(doc and doc['deleted_at'] is None and doc['source_ref'] == row['source_ref'] and doc['source_hash'] == row['source_hash'])
@@ -568,8 +556,10 @@ def install_lexa(app, connection, authenticated, rate, read_intent_context, pref
                 'sourceRef': json.loads(row['source_ref']), 'sourceHash': row['source_hash'],
                 'createdAt': row['created_at'], 'updatedAt': row['updated_at'],
                 'task': payload['task'], 'outputLanguage': payload['outputLanguage'], 'contextScope': payload.get('contextScope'),
-                'items': [{k: item[k] for k in ('id', 'start', 'end')} for item in payload['items']],
-                'result': result, 'provenance': result.get('provenance') if isinstance(result, dict) else None,
+                'items': [{k: item[k] for k in ('id', 'start', 'end', 'targetSpans') if k in item} for item in payload['items']],
+                'result': result if payload['task'] != 'contextual-grammar' or include_contextual_result else None,
+                **({'contextualResultAvailable': result is not None and verified is True} if payload['task'] == 'contextual-grammar' else {}),
+                'provenance': result.get('provenance') if isinstance(result, dict) else None,
                 'resultHash': row['result_hash'], 'historicalResultVerified': verified,
                 'applicableToCurrentSource': applicable,
                 'error': error,
@@ -690,59 +680,6 @@ def install_lexa(app, connection, authenticated, rate, read_intent_context, pref
             projection = checked(project_structure, json.loads(row['payload']), start, end, profile, choice)
             return {**projection, 'binding': metadata(row)}
 
-    @app.get(prefix + '/contextual-grammar/capabilities')
-    def contextual_capabilities(request: Request, session=Depends(authenticated)):
-        with connection() as conn:
-            authority(conn, session, request, '')
-        return {'schemaVersion': 1, 'languages': capability_matrix(),
-                'reviewStatus': 'draft-unreviewed',
-                'evaluation': 'instrumentation-only; no human learning outcomes'}
-
-    @app.get(prefix + '/documents/{document_id}/contextual-grammar')
-    def contextual_grammar(document_id: str, request: Request,
-                           start: int = Query(ge=0, le=20000),
-                           end: int = Query(gt=0, le=20000),
-                           revision: int = Query(ge=1),
-                           sourceHash: str = Query(pattern=r'^[a-f0-9]{64}$'),
-                           modality: Literal['reading', 'listening'] = 'reading',
-                           variant: Literal['gloss-only', 'gloss-highlight', 'gloss-highlight-rule'] = 'gloss-highlight',
-                           session=Depends(authenticated)):
-        with connection() as conn:
-            row = row_for(conn, 'documents', session['user_id'], document_id)
-            authority(conn, session, request, row['scope'])
-            if revision != row['revision'] or sourceHash != row['source_hash']:
-                fail(409, 'source-changed', 'The source changed. Select the current expression again.')
-            projected = checked(project_occurrence, json.loads(row['payload']), start, end,
-                                modality=modality, variant=variant)
-            return {**projected, 'binding': metadata(row)}
-
-    @app.post(prefix + '/contextual-grammar/events', status_code=201)
-    def contextual_event(body: ContextEvent, request: Request, session=Depends(authenticated)):
-        uid, at = session['user_id'], now_ms()
-        with connection() as conn:
-            conn.execute('BEGIN IMMEDIATE')
-            row = row_for(conn, 'documents', uid, body.documentId)
-            authority(conn, session, request, row['scope'])
-            old = conn.execute('SELECT payload FROM lexa_context_events WHERE owner_user_id=? AND id=?',
-                               (uid, body.requestId)).fetchone()
-            payload = body.model_dump()
-            if old:
-                if json.loads(old['payload']) != payload:
-                    fail(409, 'event-conflict', 'This event identity already has different content.')
-                return {'recorded': True, 'learningEvidenceCreated': False, 'masteryUpdated': False}
-            if row['revision'] != body.expectedRevision or row['source_hash'] != body.sourceHash:
-                fail(409, 'source-changed', 'Event source revision changed.')
-            checked(utf16_slice, json.loads(row['payload'])['text'], body.start, body.end)
-            if conn.execute('SELECT COUNT(*) FROM lexa_context_events WHERE owner_user_id=?',
-                            (uid,)).fetchone()[0] >= 20000:
-                fail(409, 'event-capacity', 'Private interaction event capacity reached.')
-            conn.execute('INSERT INTO lexa_context_events VALUES(?,?,?,?,?,?,?,?)',
-                         (body.requestId, uid, row['scope'], body.documentId, body.expectedRevision,
-                          body.sourceHash, at, canonical(payload)))
-            storage_bound(conn, uid)
-            conn.commit()
-            return {'recorded': True, 'learningEvidenceCreated': False, 'masteryUpdated': False}
-
     @app.get(prefix + '/documents/{document_id}/history')
     def history(document_id: str, request: Request, session=Depends(authenticated)):
         with connection() as conn:
@@ -780,7 +717,11 @@ def install_lexa(app, connection, authenticated, rate, read_intent_context, pref
     @app.post(prefix + '/jobs')
     def create_job(body: Generate, request: Request, session=Depends(authenticated)):
         uid, at = session['user_id'], now_ms()
-        fingerprint = digest({'operation': 'generation', 'body': body.model_dump(exclude={'contextScope'} if body.contextScope is None else set())})
+        command_body = body.model_dump(exclude={'contextScope'} if body.contextScope is None else set())
+        for item in command_body['items']:
+            if item.get('targetSpans') is None:
+                item.pop('targetSpans', None)  # Keep pre-contextual retry fingerprints exact.
+        fingerprint = digest({'operation': 'generation', 'body': command_body})
         # A replay bypasses new-admission throttling, but still requires current
         # authority. The write transaction repeats both checks after this read.
         # Existing rate() owns its transaction and must never run within ours.
@@ -811,7 +752,18 @@ def install_lexa(app, connection, authenticated, rate, read_intent_context, pref
             if len(body.items) > limit or (body.task == 'question') != (body.question is not None):
                 fail(422, 'task-contract', 'The requested task has an invalid item count or question field.')
             source = json.loads(doc['payload'])['text']
-            items = [{**i.model_dump(), 'text': checked(utf16_slice, source, i.start, i.end)} for i in body.items]
+            items = [{**i.model_dump(exclude_none=True), 'text': checked(utf16_slice, source, i.start, i.end)} for i in body.items]
+            for item in items:
+                if 'targetSpans' in item:
+                    spans = item['targetSpans']
+                    if spans[0]['start'] != item['start'] or spans[-1]['end'] != item['end']:
+                        fail(422, 'invalid-span', 'The selection must enclose all contextual target spans exactly.')
+                    previous = -1
+                    for span in spans:
+                        span['text'] = checked(utf16_slice, source, span['start'], span['end'])
+                        if span['start'] < previous or not span['text'].strip():
+                            fail(422, 'invalid-span', 'Target spans must be nonempty, ordered, and nonoverlapping.')
+                        previous = span['end']
             if any(not i['text'].strip() for i in items):
                 fail(422, 'empty-selection', 'Select nonempty text.')
             provider, capability = configured_provider()
@@ -1016,9 +968,22 @@ def install_lexa(app, connection, authenticated, rate, read_intent_context, pref
                      **body.model_dump(include={'view', 'part', 'artifactId'}, exclude_none=True)}
             conn.execute('INSERT INTO circuit_exposures VALUES(?,?,?,?,?,?,?)',
                          (identifier, uid, row['scope'], ref['contentId'], None, canonical(value), at))
+            # Existing card/dictionary/translation support remains private
+            # exposure, and cannot disappear from an active contextual check.
+            try:
+                contextual_evaluation.record_source_assistance(
+                    conn, uid, row['scope'], str(uuid.uuid5(uuid.UUID(body.requestId), 'lexa-source-support')),
+                    binding=metadata(row), language=ref['language'], construction_ids=None,
+                    kind='source-support', delivered_support={'kind': 'source-support', 'receiptId': identifier,
+                        'basis': 'existing-source-support-display', 'view': body.view})
+            except contextual_evaluation.EvaluationError as error:
+                fail(error.status, error.code, error.detail)
             result = {'exposureId': identifier, 'sourceRef': ref, 'receivedAt': at,
                       'learningEvidenceCreated': False, 'knowledgeClaim': None}
             remember(conn, uid, row['scope'], body.requestId, fingerprint, result)
             storage_bound(conn, uid)
             conn.commit()
             return result
+
+    install_contextual(app, connection, authenticated, prefix=prefix, authority=authority,
+                       document_for=row_for, metadata=metadata, storage_bound=storage_bound, job_output=job_output)

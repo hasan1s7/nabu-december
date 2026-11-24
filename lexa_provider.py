@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import asyncio
 from bisect import bisect_left, bisect_right
+from copy import deepcopy
 from dataclasses import dataclass, field
 import hashlib
 import json
@@ -24,7 +25,7 @@ import math
 import os
 import re
 import time
-from typing import Mapping
+from typing import Annotated, Literal, Mapping
 
 import httpx
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
@@ -35,6 +36,7 @@ import provider_policy
 
 SCHEMA_VERSION = 1
 PROMPT_VERSION = 'lexa-support-v2'
+CONTEXTUAL_PROMPT_VERSION = 'lexa-contextual-grammar-v1'
 ENDPOINT = 'https://api.anthropic.com/v1/messages'
 API_VERSION = '2023-06-01'
 MAX_SOURCE_UTF16 = 20000
@@ -45,7 +47,7 @@ MAX_REQUEST_BYTES = 196608
 MAX_QUESTION_CHARACTERS = 2000
 MAX_VARIETY_UTF16 = 100
 TASK_LIMITS = {'term-cards': 15, 'context-analysis': 1,
-               'line-translations': 25, 'question': 1}
+               'line-translations': 25, 'question': 1, 'contextual-grammar': 1}
 TASKS = tuple(TASK_LIMITS)
 MAX_JSON_DEPTH = 12
 MAX_JSON_NODES = 10000
@@ -245,8 +247,42 @@ class _AnswerItem(_Strict):
     answer: str = Field(min_length=1, max_length=12000)
 
 
+class _ContextualCandidate(_Strict):
+    id: str = Field(min_length=1, max_length=80, pattern=r'^[A-Za-z0-9_.:-]+$')
+    label: str = Field(min_length=1, max_length=160)
+    meaning: str = Field(min_length=1, max_length=2000)
+
+
+class _ContextualCue(_Strict):
+    id: str = Field(min_length=1, max_length=80, pattern=r'^[A-Za-z0-9_.:-]+$')
+    start: int = Field(ge=0, le=MAX_SOURCE_UTF16)
+    end: int = Field(ge=1, le=MAX_SOURCE_UTF16)
+    text: str = Field(min_length=1, max_length=MAX_CONTEXT_UTF16)
+    type: Literal['morphology', 'agreement', 'dependency', 'word-order',
+                  'particle', 'clitic', 'construction', 'context', 'lexical']
+    # A model may suggest a relation; it cannot certify a grammatical necessity.
+    force: Literal['supports']
+    supports: str = Field(min_length=1, max_length=2000)
+    candidateIds: list[Annotated[str, Field(min_length=1, max_length=80)]] = Field(min_length=1, max_length=8)
+
+
+class _ContextualAnalysis(_Strict):
+    status: Literal['proposed', 'abstained']
+    meaning: Annotated[str, Field(min_length=1, max_length=4000)] | None
+    candidates: list[_ContextualCandidate] = Field(max_length=8)
+    cues: list[_ContextualCue] = Field(max_length=16)
+    explanation: Annotated[str, Field(min_length=1, max_length=8000)] | None
+    uncertainty: list[Annotated[str, Field(min_length=1, max_length=1000)]] = Field(min_length=1, max_length=8)
+
+
+class _ContextualItem(_Strict):
+    id: str = Field(min_length=1, max_length=160)
+    contextual: _ContextualAnalysis
+
+
 _ITEM_TYPES = {'term-cards': _CardItem, 'context-analysis': _AnalysisItem,
-               'line-translations': _TranslationItem, 'question': _AnswerItem}
+               'line-translations': _TranslationItem, 'question': _AnswerItem,
+               'contextual-grammar': _ContextualItem}
 
 
 def _canonical(value):
@@ -307,7 +343,9 @@ def _validate_input(task, source_ref, source_text, source_digest, items,
     positions = {value: i for i, value in enumerate(boundaries)}
     seen = set()
     for item in items:
-        if (not isinstance(item, dict) or set(item) != {'id', 'start', 'end', 'text'} or
+        required = {'id', 'start', 'end', 'text'}
+        allowed = required | ({'targetSpans'} if task == 'contextual-grammar' else set())
+        if (not isinstance(item, dict) or not required <= set(item) <= allowed or
                 not isinstance(item.get('id'), str) or not _ID.fullmatch(item['id']) or
                 item['id'] in seen or type(item.get('start')) is not int or
                 type(item.get('end')) is not int or
@@ -317,6 +355,23 @@ def _validate_input(task, source_ref, source_text, source_digest, items,
         _checked_text(item['text'], MAX_CONTEXT_UTF16, nonempty=True)
         if item['text'] != source_text[positions[item['start']]:positions[item['end']]]:
             raise _input_error('An item does not match its exact source span.')
+        if 'targetSpans' in item:
+            targets = item['targetSpans']
+            if type(targets) is not list or not 1 <= len(targets) <= 16:
+                raise _input_error('Contextual targets require one to sixteen exact ordered source spans.')
+            previous = item['start']
+            for target in targets:
+                if (type(target) is not dict or set(target) != {'start', 'end', 'text'} or
+                        type(target.get('start')) is not int or type(target.get('end')) is not int or
+                        target['start'] not in positions or target['end'] not in positions or
+                        not previous <= target['start'] < target['end'] <= item['end']):
+                    raise _input_error('Contextual targets require one to sixteen exact ordered source spans.')
+                _checked_text(target['text'], MAX_CONTEXT_UTF16, nonempty=True)
+                if target['text'] != source_text[positions[target['start']]:positions[target['end']]]:
+                    raise _input_error('A contextual target does not match its original source span.')
+                previous = target['end']
+            if targets[0]['start'] != item['start'] or targets[-1]['end'] != item['end']:
+                raise _input_error('The selection must be the exact envelope of its contextual targets.')
         seen.add(item['id'])
     if task == 'question':
         _checked_text(question, MAX_QUESTION_CHARACTERS, nonempty=True)
@@ -376,7 +431,25 @@ _TASK_INSTRUCTIONS = {
     'line-translations': ('Translate each exact selected line, preserving its ID. Keep '
                           'each translation close to the source, in plain text.'),
     'question': ('Answer the supplied question about the selected passage in plain text. '
-                 'Explain uncertainty or missing context; do not invent source facts.')}
+                 'Explain uncertainty or missing context; do not invent source facts.'),
+    'contextual-grammar': (
+        'Propose bounded contextual grammatical interpretations of the requested targets. '
+        'item.text is the enclosing source selection; when targetSpans is present, analyze '
+        'those exact, potentially discontinuous pieces together. Otherwise analyze the whole '
+        'selection. Meaning is a short contextual gloss or translation, not a grammar rule. '
+        'Put grammatical reasoning only in explanation and cue supports. Candidate labels, '
+        'candidate meanings, explanation, supports and uncertainty use outputLanguage. '
+        'Every cue quotes unchanged source text with absolute UTF-16 start/end offsets from '
+        'the original source; context.start is the offset of the first supplied context unit. '
+        'Never count Unicode code points as UTF-16 units. Cues may lie outside the selection '
+        'but must lie wholly within the provided context and support listed candidate IDs. '
+        'Use unique candidate and cue IDs. Every candidate needs at least one supplied cue. '
+        'All relations are tentative supports, never verified linguistic facts. Preserve '
+        'ambiguity and state uncertainty. If the language, variety, target, or context cannot '
+        'be responsibly interpreted, return status abstained, meaning null, candidates [], '
+        'cues [], explanation null, and a short uncertainty reason. A proposed analysis '
+        'requires meaning, candidates, exact cues, explanation and uncertainty. Never return '
+        'review, confidence scores, source metadata, authorization or mastery claims.')}
 
 
 def _make_prompt(task, source_ref, source_digest, items, output_language,
@@ -468,7 +541,64 @@ def _strict_json(text):
     return value
 
 
-def validate_output(task: str, value, item_ids: list[str]):
+def _validate_contextual_output(items, *, source_text, request_items, context):
+    """Validate evidence locations, never the truth of a model's interpretation."""
+    if (type(source_text) is not str or type(request_items) is not list or
+            type(context) is not dict or len(request_items) != len(items)):
+        raise ValueError('missing source authority')
+    boundaries = [0]
+    for char in source_text:
+        boundaries.append(boundaries[-1] + (2 if ord(char) > 0xffff else 1))
+    positions = {offset: index for index, offset in enumerate(boundaries)}
+    first, last = context.get('start'), context.get('end')
+    if (type(first) is not int or type(last) is not int or first not in positions or
+            last not in positions or not first < last or last - first > MAX_CONTEXT_UTF16 or
+            context.get('sourceUtf16') != boundaries[-1] or context.get('selectionPreserved') is not True or
+            context.get('basis') == 'general-discussion'):
+        raise ValueError('invalid supplied context')
+    expected = {item['id']: item for item in request_items}
+    if len(expected) != len(request_items) or set(expected) != {item['id'] for item in items}:
+        raise ValueError('mismatched contextual identity')
+    for item in items:
+        target = expected[item['id']]
+        if (type(target.get('start')) is not int or type(target.get('end')) is not int or
+                not first <= target['start'] < target['end'] <= last):
+            raise ValueError('target outside supplied context')
+        analysis = item['contextual']
+        if any(not value.strip() for value in analysis['uncertainty']):
+            raise ValueError('missing uncertainty')
+        if analysis['status'] == 'abstained':
+            if (analysis['meaning'] is not None or analysis['explanation'] is not None or
+                    analysis['candidates'] or analysis['cues']):
+                raise ValueError('abstention includes invented evidence')
+            continue
+        if (not analysis['meaning'] or not analysis['meaning'].strip() or
+                not analysis['explanation'] or not analysis['explanation'].strip() or
+                not analysis['candidates'] or not analysis['cues']):
+            raise ValueError('incomplete contextual proposal')
+        candidates = {candidate['id'] for candidate in analysis['candidates']}
+        if (len(candidates) != len(analysis['candidates']) or
+                any(not candidate['label'].strip() or not candidate['meaning'].strip()
+                    for candidate in analysis['candidates'])):
+            raise ValueError('invalid contextual candidates')
+        cues, supported = set(), set()
+        for cue in analysis['cues']:
+            start, end = cue['start'], cue['end']
+            references = set(cue['candidateIds'])
+            if (cue['id'] in cues or start not in positions or end not in positions or
+                    not first <= start < end <= last or not cue['text'].strip() or
+                    cue['text'] != source_text[positions[start]:positions[end]] or
+                    not cue['supports'].strip() or len(references) != len(cue['candidateIds']) or
+                    not references <= candidates):
+                raise ValueError('unbound contextual cue')
+            cues.add(cue['id'])
+            supported.update(references)
+        if supported != candidates:
+            raise ValueError('candidate without quoted context')
+
+
+def validate_output(task: str, value, item_ids: list[str], *, source_text=None,
+                    request_items=None, context=None):
     """All-or-nothing validation; reordered results are returned in request order."""
     try:
         if (task not in _ITEM_TYPES or not isinstance(value, dict) or
@@ -481,9 +611,137 @@ def validate_output(task: str, value, item_ids: list[str]):
             raise ValueError('invalid identity')
         # Applies the same bounded string/Unicode checks to injected fixtures.
         _strict_json(_canonical({'items': parsed}))
+        if task == 'contextual-grammar':
+            _validate_contextual_output(parsed, source_text=source_text,
+                                        request_items=request_items, context=context)
         return [by_id[identifier] for identifier in item_ids]
-    except (ValidationError, ValueError, TypeError, UnicodeError, RecursionError):
+    except (ValidationError, ValueError, TypeError, KeyError, UnicodeError, RecursionError):
         raise ProviderError('invalid_output', 'The provider returned an invalid or mismatched response.') from None
+
+
+def contextual_projection(result, item, *, source_text, language, output_language,
+                          variant='gloss-highlight', modality='reading', binding=None):
+    """Project a server-held completed job, without dispatching a new request.
+
+    The caller must first authorize the job and current document with the
+    existing owner-scoped job_output machinery. Hashes here detect mismatched
+    source/selection/output, not possession of the account's authorization.
+    `item` is the original server-stored request item, including exact text.
+    No model fields can grant review, mastery, audio alignment or permissions.
+    """
+    from contextual_analysis import CATALOG, checked_targets, normalized_source
+    from contextual_audio import audio_alignment
+    from contextual_grammar import capability_matrix
+
+    try:
+        if (type(result) is not dict or result.get('schemaVersion') != 1 or
+                type(result.get('provenance')) is not dict or type(item) is not dict or
+                variant not in ('gloss-only', 'gloss-highlight', 'gloss-highlight-rule') or
+                modality not in ('reading', 'listening') or language not in LANGUAGES or
+                output_language not in LANGUAGES):
+            raise ValueError('invalid contextual projection')
+        provenance = result['provenance']
+        source_ref, source_digest = provenance.get('sourceRef'), provenance.get('sourceDigest')
+        boundaries = _validate_input('contextual-grammar', source_ref, source_text, source_digest,
+                                     [item], output_language, None, provenance.get('sourceVariety'))
+        if (provenance.get('task') != 'contextual-grammar' or
+                provenance.get('status') != 'generated' or provenance.get('reviewStatus') != 'unreviewed' or
+                provenance.get('provider') != 'anthropic' or
+                provenance.get('promptVersion') != CONTEXTUAL_PROMPT_VERSION or
+                provenance.get('outputLanguage') != output_language or source_ref['language'] != language or
+                provenance.get('requestItemsHash') != _hash([item]) or
+                provenance.get('outputHash') != _hash({'items': result.get('items')}) or
+                provenance.get('contextualValidation') != {
+                    'schemaVersion': 1, 'sourceSpans': 'exact-original-utf16-within-provided-context',
+                    'linguisticTruthVerified': False, 'outputLanguageVerified': False}):
+            raise ValueError('mismatched contextual provenance')
+        if binding is not None and (type(binding) is not dict or
+                binding.get('sourceHash') != source_digest or binding.get('sourceRef') != source_ref or
+                type(binding.get('documentId')) is not str or not binding['documentId'] or
+                type(binding.get('revision')) is not int or binding['revision'] < 1):
+            raise ValueError('mismatched contextual source binding')
+        context = result.get('context')
+        if type(context) is not dict:
+            raise ValueError('missing supplied context')
+        _, expected_context = _build_context(source_text, [item], boundaries, context.get('requestedScope'))
+        if context != expected_context:
+            raise ValueError('changed supplied context')
+        values = validate_output('contextual-grammar', {'items': result.get('items')}, [item['id']],
+                                 source_text=source_text, request_items=[item], context=context)
+        analysis = values[0]['contextual']
+        selection, targets = checked_targets(source_text, item['start'], item['end'], item.get('targetSpans'))
+    except (ProviderError, ValueError, TypeError, KeyError, UnicodeError, RecursionError):
+        raise ProviderError('invalid_contextual_result',
+            'This completed contextual result does not match the current source, selection or help contract.',
+            http_status=409) from None
+
+    proposed = analysis['status'] == 'proposed'
+    # Provider-created IDs are untrusted prose too. Opaque server-derived IDs
+    # prevent a candidate label from leaking through an otherwise hidden ID.
+    identity = provenance['outputHash'][:16]
+    candidate_ids = {candidate['id']: 'provider-' + identity + '-candidate-' + str(index)
+                     for index, candidate in enumerate(analysis['candidates'])}
+    cue_ids = {cue['id']: 'provider-' + identity + '-cue-' + str(index)
+               for index, cue in enumerate(analysis['cues'])}
+    candidates = [{
+        'id': candidate_ids[candidate['id']], 'label': candidate['label'],
+        'labelLanguage': output_language, 'meaning': candidate['meaning'],
+        'meaningLanguage': output_language, 'sourceSpans': deepcopy(targets),
+        'cueIds': [cue_ids[cue['id']] for cue in analysis['cues']
+                   if candidate['id'] in cue['candidateIds']],
+        'status': 'unresolved', 'confidence': None, 'conditional': True,
+        'reviewStatus': 'draft-unreviewed', 'verification': 'source-quotes-only'}
+        for candidate in analysis['candidates']]
+    cues = [{
+        'id': cue_ids[cue['id']], 'start': cue['start'], 'end': cue['end'], 'text': cue['text'],
+        'offsetUnit': 'utf16', 'type': cue['type'], 'force': 'supports',
+        'supports': cue['supports'], 'supportsLanguage': output_language,
+        'candidateIds': [candidate_ids[identifier] for identifier in cue['candidateIds']],
+        'conditional': True, 'reviewStatus': 'draft-unreviewed'} for cue in analysis['cues']]
+    locale = CATALOG['locales'][output_language]
+    response = {
+        'schemaVersion': 1, 'language': language, 'outputLanguage': output_language,
+        'outputStatus': 'available-unreviewed' if proposed else 'draft-localized',
+        'modality': modality, 'variant': variant,
+        'evidenceMode': 'transcript' if modality == 'listening' else 'source-text',
+        'selection': selection, 'targetSpans': deepcopy(targets), 'sourceSpans': deepcopy(targets),
+        'sourceSnapshotHash': _hash(source_text),
+        'meaning': analysis['meaning'], 'meaningKind': 'provider-contextual' if proposed else None,
+        'lexicalMeaningStatus': 'unreviewed-provider-hypothesis' if proposed else 'unavailable',
+        'candidates': candidates, 'cues': cues, 'explanation': analysis['explanation'],
+        'translationAlignment': [{'sourceSpans': deepcopy(targets), 'meaning': analysis['meaning'],
+            'outputLanguage': output_language, 'kind': 'expression-level', 'wordByWord': False,
+            'reviewStatus': 'draft-unreviewed'}] if proposed else [],
+        'status': 'provider-hypothesis' if proposed else 'fallback',
+        'analysisStatus': 'unreviewed-provider-proposal' if proposed else 'provider-abstention',
+        'hypotheses': [], 'capabilities': deepcopy(capability_matrix()[language][modality]),
+        'provenance': {'kind': 'provider-generated',
+            'reviewStatus': 'draft-unreviewed' if proposed else 'unavailable',
+            'id': provenance['outputHash'], 'ruleIds': [],
+            'providerProvenance': deepcopy(provenance),
+            'linguisticTruthVerified': False, 'outputLanguageVerified': False},
+        'normalization': normalized_source(source_text)[0],
+        'audio': audio_alignment({'text': source_text, 'language': language}, item['start'], item['end'],
+                                 target_spans=targets, binding=binding),
+        'uncertainty': [locale['uncertainty']],
+        'lexical': {'status': 'not-requested', 'entries': [], 'providerCalls': 0},
+        'morphology': {'status': 'not-requested', 'candidates': [], 'providerCalls': 0},
+        'providerCalls': 0, 'completedProviderJob': True,
+        'learningEvidenceCreated': False, 'masteryUpdated': False}
+    if binding is not None:
+        response['binding'] = deepcopy(binding)
+    # Conditions are enforced on validated evidence. Provider prose is never
+    # trusted to honor a study arm, and raw alternatives/reasons stay private.
+    if variant == 'gloss-only':
+        response.update(candidates=[], cues=[], explanation=None)
+    elif variant == 'gloss-highlight':
+        response.update(candidates=[], explanation=None)
+        for cue in response['cues']:
+            cue.update(supports=None, supportsLanguage=None)
+            cue.pop('candidateIds')
+    else:
+        response['uncertainty'].extend(analysis['uncertainty'])
+    return response
 
 
 async def _send(body, config, transport):
@@ -587,7 +845,8 @@ def generate(*, task: str, source_ref: dict, source_text: str, source_digest: st
             if operating_policy and response['model'] not in operating_policy.document['returnedModels']:
                 raise ProviderError('returned_model_not_permitted', 'The returned provider model is outside the approved model identities; this output was withheld.', uncertain=True)
             result_items = validate_output(task, _strict_json(response['content'][0]['text']),
-                                           [item['id'] for item in items])
+                                           [item['id'] for item in items], source_text=source_text,
+                                           request_items=items, context=context)
         except (ValueError, TypeError, UnicodeError, RecursionError):
             raise ProviderError('invalid_output', 'The provider returned an invalid, incomplete or unsupported response.') from None
         usage = response.get('usage', {})
@@ -597,7 +856,8 @@ def generate(*, task: str, source_ref: dict, source_text: str, source_digest: st
                       0 <= usage[name] <= 100000000}
         provenance = {'schemaVersion': SCHEMA_VERSION, 'provider': 'anthropic',
                       'apiVersion': API_VERSION, 'configuredModel': config.model,
-                      'returnedModel': response['model'], 'promptVersion': PROMPT_VERSION,
+                      'returnedModel': response['model'], 'promptVersion': (
+                          CONTEXTUAL_PROMPT_VERSION if task == 'contextual-grammar' else PROMPT_VERSION),
                       'promptHash': prompt_hash, 'outputHash': _hash({'items': result_items}),
                       'sourceRef': dict(source_ref), 'sourceDigest': source_digest,
                       'sourceVariety': source_variety,
@@ -606,6 +866,11 @@ def generate(*, task: str, source_ref: dict, source_text: str, source_digest: st
                       'requestedAt': started, 'receivedAt': completed,
                       'parameters': {'maxTokens': config.max_tokens, 'stream': False},
                       'status': 'generated', 'reviewStatus': 'unreviewed', 'usage': safe_usage}
+        if task == 'contextual-grammar':
+            provenance.update(requestItemsHash=_hash(items),
+                contextualValidation={'schemaVersion': 1,
+                    'sourceSpans': 'exact-original-utf16-within-provided-context',
+                    'linguisticTruthVerified': False, 'outputLanguageVerified': False})
         if re.fullmatch(r'[A-Za-z0-9_-]{1,160}', request_id):
             provenance['providerRequestId'] = request_id
         if operating_policy:
