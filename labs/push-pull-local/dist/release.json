@@ -1,16 +1,17 @@
 {
-  "id": "nabu-pages-20261128-r2",
-  "label": "Pages preview · Round 2 · 28 November 2026",
-  "round": 2,
+  "id": "nabu-pages-20261128-r3",
+  "label": "Pages preview · Round 3 · 28 November 2026",
+  "round": 3,
   "date": "2026-11-28",
-  "htmlSha256": "97a15af7bced70c510dc4a8ba613213b8033cb5430071fa80d7cfb4d72cf4c36",
-  "sourceFingerprint": "ea057dcc5bd29eca72491f36848d6283db876ce691cc82aaf0fe2674b5d3ecbc",
+  "htmlSha256": "166225b6d06eea76ed9831bc26f67d108ef22b5569ea41314ebad3cd03645093",
+  "sourceFingerprint": "23452a9afc59bbadf03bd709f5c8de0844c59c1a62a116c1e8b221981fdbe9e8",
   "sourceHashes": {
     "engine": "815b17157254ff6f8c7c3c759148aaf95921c32dbaedfbbf587a4b502a952e2e",
     "catalog": "da41153d203e1cf2f507f3ac5b7817ef85c86ea9736b0898f7cea0ab2c1b8eee",
     "session": "9bdb101d20c6f2970b4cf7401a423fcd2caf5b7313becfc7b38c0d0e9276ecb9",
-    "app": "c01a02dd565fd33005599372aa58e9a0a0c31311b458c62944a41b31bf081507",
+    "app": "fe70f756b13a1dc7032c65218ee142c740d720927ac5cd74778c02816d58125c",
     "template": "15518d8485a73f89e5dfa44b3704b2e2e576b877df588ba3253cbbe8a752d483",
-    "release": "1c6093f5f6a5e95147986764bdcb1c1501c0604034dcc1d15ecb86dd1fba9a00"
+    "release": "ea500d64a7307914c7adf269b45b2e37e9173174b286bfe78211cf10bbbc1452",
+    "viewport": "e7305f75ae36fed3ea81b31adb9f0af2df62f6d11b9b70d6516f69c75ea8d0a7"
   }
 }

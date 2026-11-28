@@ -1,0 +1,52 @@
+{
+  "recordedAtUTC": "2026-11-28T07:30:05.509360+00:00",
+  "runtime": "Node v24.22.3",
+  "status": "verified in isolated review copy; not deployed by this agent",
+  "predecessorAppSha256": "c01a02dd565fd33005599372aa58e9a0a0c31311b458c62944a41b31bf081507",
+  "repairedAppSha256": "fe70f756b13a1dc7032c65218ee142c740d720927ac5cd74778c02816d58125c",
+  "regressionTestSha256": "72fae0f8d12ff60e08f3da8b51c0bb68d30a8eebbf54a02d52cb3c53769bc40a",
+  "patchSha256": "0770dda3b7046a22e20fffe25ff2a461b68876943e8a61fbeed25dba0fb9da7e",
+  "componentFilesChanged": [
+    "labs/push-pull-local/app.mjs",
+    "labs/push-pull-local/review/controller-persistence.test.mjs"
+  ],
+  "unchanged": {
+    "engine/progression.mjs": "815b17157254ff6f8c7c3c759148aaf95921c32dbaedfbbf587a4b502a952e2e",
+    "engine/session.mjs": "9bdb101d20c6f2970b4cf7401a423fcd2caf5b7313becfc7b38c0d0e9276ecb9",
+    "engine/catalog.mjs": "da41153d203e1cf2f507f3ac5b7817ef85c86ea9736b0898f7cea0ab2c1b8eee",
+    "ui-template.html": "15518d8485a73f89e5dfa44b3704b2e2e576b877df588ba3253cbbe8a752d483",
+    "build.mjs": "859423632bfae2b5be8f4dbdc390d0b9550e46fb57dca51c261a7d32d4d06202",
+    "VERIFICATION.json": "99505b8b6d65c4bc6602c8577e0c42dfb5472e21cb20e0d76226073670850962",
+    "dist/index.html": "97a15af7bced70c510dc4a8ba613213b8033cb5430071fa80d7cfb4d72cf4c36"
+  },
+  "commands": [
+    {
+      "command": "node --test review/controller-persistence.test.mjs",
+      "source": "pre-repair app c01a02dd565fd33005599372aa58e9a0a0c31311b458c62944a41b31bf081507",
+      "exitCode": 1,
+      "pass": 2,
+      "fail": 3,
+      "log": "PRE-REPAIR-PERSISTENCE.log"
+    },
+    {
+      "command": "node --test review/controller-persistence.test.mjs review/controller-recovery.test.mjs",
+      "source": "repaired app",
+      "exitCode": 0,
+      "pass": 9,
+      "fail": 0,
+      "log": "POST-REPAIR-CONTROLLERS-001.log"
+    },
+    {
+      "command": "node --test review/controller-focus.test.mjs",
+      "source": "repaired app",
+      "exitCode": 0,
+      "pass": 11,
+      "fail": 0,
+      "log": "POST-REPAIR-FOCUS-001.log"
+    }
+  ],
+  "limits": [
+    "Actual controller functions with explicit DOM/storage stubs, not real browser or installed-client evidence.",
+    "No GitHub, source publication, generated assets, round metadata or engine evidence semantics changed by this agent."
+  ]
+}

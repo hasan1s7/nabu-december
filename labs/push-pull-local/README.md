@@ -62,3 +62,7 @@ A reproduced storage-conflict defect prevented Close, Skip, Escape and completed
 ## Pages round 2
 
 Live round-one checks reproduced lost focus on case selection, sidebar navigation and background row refresh; an offscreen Arabic occurrence after Keep reading; overflow at a 320-pixel frame; and destructive initial Reset focus. Round two preserves keyed row actions, moves focus out of hidden panels, returns the selected occurrence to view, makes narrow containers shrink and wrap, and initially focuses Keep this session. Dialog instructions now have explicit live/description semantics, and a shown clue remains keyboard reachable without creating another help event. These are bounded repairs to the existing interface. Screen-reader acceptance is still unverified.
+
+## Pages round 3 — 28 November 2026
+
+This round makes large exports compact and re-importable, retries ownership reads after storage failures, and qualifies action feedback when work exists only in memory. The viewport inspection page pins its app URL to the generated release identity after a stale cached frame was observed in round 2. Exact round records are under verification/. The historical VERIFICATION.json remains the earlier baseline, not today’s result.

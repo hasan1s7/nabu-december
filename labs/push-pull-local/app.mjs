@@ -29,19 +29,29 @@ function announce(text, error = false) {
   $('notice').textContent = text;
   $('notice').classList.toggle('error', error);
 }
+function announceAction(text) {
+  const detail = storageUnavailable || storageConflict
+    ? ' Changes are only in this tab. Export this session to keep them.' : '';
+  announce(text + detail);
+}
 function showRecovery(title, detail) {
   $('recovery-title').textContent = title;
   $('recovery-detail').textContent = detail;
   $('recovery-banner').hidden = false;
 }
 function readStored() {
-  try { return localStorage.getItem(storageKey); }
+  try {
+    const raw = localStorage.getItem(storageKey);
+    storageUnavailable = false;
+    return raw;
+  }
   catch { storageUnavailable = true; return null; }
 }
 function checkOwnership() {
-  if (storageUnavailable) return true;
+  // A failed write does not disable later ownership checks. Read again so a
+  // competing tab's newer bytes are protected before its notification arrives.
   const current = readStored();
-  if (storageUnavailable) return true;
+  if (storageUnavailable) return !storageConflict;
   if (current !== lastSerialized) {
     storageConflict = true;
     $('storage-conflict').hidden = false;
@@ -57,6 +67,12 @@ function envelope() {
 function persist() {
   if (writing || storageConflict) return false;
   if (!checkOwnership()) return false;
+  if (storageUnavailable) {
+    // The current tab may remain usable without storage access, but cannot
+    // safely replace saved bytes whose ownership it could not check.
+    $('persistence').textContent = 'Browser storage is unavailable. Changes are only in this tab. Export this session to keep them.';
+    return false;
+  }
   try {
     writing = true;
     const raw = JSON.stringify({ version: 2, envelope: envelope(), selectedCaseId: selectedCase.id,
@@ -68,7 +84,7 @@ function persist() {
     return true;
   } catch {
     storageUnavailable = true;
-    $('persistence').textContent = 'Browser storage is unavailable or full. Export this session to keep it.';
+    $('persistence').textContent = 'Browser storage is unavailable or full. Changes are only in this tab. Export this session to keep them.';
     return false;
   } finally { writing = false; }
 }
@@ -81,12 +97,13 @@ function emit(type, payload = {}) {
     createSessionEnvelope({events:next.eventLog,catalogVersion:CATALOG_VERSION,
       config:{...next.config,now:sessionStart},sessionId,exportedAt:Date.now()});
     state = next;
-    persist();
+    const persisted = persist();
     render();
     if (next.eventLog.at(-1)?.status === 'rejected') {
       announce('This action was not applied: ' + next.eventLog.at(-1).reason.replaceAll('_', ' ') + '.', true);
       return false;
     }
+    if (!persisted) announceAction('Action recorded.');
     return true;
   } catch {
     announce('This action could not be recorded within the session limits. Export this session, then reset to continue.', true);
@@ -279,7 +296,7 @@ function renderSaved() {
     actions.append(addButton('Return to passage', () => chooseCase(c, { focus: true }), 'small primary', 'read'));
     actions.append(addButton('Remove save', () => {
       // A source-bound save is always recorded at its exact occurrence.
-      if (chooseCase(c)) { emit('save', { source: c.source, saved: false }); setView('saved'); announce('Save removed. Practice stays unchanged.'); }
+      if (chooseCase(c)) { emit('save', { source: c.source, saved: false }); setView('saved'); announceAction('Save removed. Practice stays unchanged.'); }
     }, 'quiet small', 'remove-save'));
     return row;
   }));
@@ -300,7 +317,7 @@ function renderQueue(view) {
     if (repeated) { const note = document.createElement('p'); note.textContent = 'Previously opened item · future responses remain marked as repeated.'; content.append(note); }
     actions.append(addButton(q.dueAt <= Date.now() ? 'Try check' : 'Revisit now', () => beginCheck(q.c), 'small primary', 'check'));
     actions.append(addButton('Read passage', () => chooseCase(q.c, { focus: true }), 'small', 'read'));
-    actions.append(addButton('Remove', () => { if (emit('practice_removed', { item: q.c.item })) announce('Removed from practice. Your save is unchanged.'); }, 'quiet small', 'remove-practice'));
+    actions.append(addButton('Remove', () => { if (emit('practice_removed', { item: q.c.item })) announceAction('Removed from practice. Your save is unchanged.'); }, 'quiet small', 'remove-practice'));
     return row;
   }));
   $('reminders').checked = view.reminders.enabled;
@@ -386,7 +403,7 @@ function render() {
 }
 function showHelp() {
   if (!emit('help_opened', { source:selectedCase.source })) return;
-  helpVisible = true; refreshPassage(); announce('The clue is here. Keep reading whenever you’re ready.');
+  helpVisible = true; refreshPassage(); announceAction('The clue is here. Keep reading whenever you’re ready.');
   if (innerWidth <= 760) $('context-title').scrollIntoView({ block:'start', behavior:'auto' });
 }
 function pauseCheckForRecovery() {
@@ -419,7 +436,7 @@ function sourceReturn(message = 'Back at the same passage and selected word.') {
     if (rect.top < 0 || rect.bottom > innerHeight) $('selected-word').scrollIntoView({ block:'center', inline:'nearest', behavior:'auto' });
     $('selected-word').focus({ preventScroll:true });
   });
-  announce(message); return true;
+  announceAction(message); return true;
 }
 function beginCheck(c = selectedCase) {
   if (attemptId || !c || !checkOwnership()) return;
@@ -473,7 +490,11 @@ function leaveCheck(kind = 'practice_abandoned') {
 function exportSession() {
   try {
     const data = envelope();
-    const url = URL.createObjectURL(new Blob([JSON.stringify(data,null,2)+'\n'],{type:'application/json'}));
+    // Download the same compact representation bounded by the session format.
+    // Formatting or even a trailing newline can exceed the accepted byte cap.
+    const file = new Blob([JSON.stringify(data)],{type:'application/json'});
+    if (file.size > 1_000_000) { announce('This session exceeds the 1 MB export limit. Your current session is unchanged.',true); return; }
+    const url = URL.createObjectURL(file);
     const anchor = document.createElement('a'); anchor.href = url; anchor.download = 'Nabu-Session-' + new Date().toISOString().slice(0,10) + '.json'; anchor.click();
     setTimeout(() => URL.revokeObjectURL(url),1000); announce('Session export created. It preserves events and response conditions.');
   } catch { announce('This session could not be exported.',true); }
@@ -506,7 +527,7 @@ function confirmImport() {
   if (!state.currentSource) emit('source_opened',{source:selectedCase.source});
   persist(); render();
   showRecovery('Session restored.', 'Saved passages, the queue and exact response conditions were reconstructed. This is a local record, not independent proof of learner outcomes.');
-  announce('Imported session restored.');
+  announceAction('Imported session restored.');
 }
 function resetSession() {
   // The user chooses Reset explicitly; keep the old v1 record unchanged.
@@ -518,7 +539,7 @@ function resetSession() {
   lastSerialized = readStored(); $('recovery-banner').hidden = true;
   selectedCase = firstCase; selectedLanguage = firstCase.language; $('language-select').value = selectedLanguage; $('case-search').value = '';
   refreshPassage(); renderCaseList(); setView('read',false);
-  emit('source_opened',{source:selectedCase.source}); announce('Fresh session started.');
+  emit('source_opened',{source:selectedCase.source}); announceAction('Fresh session started.');
 }
 
 LANGUAGE_REGISTRY.forEach(l => { const option = document.createElement('option'); option.value = l.id; option.textContent = l.name + ' · ' + l.nativeName; $('language-select').append(option); });
@@ -528,11 +549,11 @@ document.querySelectorAll('[data-view]').forEach(button => button.addEventListen
 $('language-select').addEventListener('change', event => { selectedLanguage = event.currentTarget.value; $('case-search').value = ''; renderCaseList(); persist(); });
 $('case-search').addEventListener('input',renderCaseList);
 $('selected-word').addEventListener('click',showHelp);
-$('close-help').addEventListener('click',() => { if (!emit('return_to_source',{source:selectedCase.source})) return; helpVisible = false; refreshPassage(); if (innerWidth <= 760) $('selected-word').scrollIntoView({block:'center',inline:'nearest',behavior:'auto'}); $('selected-word').focus({preventScroll:true}); announce('Back at the same occurrence.'); });
+$('close-help').addEventListener('click',() => { if (!emit('return_to_source',{source:selectedCase.source})) return; helpVisible = false; refreshPassage(); if (innerWidth <= 760) $('selected-word').scrollIntoView({block:'center',inline:'nearest',behavior:'auto'}); $('selected-word').focus({preventScroll:true}); announceAction('Back at the same occurrence.'); });
 $('try-check').addEventListener('click',() => beginCheck());
 $('start-next').addEventListener('click',beginNext); $('queue-start-next').addEventListener('click',beginNext); $('accept-invitation').addEventListener('click',beginNext);
-$('save').addEventListener('click',() => { const saved = isSaved(selectedCase); if (emit('save',{source:selectedCase.source,saved:!saved})) announce(saved ? 'Save removed. Practice is unchanged.' : 'Passage saved. Practice is unchanged.'); });
-$('add-practice').addEventListener('click',() => { const queued = isQueued(selectedCase); if (emit(queued?'practice_removed':'practice_added',{item:selectedCase.item})) announce(queued ? 'Removed from practice. Your save is unchanged.' : 'Added to practice. Your save is unchanged.'); });
+$('save').addEventListener('click',() => { const saved = isSaved(selectedCase); if (emit('save',{source:selectedCase.source,saved:!saved})) announceAction(saved ? 'Save removed. Practice is unchanged.' : 'Passage saved. Practice is unchanged.'); });
+$('add-practice').addEventListener('click',() => { const queued = isQueued(selectedCase); if (emit(queued?'practice_removed':'practice_added',{item:selectedCase.item})) announceAction(queued ? 'Removed from practice. Your save is unchanged.' : 'Added to practice. Your save is unchanged.'); });
 $('answer-form').addEventListener('submit',event => { event.preventDefault(); const response = new FormData(event.currentTarget).get('meaning'); if (!response) { $('attempt-condition').textContent = 'Choose an interpretation, select Not sure, or skip.'; return; } finishAnswer(String(response)); });
 $('need-hint').addEventListener('click',() => { if (!attemptId || submitted || !$('exercise-hint').hidden) return; if (emit('help_opened',{source:attemptCase.source,attemptId,kind:'item_clue'})) { $('exercise-hint').hidden=false; $('need-hint').textContent='Clue shown'; $('need-hint').setAttribute('aria-expanded','true'); $('attempt-condition').textContent='Help during this response is now recorded.'; } });
 $('uncertain-answer').addEventListener('click',() => finishAnswer('unsure',true)); $('skip-check').addEventListener('click',() => leaveCheck('practice_skipped'));
@@ -540,7 +561,7 @@ $('close-exercise').addEventListener('click',() => leaveCheck()); $('back-source
 $('finish-next').addEventListener('click',() => { if (sourceReturn()) beginNext(); });
 $('exercise-dialog').addEventListener('cancel',event => { event.preventDefault(); leaveCheck(); });
 $('reminders').addEventListener('change',event => emit('reminder_opt_in',{enabled:event.currentTarget.checked}));
-$('save-quiet-hours').addEventListener('click',() => { const start=minuteValue($('quiet-start').value),end=minuteValue($('quiet-end').value); if (!Number.isInteger(start)||!Number.isInteger(end)) {announce('Choose both quiet-hour times.',true);return;} if(emit('reminder_opt_in',{enabled:state.reminders.enabled,quietStartMinute:start,quietEndMinute:end}))announce(start===end?'Quiet hours disabled; invitations keep their cooldown.':'Quiet hours saved.'); });
+$('save-quiet-hours').addEventListener('click',() => { const start=minuteValue($('quiet-start').value),end=minuteValue($('quiet-end').value); if (!Number.isInteger(start)||!Number.isInteger(end)) {announce('Choose both quiet-hour times.',true);return;} if(emit('reminder_opt_in',{enabled:state.reminders.enabled,quietStartMinute:start,quietEndMinute:end}))announceAction(start===end?'Quiet hours disabled; invitations keep their cooldown.':'Quiet hours saved.'); });
 $('snooze-invitation').addEventListener('click',() => {invitationVisible=false;emit('reminder_snooze',{until:Date.now()+10*60000});});
 $('dismiss-invitation').addEventListener('click',() => {invitationVisible=false;emit('reminder_dismiss',{});});
 $('copy-cue').addEventListener('click',async() => {const text=selectedCase.passage.before+selectedCase.passage.target+selectedCase.passage.after+'\n'+selectedCase.gloss+'\n'+selectedCase.explanation;try{await navigator.clipboard.writeText(text);announce('Clue copied.');}catch{$('copy-fallback').hidden=false;$('copy-fallback').value=text;$('copy-fallback').focus();$('copy-fallback').select();announce('Select and copy the clue.');}});
@@ -551,7 +572,7 @@ $('session-file').addEventListener('change',event=>prepareImport(event.currentTa
 $('confirm-import').addEventListener('click',confirmImport); $('cancel-import').addEventListener('click',()=>{pendingImport=null;$('import-dialog').close();});
 $('import-dialog').addEventListener('cancel',()=>{pendingImport=null;});
 $('reset').addEventListener('click',()=>$('reset-dialog').showModal()); $('confirm-reset').addEventListener('click',resetSession); $('cancel-reset').addEventListener('click',()=>$('reset-dialog').close());
-$('conflict-reload').addEventListener('click',()=>{const raw=readStored(),result=replayStored(raw);if(!result?.ok){announce('The saved record could not be validated. It was not loaded or overwritten.',true);return;}lastSerialized=raw;storageConflict=false;adoptRestored(result);persist();showRecovery('Loaded the saved session.','This tab now follows the latest validated local record.');announce('Saved session loaded.');});
+$('conflict-reload').addEventListener('click',()=>{const raw=readStored(),result=replayStored(raw);if(!result?.ok){announce('The saved record could not be validated. It was not loaded or overwritten.',true);return;}lastSerialized=raw;storageConflict=false;adoptRestored(result);persist();showRecovery('Loaded the saved session.','This tab now follows the latest validated local record.');announceAction('Saved session loaded.');});
 $('dismiss-recovery').addEventListener('click',()=>{$('recovery-banner').hidden=true;});
 $('about').addEventListener('click',()=>$('about-dialog').showModal()); $('close-about').addEventListener('click',()=>$('about-dialog').close());
 window.addEventListener('storage',event=>{if(event.key===storageKey&&event.newValue!==lastSerialized){storageConflict=true;render();announce('Another tab changed this session. Your work here is paused.',true);}});

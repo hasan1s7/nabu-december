@@ -1,0 +1,58 @@
+{
+  "round": 3,
+  "date": "2026-11-28",
+  "release": {
+    "id": "nabu-pages-20261128-r3",
+    "label": "Pages preview · Round 3 · 28 November 2026",
+    "round": 3,
+    "date": "2026-11-28",
+    "htmlSha256": "166225b6d06eea76ed9831bc26f67d108ef22b5569ea41314ebad3cd03645093",
+    "sourceFingerprint": "23452a9afc59bbadf03bd709f5c8de0844c59c1a62a116c1e8b221981fdbe9e8",
+    "sourceHashes": {
+      "engine": "815b17157254ff6f8c7c3c759148aaf95921c32dbaedfbbf587a4b502a952e2e",
+      "catalog": "da41153d203e1cf2f507f3ac5b7817ef85c86ea9736b0898f7cea0ab2c1b8eee",
+      "session": "9bdb101d20c6f2970b4cf7401a423fcd2caf5b7313becfc7b38c0d0e9276ecb9",
+      "app": "fe70f756b13a1dc7032c65218ee142c740d720927ac5cd74778c02816d58125c",
+      "template": "15518d8485a73f89e5dfa44b3704b2e2e576b877df588ba3253cbbe8a752d483",
+      "release": "ea500d64a7307914c7adf269b45b2e37e9173174b286bfe78211cf10bbbc1452",
+      "viewport": "e7305f75ae36fed3ea81b31adb9f0af2df62f6d11b9b70d6516f69c75ea8d0a7"
+    }
+  },
+  "sourcePredecessor": "68e206bc0e51fea818abf9b9984dfb52ebfe14f0",
+  "changes": [
+    "Compact JSON export remains within its own import byte limit.",
+    "Retry ownership reads after failed writes; never replace unreadable or newer saved state.",
+    "Action feedback distinguishes in-memory changes from saved bytes.",
+    "Version the layout frame URL after a stale frame was observed in Round 2."
+  ],
+  "reproducedBefore": {
+    "persistenceTests": {
+      "pass": 2,
+      "fail": 3
+    },
+    "retainedRecord": "review/round-3-agent/PRE-REPAIR-PERSISTENCE.log"
+  },
+  "verification": {
+    "runtime": "Node v24.22.3",
+    "isolatedSourceCopy": true,
+    "cleanBuildMatches": true,
+    "counts": {
+      "tests": 155,
+      "pass": 155,
+      "fail": 0,
+      "skipped": 0
+    },
+    "command": "node --test engine/progression.test.mjs engine/session.test.mjs engine/catalog.test.mjs registry-contract.test.mjs review/controller-recovery.test.mjs review/controller-focus.test.mjs review/controller-persistence.test.mjs",
+    "registry": {
+      "productionEntries": 12,
+      "authoredCases": 24
+    },
+    "generatedModuleSyntax": "pass"
+  },
+  "browserVerification": "Pending exact deployed round.",
+  "limits": [
+    "Storage failures and delayed notifications use actual controller functions with explicit DOM/storage stubs.",
+    "No installed-client, human language or retention evidence.",
+    "This standalone preview is separate from the verified full SQLite backend."
+  ]
+}

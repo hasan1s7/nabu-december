@@ -1,0 +1,246 @@
+{
+  "round": 2,
+  "releaseId": "nabu-pages-20261128-r2",
+  "sourceCommit": "68e206bc0e51fea818abf9b9984dfb52ebfe14f0",
+  "publicCommit": "42b3cf0554a3e4930407adbca0895ce7feb5a352",
+  "deployedHeadVerified": true,
+  "checks": [
+    {
+      "name": "case-selection-focus",
+      "observed": "selected-word",
+      "pass": true
+    },
+    {
+      "name": "navigation-focus",
+      "observed": "Evidence button",
+      "pass": true
+    },
+    {
+      "name": "reset-initial-focus",
+      "observed": "cancel-reset / Keep this session",
+      "pass": true
+    },
+    {
+      "name": "saved-action-15-second-refresh",
+      "before": {
+        "action": "remove-save",
+        "case": "en-river-bank",
+        "text": "Remove save"
+      },
+      "after": {
+        "action": "remove-save",
+        "case": "en-river-bank",
+        "text": "Remove save"
+      },
+      "observedWaitMs": 16000,
+      "pass": true
+    }
+  ],
+  "languageFlows": [
+    {
+      "language": "en",
+      "visibleCases": 2,
+      "fixtureIndex": 0,
+      "actions": [
+        "select",
+        "source clue",
+        "practice check",
+        "hint",
+        "Not sure",
+        "back to exact source"
+      ],
+      "sameTitleAndTarget": true,
+      "selectedWordFocusedAfterPaint": true,
+      "pass": true
+    },
+    {
+      "language": "ar",
+      "visibleCases": 2,
+      "fixtureIndex": 0,
+      "actions": [
+        "select",
+        "source clue",
+        "practice check",
+        "hint",
+        "Not sure",
+        "back to exact source"
+      ],
+      "sameTitleAndTarget": true,
+      "selectedWordFocusedAfterPaint": true,
+      "pass": true
+    },
+    {
+      "language": "zh",
+      "visibleCases": 2,
+      "fixtureIndex": 0,
+      "actions": [
+        "select",
+        "source clue",
+        "practice check",
+        "hint",
+        "Not sure",
+        "back to exact source"
+      ],
+      "sameTitleAndTarget": true,
+      "selectedWordFocusedAfterPaint": true,
+      "pass": true
+    },
+    {
+      "language": "fr",
+      "visibleCases": 2,
+      "fixtureIndex": 0,
+      "actions": [
+        "select",
+        "source clue",
+        "practice check",
+        "hint",
+        "Not sure",
+        "back to exact source"
+      ],
+      "sameTitleAndTarget": true,
+      "selectedWordFocusedAfterPaint": true,
+      "pass": true
+    },
+    {
+      "language": "ru",
+      "visibleCases": 2,
+      "fixtureIndex": 0,
+      "actions": [
+        "select",
+        "source clue",
+        "practice check",
+        "hint",
+        "Not sure",
+        "back to exact source"
+      ],
+      "sameTitleAndTarget": true,
+      "selectedWordFocusedAfterPaint": true,
+      "pass": true
+    },
+    {
+      "language": "es",
+      "visibleCases": 2,
+      "fixtureIndex": 0,
+      "actions": [
+        "select",
+        "source clue",
+        "practice check",
+        "hint",
+        "Not sure",
+        "back to exact source"
+      ],
+      "sameTitleAndTarget": true,
+      "selectedWordFocusedAfterPaint": true,
+      "pass": true
+    },
+    {
+      "language": "tr",
+      "visibleCases": 2,
+      "fixtureIndex": 0,
+      "actions": [
+        "select",
+        "source clue",
+        "practice check",
+        "hint",
+        "Not sure",
+        "back to exact source"
+      ],
+      "sameTitleAndTarget": true,
+      "selectedWordFocusedAfterPaint": true,
+      "pass": true
+    },
+    {
+      "language": "de",
+      "visibleCases": 2,
+      "fixtureIndex": 0,
+      "actions": [
+        "select",
+        "source clue",
+        "practice check",
+        "hint",
+        "Not sure",
+        "back to exact source"
+      ],
+      "sameTitleAndTarget": true,
+      "selectedWordFocusedAfterPaint": true,
+      "pass": true
+    },
+    {
+      "language": "ko",
+      "visibleCases": 2,
+      "fixtureIndex": 0,
+      "actions": [
+        "select",
+        "source clue",
+        "practice check",
+        "hint",
+        "Not sure",
+        "back to exact source"
+      ],
+      "sameTitleAndTarget": true,
+      "selectedWordFocusedAfterPaint": true,
+      "pass": true
+    },
+    {
+      "language": "ja",
+      "visibleCases": 2,
+      "fixtureIndex": 0,
+      "actions": [
+        "select",
+        "source clue",
+        "practice check",
+        "hint",
+        "Not sure",
+        "back to exact source"
+      ],
+      "sameTitleAndTarget": true,
+      "selectedWordFocusedAfterPaint": true,
+      "pass": true
+    },
+    {
+      "language": "it",
+      "visibleCases": 2,
+      "fixtureIndex": 0,
+      "actions": [
+        "select",
+        "source clue",
+        "practice check",
+        "hint",
+        "Not sure",
+        "back to exact source"
+      ],
+      "sameTitleAndTarget": true,
+      "selectedWordFocusedAfterPaint": true,
+      "pass": true
+    },
+    {
+      "language": "pt",
+      "visibleCases": 2,
+      "fixtureIndex": 0,
+      "actions": [
+        "select",
+        "source clue",
+        "practice check",
+        "hint",
+        "Not sure",
+        "back to exact source"
+      ],
+      "sameTitleAndTarget": true,
+      "selectedWordFocusedAfterPaint": true,
+      "pass": true
+    }
+  ],
+  "retainedLimitations": [
+    {
+      "check": "layout iframe",
+      "status": "blocked-cache",
+      "observed": "iframe continued showing Round 1 after normal and hard parent refresh; excluded from Round 2 acceptance; root page confirmed Round 2"
+    },
+    {
+      "check": "saved selector inspection",
+      "status": "instrumentation-error",
+      "observed": "#saved-list selector timed out; actual DOM container saved-rows then used semantic controls"
+    }
+  ],
+  "evidenceBoundary": "Authored software QA. Uncertain assisted responses are not learning or proficiency observations. No physical device or screen-reader claim."
+}
