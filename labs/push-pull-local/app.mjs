@@ -170,6 +170,8 @@ function restoreOnLoad() {
   return false;
 }
 function setView(view, save = true) {
+  const previousPanel = document.querySelector('[data-panel]:not([hidden])');
+  const moveFocus = selectedView !== view && previousPanel?.contains(document.activeElement);
   selectedView = view;
   document.querySelectorAll('[data-panel]').forEach(node => { node.hidden = node.dataset.panel !== view; });
   document.querySelectorAll('[data-view]').forEach(node => {
@@ -178,6 +180,10 @@ function setView(view, save = true) {
   });
   if (save) persist();
   render();
+  if (moveFocus) {
+    const heading = $('view-' + view).querySelector('h2');
+    if (heading) { heading.tabIndex = -1; heading.focus(); }
+  }
 }
 function refreshPassage() {
   const c = selectedCase, language = languageFor(c.language);
@@ -188,7 +194,7 @@ function refreshPassage() {
   $('passage').lang = c.language; $('passage').dir = language.dir || 'ltr';
   $('passage-before').textContent = c.passage.before;
   $('selected-word').textContent = c.passage.target;
-  $('selected-word').setAttribute('aria-label', 'Get a clue for ' + c.passage.target);
+  $('selected-word').setAttribute('aria-label', c.passage.target);
   $('selected-word').setAttribute('aria-expanded', String(helpVisible));
   $('passage-after').textContent = c.passage.after;
   $('gloss').textContent = c.gloss;
@@ -222,7 +228,7 @@ function renderCaseList() {
     const title = document.createElement('span'); title.className = 'case-title'; title.textContent = c.title;
     const excerpt = document.createElement('span'); excerpt.className = 'case-preview'; excerpt.lang = c.language; excerpt.dir = languageFor(c.language).dir || 'ltr';
     excerpt.textContent = c.passage.before + c.passage.target + c.passage.after;
-    button.append(title, excerpt); button.addEventListener('click', () => chooseCase(c)); return button;
+    button.append(title, excerpt); button.addEventListener('click', () => chooseCase(c, { focus: true })); return button;
   }));
   $('case-count').textContent = matches.length ? matches.length + ' reading cases · Choose any order.' : 'No matching case in this language.';
 }
@@ -239,27 +245,42 @@ function dueText(at) {
   if (difference < 86400000) return 'Due in ' + Math.ceil(difference / 3600000) + ' hours';
   return 'Due ' + new Date(at).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
 }
-function addButton(label, action, style = 'small') {
-  const button = document.createElement('button'); button.textContent = label; button.className = style; button.addEventListener('click', action); return button;
+function addButton(label, action, style = 'small', actionKey = label) {
+  const button = document.createElement('button'); button.textContent = label; button.className = style; button.dataset.action = actionKey; button.addEventListener('click', action); return button;
 }
 function makeRow(c) {
   const row = document.createElement('div'); row.className = 'item-row';
+  row.dataset.caseId = c.id;
   const content = document.createElement('div'), title = document.createElement('h3'), subtitle = document.createElement('p'), excerpt = document.createElement('p');
   title.textContent = c.title; subtitle.textContent = languageFor(c.language).name; excerpt.className = 'item-excerpt'; excerpt.lang = c.language; excerpt.dir = languageFor(c.language).dir || 'ltr';
   excerpt.textContent = c.passage.before + c.passage.target + c.passage.after;
   content.append(title, subtitle, excerpt); const actions = document.createElement('div'); actions.className = 'row-actions'; row.append(content, actions);
   return { row, content, subtitle, actions };
 }
+function replaceRowsKeepingFocus(containerId, rows) {
+  const container = $(containerId), active = document.activeElement;
+  const oldRow = container.contains(active) ? active.closest('[data-case-id]') : null;
+  const key = oldRow && active.dataset.action ? { caseId: oldRow.dataset.caseId, action: active.dataset.action } : null;
+  container.replaceChildren(...rows);
+  if (!key) return;
+  const row = Array.from(container.children).find(node => node.dataset.caseId === key.caseId);
+  const target = row && Array.from(row.querySelectorAll('button')).find(button => button.dataset.action === key.action);
+  if (target) target.focus({ preventScroll: true });
+  else {
+    const heading = container.closest('section')?.querySelector('h2');
+    if (heading) { heading.tabIndex = -1; heading.focus({ preventScroll: true }); }
+  }
+}
 function renderSaved() {
   const saved = CASES.filter(isSaved);
-  if (!saved.length) { const empty = document.createElement('p'); empty.className = 'empty'; empty.textContent = 'Your shelf is empty. Save a passage when you want to return to it.'; $('saved-rows').replaceChildren(empty); return; }
-  $('saved-rows').replaceChildren(...saved.map(c => {
+  if (!saved.length) { const empty = document.createElement('p'); empty.className = 'empty'; empty.textContent = 'Your shelf is empty. Save a passage when you want to return to it.'; replaceRowsKeepingFocus('saved-rows', [empty]); return; }
+  replaceRowsKeepingFocus('saved-rows', saved.map(c => {
     const { row, actions } = makeRow(c);
-    actions.append(addButton('Return to passage', () => chooseCase(c, { focus: true }), 'small primary'));
+    actions.append(addButton('Return to passage', () => chooseCase(c, { focus: true }), 'small primary', 'read'));
     actions.append(addButton('Remove save', () => {
       // A source-bound save is always recorded at its exact occurrence.
       if (chooseCase(c)) { emit('save', { source: c.source, saved: false }); setView('saved'); announce('Save removed. Practice stays unchanged.'); }
-    }, 'quiet small'));
+    }, 'quiet small', 'remove-save'));
     return row;
   }));
 }
@@ -270,16 +291,16 @@ function renderQueue(view) {
   $('start-next').disabled = !view.nextPractice || storageConflict;
   $('queue-preview-title').textContent = rows.length ? due + ' check' + (due === 1 ? '' : 's') + ' ready when you are.' : 'Practice stays optional.';
   $('queue-preview-description').textContent = rows.length ? 'Each check keeps its own source, response conditions and due time.' : 'Add a check when you want to come back to it.';
-  if (!rows.length) { const empty = document.createElement('p'); empty.className = 'empty'; empty.textContent = 'Reading and saving work without adding anything here.'; $('queue-rows').replaceChildren(empty); }
-  else $('queue-rows').replaceChildren(...rows.map(q => {
+  if (!rows.length) { const empty = document.createElement('p'); empty.className = 'empty'; empty.textContent = 'Reading and saving work without adding anything here.'; replaceRowsKeepingFocus('queue-rows', [empty]); }
+  else replaceRowsKeepingFocus('queue-rows', rows.map(q => {
     if (!q.c) { const invalid = document.createElement('p'); invalid.textContent = 'This queued source is unavailable in the current catalog.'; return invalid; }
     const { row, content, subtitle, actions } = makeRow(q.c);
     subtitle.textContent = languageFor(q.c.language).name + ' · ' + dueText(q.dueAt);
     const repeated = Object.values(state.attempts).some(a => a.itemKey === q.itemKey);
     if (repeated) { const note = document.createElement('p'); note.textContent = 'Previously opened item · future responses remain marked as repeated.'; content.append(note); }
-    actions.append(addButton(q.dueAt <= Date.now() ? 'Try check' : 'Revisit now', () => beginCheck(q.c), 'small primary'));
-    actions.append(addButton('Read passage', () => chooseCase(q.c, { focus: true }), 'small'));
-    actions.append(addButton('Remove', () => { if (emit('practice_removed', { item: q.c.item })) announce('Removed from practice. Your save is unchanged.'); }, 'quiet small'));
+    actions.append(addButton(q.dueAt <= Date.now() ? 'Try check' : 'Revisit now', () => beginCheck(q.c), 'small primary', 'check'));
+    actions.append(addButton('Read passage', () => chooseCase(q.c, { focus: true }), 'small', 'read'));
+    actions.append(addButton('Remove', () => { if (emit('practice_removed', { item: q.c.item })) announce('Removed from practice. Your save is unchanged.'); }, 'quiet small', 'remove-practice'));
     return row;
   }));
   $('reminders').checked = view.reminders.enabled;
@@ -394,6 +415,8 @@ function sourceReturn(message = 'Back at the same passage and selected word.') {
   requestAnimationFrame(() => {
     if (generation !== currentGeneration || $('exercise-dialog').open) return;
     window.scrollTo({ top:returnScroll, behavior:'instant' });
+    const rect = $('selected-word').getBoundingClientRect();
+    if (rect.top < 0 || rect.bottom > innerHeight) $('selected-word').scrollIntoView({ block:'center', inline:'nearest', behavior:'auto' });
     $('selected-word').focus({ preventScroll:true });
   });
   announce(message); return true;
@@ -421,6 +444,7 @@ function beginCheck(c = selectedCase) {
   }));
   $('answer-form').reset(); $('exercise-hint').textContent = c.exercise.hint; $('exercise-hint').hidden = true;
   $('answer-result').hidden = true; $('before-answer').hidden = false; $('after-answer').hidden = true; $('need-hint').disabled = false;
+  $('need-hint').textContent = 'Show a clue'; $('need-hint').setAttribute('aria-expanded', 'false');
   $('attempt-condition').textContent = attempt.repeated ? 'Previously opened item. This response will stay marked as repeated.' :
     priorHelpCount(attempt) ? 'Source clue seen earlier. Help during this response is tracked separately.' : 'A new item. Help use, uncertainty and skips remain separate.';
   $('exercise-dialog').showModal(); render();
@@ -504,13 +528,13 @@ document.querySelectorAll('[data-view]').forEach(button => button.addEventListen
 $('language-select').addEventListener('change', event => { selectedLanguage = event.currentTarget.value; $('case-search').value = ''; renderCaseList(); persist(); });
 $('case-search').addEventListener('input',renderCaseList);
 $('selected-word').addEventListener('click',showHelp);
-$('close-help').addEventListener('click',() => { if (!emit('return_to_source',{source:selectedCase.source})) return; helpVisible = false; refreshPassage(); $('selected-word').focus({preventScroll:true}); announce('Back at the same occurrence.'); });
+$('close-help').addEventListener('click',() => { if (!emit('return_to_source',{source:selectedCase.source})) return; helpVisible = false; refreshPassage(); if (innerWidth <= 760) $('selected-word').scrollIntoView({block:'center',inline:'nearest',behavior:'auto'}); $('selected-word').focus({preventScroll:true}); announce('Back at the same occurrence.'); });
 $('try-check').addEventListener('click',() => beginCheck());
 $('start-next').addEventListener('click',beginNext); $('queue-start-next').addEventListener('click',beginNext); $('accept-invitation').addEventListener('click',beginNext);
 $('save').addEventListener('click',() => { const saved = isSaved(selectedCase); if (emit('save',{source:selectedCase.source,saved:!saved})) announce(saved ? 'Save removed. Practice is unchanged.' : 'Passage saved. Practice is unchanged.'); });
 $('add-practice').addEventListener('click',() => { const queued = isQueued(selectedCase); if (emit(queued?'practice_removed':'practice_added',{item:selectedCase.item})) announce(queued ? 'Removed from practice. Your save is unchanged.' : 'Added to practice. Your save is unchanged.'); });
 $('answer-form').addEventListener('submit',event => { event.preventDefault(); const response = new FormData(event.currentTarget).get('meaning'); if (!response) { $('attempt-condition').textContent = 'Choose an interpretation, select Not sure, or skip.'; return; } finishAnswer(String(response)); });
-$('need-hint').addEventListener('click',() => { if (!attemptId || submitted) return; if (emit('help_opened',{source:attemptCase.source,attemptId,kind:'item_clue'})) { $('exercise-hint').hidden=false; $('need-hint').disabled=true; $('attempt-condition').textContent='Help during this response is now recorded.'; } });
+$('need-hint').addEventListener('click',() => { if (!attemptId || submitted || !$('exercise-hint').hidden) return; if (emit('help_opened',{source:attemptCase.source,attemptId,kind:'item_clue'})) { $('exercise-hint').hidden=false; $('need-hint').textContent='Clue shown'; $('need-hint').setAttribute('aria-expanded','true'); $('attempt-condition').textContent='Help during this response is now recorded.'; } });
 $('uncertain-answer').addEventListener('click',() => finishAnswer('unsure',true)); $('skip-check').addEventListener('click',() => leaveCheck('practice_skipped'));
 $('close-exercise').addEventListener('click',() => leaveCheck()); $('back-source').addEventListener('click',() => sourceReturn());
 $('finish-next').addEventListener('click',() => { if (sourceReturn()) beginNext(); });

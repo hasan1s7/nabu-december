@@ -1,0 +1,376 @@
+{
+  "round": 1,
+  "recordedAtUTC": "2026-11-28T07:23:40.304908+00:00",
+  "url": "https://hasan1s7.github.io/nabu-december-pages/",
+  "build": "nabu-pages-20261128-r1",
+  "publicCommit": "7228f126b4d551fa666ebe4ee1ef60ef2ed3ce7a",
+  "sourceCommit": "31d6e531d1266626729ad2ed801189cac6b9800e",
+  "deployment": {
+    "runId": 46120504200,
+    "conclusion": "success",
+    "headSha": "7228f126b4d551fa666ebe4ee1ef60ef2ed3ce7a"
+  },
+  "scope": "Live cloud-browser interaction with authored software QA actions. No human learning or installed-device outcome.",
+  "passes": [
+    {
+      "check": "save separate from practice",
+      "saved": 1,
+      "queued": 0
+    },
+    {
+      "check": "refresh recovery",
+      "saved": 1,
+      "queued": 1
+    },
+    {
+      "check": "competing-tab Escape",
+      "dialogOpen": false,
+      "focus": "conflict-export",
+      "recoveryVisible": true
+    },
+    {
+      "check": "uncertain/unfinished evidence",
+      "freshCorrect": 0,
+      "freshIncorrect": 0,
+      "helpResponses": 13,
+      "uncertainOrMissing": 14,
+      "responseRows": 14
+    }
+  ],
+  "languageFlows": [
+    {
+      "language": "en",
+      "visibleCases": 2,
+      "title": "A word, two meanings",
+      "target": "bank",
+      "direction": "ltr",
+      "steps": [
+        "select case",
+        "context help",
+        "save",
+        "queue",
+        "open check",
+        "item clue",
+        "uncertain response",
+        "exact return"
+      ],
+      "feedback": "Uncertainty recorded.",
+      "sameTitleAndTargetAfterReturn": true,
+      "dialogClosed": true,
+      "focusAfterPaint": "selected-word",
+      "pass": true
+    },
+    {
+      "language": "ar",
+      "visibleCases": 2,
+      "title": "Follow the pronoun",
+      "target": "هي",
+      "direction": "rtl",
+      "steps": [
+        "select case",
+        "context help",
+        "save",
+        "queue",
+        "open check",
+        "item clue",
+        "uncertain response",
+        "exact return"
+      ],
+      "feedback": "Uncertainty recorded.",
+      "sameTitleAndTargetAfterReturn": true,
+      "dialogClosed": true,
+      "focusAfterPaint": "selected-word",
+      "pass": true
+    },
+    {
+      "language": "zh",
+      "visibleCases": 2,
+      "title": "Read the quantity",
+      "target": "两本",
+      "direction": "ltr",
+      "steps": [
+        "select case",
+        "context help",
+        "save",
+        "queue",
+        "open check",
+        "item clue",
+        "uncertain response",
+        "exact return"
+      ],
+      "feedback": "Uncertainty recorded.",
+      "sameTitleAndTargetAfterReturn": true,
+      "dialogClosed": true,
+      "focusAfterPaint": "selected-word",
+      "pass": true
+    },
+    {
+      "language": "fr",
+      "visibleCases": 2,
+      "title": "The next day",
+      "target": "demain",
+      "direction": "ltr",
+      "steps": [
+        "select case",
+        "context help",
+        "save",
+        "queue",
+        "open check",
+        "item clue",
+        "uncertain response",
+        "exact return"
+      ],
+      "feedback": "Uncertainty recorded.",
+      "sameTitleAndTargetAfterReturn": true,
+      "dialogClosed": true,
+      "focusAfterPaint": "selected-word",
+      "pass": true
+    },
+    {
+      "language": "ru",
+      "visibleCases": 2,
+      "title": "Dostoevsky · Poor Folk",
+      "target": "книги",
+      "direction": "ltr",
+      "steps": [
+        "select case",
+        "context help",
+        "save",
+        "queue",
+        "open check",
+        "item clue",
+        "uncertain response",
+        "exact return"
+      ],
+      "feedback": "Uncertainty recorded.",
+      "sameTitleAndTargetAfterReturn": true,
+      "dialogClosed": true,
+      "focusAfterPaint": "selected-word",
+      "pass": true
+    },
+    {
+      "language": "es",
+      "visibleCases": 2,
+      "title": "Choose the contextual meaning",
+      "target": "carta",
+      "direction": "ltr",
+      "steps": [
+        "select case",
+        "context help",
+        "save",
+        "queue",
+        "open check",
+        "item clue",
+        "uncertain response",
+        "exact return"
+      ],
+      "feedback": "Uncertainty recorded.",
+      "sameTitleAndTargetAfterReturn": true,
+      "dialogClosed": true,
+      "focusAfterPaint": "selected-word",
+      "pass": true
+    },
+    {
+      "language": "tr",
+      "visibleCases": 2,
+      "title": "Find the day",
+      "target": "Dün",
+      "direction": "ltr",
+      "steps": [
+        "select case",
+        "context help",
+        "save",
+        "queue",
+        "open check",
+        "item clue",
+        "uncertain response",
+        "exact return"
+      ],
+      "feedback": "Uncertainty recorded.",
+      "sameTitleAndTargetAfterReturn": true,
+      "dialogClosed": true,
+      "focusAfterPaint": "selected-word",
+      "pass": true
+    },
+    {
+      "language": "de",
+      "visibleCases": 2,
+      "title": "One word changes the relation",
+      "target": "ohne",
+      "direction": "ltr",
+      "steps": [
+        "select case",
+        "context help",
+        "save",
+        "queue",
+        "open check",
+        "item clue",
+        "uncertain response",
+        "exact return"
+      ],
+      "feedback": "Uncertainty recorded.",
+      "sameTitleAndTargetAfterReturn": true,
+      "dialogClosed": true,
+      "focusAfterPaint": "selected-word",
+      "pass": true
+    },
+    {
+      "language": "ko",
+      "visibleCases": 2,
+      "title": "Count with the book counter",
+      "target": "두 권",
+      "direction": "ltr",
+      "steps": [
+        "select case",
+        "context help",
+        "save",
+        "queue",
+        "open check",
+        "item clue",
+        "uncertain response",
+        "exact return"
+      ],
+      "feedback": "Uncertainty recorded.",
+      "sameTitleAndTargetAfterReturn": true,
+      "dialogClosed": true,
+      "focusAfterPaint": "selected-word",
+      "pass": true
+    },
+    {
+      "language": "ja",
+      "visibleCases": 2,
+      "title": "Read the time expression",
+      "target": "昨日",
+      "direction": "ltr",
+      "steps": [
+        "select case",
+        "context help",
+        "save",
+        "queue",
+        "open check",
+        "item clue",
+        "uncertain response",
+        "exact return"
+      ],
+      "feedback": "Uncertainty recorded.",
+      "sameTitleAndTargetAfterReturn": true,
+      "dialogClosed": true,
+      "focusAfterPaint": "selected-word",
+      "pass": true
+    },
+    {
+      "language": "it",
+      "visibleCases": 2,
+      "title": "Read the negative statement",
+      "target": "Non bevo",
+      "direction": "ltr",
+      "steps": [
+        "select case",
+        "context help",
+        "save",
+        "queue",
+        "open check",
+        "item clue",
+        "uncertain response",
+        "exact return"
+      ],
+      "feedback": "Uncertainty recorded.",
+      "sameTitleAndTargetAfterReturn": true,
+      "dialogClosed": true,
+      "focusAfterPaint": "selected-word",
+      "pass": true
+    },
+    {
+      "language": "pt",
+      "visibleCases": 2,
+      "title": "Read a quantity",
+      "target": "três livros",
+      "direction": "ltr",
+      "steps": [
+        "select case",
+        "context help",
+        "save",
+        "queue",
+        "open check",
+        "item clue",
+        "uncertain response",
+        "exact return"
+      ],
+      "feedback": "Uncertainty recorded.",
+      "sameTitleAndTargetAfterReturn": true,
+      "dialogClosed": true,
+      "focusAfterPaint": "selected-word",
+      "pass": true
+    }
+  ],
+  "failuresForRound2": [
+    {
+      "check": "case focus after paint",
+      "observed": "BODY",
+      "expected": "selected-word"
+    },
+    {
+      "check": "sidebar Evidence focus",
+      "observed": "BODY",
+      "expected": "visible heading or navigation control"
+    },
+    {
+      "check": "saved action across 15-second render",
+      "before": "Remove save button",
+      "after": "BODY",
+      "elapsedWaitMs": 16000
+    },
+    {
+      "check": "390px Arabic Keep reading",
+      "wordTop": -292.359375,
+      "wordBottom": -217.734375,
+      "viewportHeight": 842,
+      "viewportWidth": 373,
+      "documentWidth": 373,
+      "focus": "selected-word",
+      "wordVisible": false
+    },
+    {
+      "check": "320px page overflow",
+      "viewportWidth": 303,
+      "views": [
+        {
+          "view": "Read",
+          "documentWidth": 346
+        },
+        {
+          "view": "Saved",
+          "documentWidth": 346
+        },
+        {
+          "view": "Practice",
+          "documentWidth": 346
+        },
+        {
+          "view": "Evidence",
+          "documentWidth": 410
+        }
+      ]
+    },
+    {
+      "check": "Reset initial focus",
+      "observed": "confirm-reset",
+      "expected": "cancel-reset"
+    }
+  ],
+  "instrumentationRecords": [
+    {
+      "check": "immediate English return snapshot",
+      "pass": false,
+      "observedFocus": "try-check",
+      "subsequentPaintFocus": "selected-word",
+      "classification": "Snapshot preceded the app scheduled focus frame; original failure retained."
+    },
+    {
+      "check": "read-only evaluate animation-frame wait",
+      "error": "TypeError: requestAnimationFrame is not a function",
+      "classification": "Unsupported inspection helper; no app failure. Later checks captured paint before focus observation."
+    }
+  ],
+  "counting": "The initial English check was repeated after adjusting observation timing. Repeated snapshots and authored actions are not people."
+}

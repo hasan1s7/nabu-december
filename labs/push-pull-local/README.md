@@ -17,7 +17,7 @@ node build.mjs
 Run the component regression suites and the production-registry contract:
 
 ```sh
-node --test engine/progression.test.mjs engine/session.test.mjs engine/catalog.test.mjs registry-contract.test.mjs review/controller-recovery.test.mjs
+node --test engine/progression.test.mjs engine/session.test.mjs engine/catalog.test.mjs registry-contract.test.mjs review/controller-recovery.test.mjs review/controller-focus.test.mjs
 ```
 
 The registry contract imports the repository's actual `public/nabu-core.js`. It explicitly maps production `zh-CN` to the standalone catalog's `zh`; it does not silently map unknown language codes. A newly supported language without fixtures must fail coverage.
@@ -57,3 +57,8 @@ The user subsequently authorized public Pages publication and three verification
 ## Pages round 1
 
 A reproduced storage-conflict defect prevented Close, Skip, Escape and completed return from leaving the exercise dialog. A blocked record now permits a UI-only exit while retaining the exact event/attempt state and exposing recovery or export. The four controller regression cases verify zero storage writes and unchanged evidence on that escape. The clean build also creates its own logs directory. Both original failures are retained in the dated execution record.
+
+
+## Pages round 2
+
+Live round-one checks reproduced lost focus on case selection, sidebar navigation and background row refresh; an offscreen Arabic occurrence after Keep reading; overflow at a 320-pixel frame; and destructive initial Reset focus. Round two preserves keyed row actions, moves focus out of hidden panels, returns the selected occurrence to view, makes narrow containers shrink and wrap, and initially focuses Keep this session. Dialog instructions now have explicit live/description semantics, and a shown clue remains keyboard reachable without creating another help event. These are bounded repairs to the existing interface. Screen-reader acceptance is still unverified.
