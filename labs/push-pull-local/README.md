@@ -11,14 +11,13 @@ Open `dist/index.html` in a modern browser. The HTML contains its styles and Jav
 To rebuild from this directory:
 
 ```sh
-node -e "require('node:fs').mkdirSync('logs',{recursive:true})"
 node build.mjs
 ```
 
 Run the component regression suites and the production-registry contract:
 
 ```sh
-node --test engine/progression.test.mjs engine/session.test.mjs engine/catalog.test.mjs registry-contract.test.mjs
+node --test engine/progression.test.mjs engine/session.test.mjs engine/catalog.test.mjs registry-contract.test.mjs review/controller-recovery.test.mjs
 ```
 
 The registry contract imports the repository's actual `public/nabu-core.js`. It explicitly maps production `zh-CN` to the standalone catalog's `zh`; it does not silently map unknown language codes. A newly supported language without fixtures must fail coverage.
@@ -39,15 +38,11 @@ The November 27, 2026 frozen-source run passed 102 regression tests: engine 38, 
 
 Browser checks covered Arabic and Japanese flows, a queue across sources, prior versus in-check help, export/reset/import, interruption recovery, competing tabs and a compact Arabic exercise dialog. The compact check used a browser frame, not an installed phone client.
 
-The production-registry gate was added for this November 28 GitHub review handoff. Its dated command, results and source bindings are in `VERIFICATION.json`.
+The production-registry gate was added for the November 28 GitHub review handoff. `VERIFICATION.json` preserves that historical baseline. The subsequent Pages rounds and their exact build identities are recorded under `verification/`.
 
 Three defects were reproduced and repaired in the verified source: a generic return could leave an attempt open; reading navigation could retain an old return target; and recovery at the event limit could make a session unexportable. The original execution archive retains the failed runs separately. This directory includes the independent review runners for further inspection.
 
-Verified HTML SHA-256:
-
-```text
-967e2361d6dd37597dc6407cab59394f00b3d62920893481689a106aa46c9e83
-```
+The original verified HTML was `967e2361d6dd37597dc6407cab59394f00b3d62920893481689a106aa46c9e83`. Each Pages build now writes `dist/release.json` with its own HTML SHA-256 and build-input fingerprint. The footer identifies the round.
 
 Keep `ui-template-v1.html`: the catalog tests use it to verify that the original Russian source and item identities remain unchanged. `engine/SESSION-API.md` records the replay contract; its earlier absolute runtime command examples are historical, while the commands above are portable.
 
@@ -57,4 +52,8 @@ Twenty-three passages are authored examples; one is the attributed *Poor Folk* e
 
 Journey levels describe actions. Reading responses do not establish listening, speaking, writing, proficiency or elapsed retention. Imported records are internally replayable logs, not proof that historical human actions occurred. No background device notification, social delivery, other-app block, backend connection or client installation is claimed.
 
-This branch handoff does not deploy, merge, change access or activate a human experiment.
+The user subsequently authorized public Pages publication and three verification/improvement rounds. The standalone browser build is published separately; the production application and main branches remain unchanged. No human experiment is activated.
+
+## Pages round 1
+
+A reproduced storage-conflict defect prevented Close, Skip, Escape and completed return from leaving the exercise dialog. A blocked record now permits a UI-only exit while retaining the exact event/attempt state and exposing recovery or export. The four controller regression cases verify zero storage writes and unchanged evidence on that escape. The clean build also creates its own logs directory. Both original failures are retained in the dated execution record.

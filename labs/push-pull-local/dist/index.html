@@ -19,7 +19,7 @@ dialog{border:1px solid var(--line);border-radius:20px;padding:1.8rem;width:min(
 </style>
 </head>
 <body>
-<header class="topbar"><div class="topbar-inner"><div class="brand"><span class="brand-symbol" aria-hidden="true">n</span><span class="wordmark">nabu</span><span class="version">LOCAL EDITION · 2</span></div><div class="header-tools"><button id="import-session" class="quiet small">Import<span class="text-label"> session</span></button><button id="export-session" class="quiet small">Export<span class="text-label"> session</span></button><button id="reset" class="quiet small">Reset</button></div></div></header>
+<header class="topbar"><div class="topbar-inner"><div class="brand"><span class="brand-symbol" aria-hidden="true">n</span><span class="wordmark">nabu</span><span class="version">PAGES PREVIEW</span></div><div class="header-tools"><button id="import-session" class="quiet small">Import<span class="text-label"> session</span></button><button id="export-session" class="quiet small">Export<span class="text-label"> session</span></button><button id="reset" class="quiet small">Reset</button></div></div></header>
 <main>
 <section class="hero"><div><div class="eyebrow">Language, in context</div><h1>Keep the thread.</h1><p>Read. Find the clue you need. Try it in another sentence.<br>Come back to exactly where you were.</p></div><div class="hero-meta"><strong id="catalog-total">24 reading cases</strong><span id="language-total">Across 12 languages</span><br>At your own pace.</div></section>
 <div id="notice" class="notice" role="status" aria-live="polite"></div>
@@ -40,7 +40,7 @@ dialog{border:1px solid var(--line);border-radius:20px;padding:1.8rem;width:min(
 <section id="view-saved" data-panel="saved" hidden><div class="panel"><div class="section-head"><div class="eyebrow">Your reading shelf</div><h2>Saved for later</h2><p class="small-copy">Return to the same passage and selected word. Saving never adds practice automatically.</p></div><div id="saved-rows" class="rows"></div></div></section>
 <section id="view-practice" data-panel="practice" hidden><div class="panel"><div class="spread section-head"><div><div class="eyebrow">A little, when you choose</div><h2>Your practice queue</h2><p class="small-copy" id="queue-summary"></p></div><button id="queue-start-next" class="primary">Try next due</button></div><div id="queue-rows" class="rows"></div><section class="settings" aria-label="Practice invitations"><label class="setting-toggle"><input id="reminders" type="checkbox"><span><strong>Invite me while this page is open</strong><span class="small-copy" style="display:block">Optional in-tab invitations. You can always start a check yourself.</span></span></label><div class="quiet-settings"><label class="control">Quiet from<input id="quiet-start" type="time" value="22:00"></label><label class="control">Until<input id="quiet-end" type="time" value="08:00"></label><button id="save-quiet-hours" class="small">Save quiet hours</button></div><p id="reminder-status" class="reminder-status"></p></section></div></section>
 <section id="view-evidence" data-panel="evidence" hidden><div class="section-head"><div class="eyebrow">Keep the evidence honest</div><h2>What your responses show</h2><p class="small-copy">Exact reading items, with assistance and exposure preserved. Journey levels describe activity, not language proficiency.</p></div><div class="stat-grid"><div class="stat"><strong id="fresh-correct">0</strong><span>Fresh unaided · correct</span></div><div class="stat"><strong id="fresh-incorrect">0</strong><span>Fresh unaided · incorrect</span></div><div class="stat"><strong id="help-responses">0</strong><span>Responses with help</span></div><div class="stat"><strong id="uncertain-missing">0</strong><span>Uncertain or unfinished</span></div></div><div class="stack"><section class="panel"><h3 style="margin-bottom:.8rem">Response history</h3><div class="table-wrap"><table><thead><tr><th>Reading check</th><th>Response</th><th>Help during check</th><th>Earlier exposure</th></tr></thead><tbody id="evidence-rows"></tbody></table></div><p id="evidence-empty" class="empty">No responses yet. A passage encounter, a save or an ignored invitation does not create a response.</p></section><div class="two-panels"><section class="panel"><h3>By language</h3><div class="table-wrap"><table><thead><tr><th>Language</th><th>Fresh unaided</th><th>With help</th><th>Repeat</th></tr></thead><tbody id="language-evidence"></tbody></table></div></section><section class="panel"><h3>What remains unknown</h3><p class="small-copy" style="margin-top:.8rem">These checks record reading responses. Listening, speaking and writing have no evidence here. A correct item does not establish proficiency or delayed retention.</p><p class="small-copy">Source help viewed before a check stays visible as prior context. Help during the response is recorded separately.</p><details style="margin-top:1rem"><summary>Activity record</summary><ol id="activity" class="activity"></ol></details></section></div></div></section>
-<footer class="footer"><div><p id="persistence">Session stored only in this browser.</p><p style="margin-top:.4rem">Standalone local build · 27 November 2026. Authored reading fixtures plus one attributed Russian excerpt. Language review and installed-client integration remain open.</p></div><div class="footer-links"><button id="about" class="quiet small">About this build</button></div></footer>
+<footer class="footer"><div><p id="persistence">Session stored only in this browser.</p><p style="margin-top:.4rem"><span id="build-id" data-build-id="nabu-pages-20261128-r1">Pages preview · Round 1 · 28 November 2026</span>. Authored reading fixtures plus one attributed Russian excerpt. Language review and installed-client integration remain open.</p></div><div class="footer-links"><button id="about" class="quiet small">About this build</button></div></footer>
 </main>
 <input id="session-file" class="visually-hidden" type="file" accept="application/json,.json" aria-label="Select a session JSON file">
 <dialog id="exercise-dialog" aria-labelledby="exercise-title"><div class="dialog-top"><div><div id="exercise-language" class="eyebrow"></div><h2 id="exercise-title">Try it in another sentence.</h2></div><button id="close-exercise" class="quiet small" aria-label="Close unfinished check">Close</button></div><p id="exercise-source" class="small-copy"></p><p id="question-sentence" class="question-sentence"></p><p id="question-text" class="question-text"></p><form id="answer-form"><fieldset style="border:0;padding:0;margin:0"><legend class="visually-hidden">Choose an interpretation</legend><div id="choices" class="choice-list"></div></fieldset><div id="exercise-hint" class="hint" hidden></div><div id="answer-result" class="answer-result" aria-live="polite" hidden><h3 id="answer-heading"></h3><p id="answer-detail"></p></div><div id="before-answer" class="dialog-actions"><button id="submit-answer" type="submit" class="primary">Check answer</button><button id="need-hint" type="button">Show a clue</button><button id="uncertain-answer" type="button">Not sure</button><button id="skip-check" type="button" class="quiet">Skip</button></div><div id="after-answer" class="dialog-actions" hidden><button id="back-source" type="button" class="primary">Back to the passage</button><button id="finish-next" type="button">Next queued check</button></div></form><p id="attempt-condition" class="attempt-condition"></p></dialog>
@@ -1556,13 +1556,25 @@ function showHelp() {
   helpVisible = true; refreshPassage(); announce('The clue is here. Keep reading whenever you’re ready.');
   if (innerWidth <= 760) $('context-title').scrollIntoView({ block:'start', behavior:'auto' });
 }
+function pauseCheckForRecovery() {
+  // Leaving a blocked modal is a UI action. Keep its exact event record and
+  // active attempt untouched until the user exports, reloads or resets.
+  if ($('exercise-dialog').open) $('exercise-dialog').close();
+  const detail = storageConflict
+    ? 'Another tab changed the saved session. Nothing else was recorded here. Export this tab before loading the saved session if you want to keep both versions.'
+    : 'This action could not be recorded. Nothing else was added to the check. Export this session, then reset to continue.';
+  showRecovery('Your check is paused.', detail);
+  if (storageConflict) $('storage-conflict').hidden = false;
+  announce(detail, true);
+  (storageConflict ? $('conflict-export') : $('export-session')).focus();
+}
 function sourceReturn(message = 'Back at the same passage and selected word.') {
   const boundAttempt = attemptId, boundCase = attemptCase, currentGeneration = generation;
-  if (!emit('return_to_source', { ...(boundAttempt ? {attemptId:boundAttempt} : {}) })) return false;
+  if (!emit('return_to_source', { ...(boundAttempt ? {attemptId:boundAttempt} : {}) })) { pauseCheckForRecovery(); return false; }
   const target = state.returnTarget || boundCase?.source || selectedCase.source;
   const targetCase = caseForSource(target);
   if (!targetCase) { announce('The exact source revision is unavailable. The original binding has been retained.',true); return false; }
-  if (deriveView(state).returnResolutionRequired && !emit('source_opened', {source:targetCase.source})) return false;
+  if (deriveView(state).returnResolutionRequired && !emit('source_opened', {source:targetCase.source})) { pauseCheckForRecovery(); return false; }
   if ($('exercise-dialog').open) $('exercise-dialog').close();
   attemptId = null; attemptCase = null; submitted = false; selectedCase = targetCase; selectedLanguage = targetCase.language; helpVisible = false;
   $('language-select').value = selectedLanguage; $('case-search').value = '';
@@ -1619,7 +1631,7 @@ function finishAnswer(response, uncertain = false) {
 }
 function leaveCheck(kind = 'practice_abandoned') {
   if (!attemptId) { $('exercise-dialog').close(); return; }
-  if (!submitted && !emit(kind,{attemptId})) return;
+  if (!submitted && !emit(kind,{attemptId})) { pauseCheckForRecovery(); return; }
   sourceReturn(submitted ? 'Back at your place.' : kind === 'practice_skipped' ? 'Skipped. The missing response stays recorded.' : 'Unfinished check kept. Back at your place.');
 }
 function exportSession() {
@@ -1713,7 +1725,7 @@ if (!restored && !storageConflict) emit('source_opened',{source:selectedCase.sou
 if (restoredMessage) showRecovery('Welcome back.',restoredMessage);
 render();
 setInterval(()=>render(),15000);
-globalThis.NabuLocal = Object.freeze({ build:'push-pull-20261127-v2',catalogVersion:CATALOG_VERSION,
+globalThis.NabuLocal = Object.freeze({ build:$('build-id').dataset.buildId || 'unbuilt-source',catalogVersion:CATALOG_VERSION,
   getState:()=>structuredClone(state),getEvents:()=>structuredClone(state.eventLog),derive:()=>deriveView(state,{now:Date.now()}),
   getSelection:()=>({caseId:selectedCase.id,view:selectedView,language:selectedLanguage}),exportRecord:()=>structuredClone(envelope()) });
 

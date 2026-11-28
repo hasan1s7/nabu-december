@@ -1,0 +1,62 @@
+{
+  "round": 1,
+  "date": "2026-11-28",
+  "release": {
+    "id": "nabu-pages-20261128-r1",
+    "label": "Pages preview · Round 1 · 28 November 2026",
+    "round": 1,
+    "date": "2026-11-28",
+    "htmlSha256": "8278807ec0a6034fba4befe7f8fa39abbb0fb4432f0308d2444255d98a78d1c2",
+    "sourceFingerprint": "3e2ddc24209c47f192411ae955525ec2cacf9fe0538ac9fb4d8dd640055d2e31",
+    "sourceHashes": {
+      "engine": "815b17157254ff6f8c7c3c759148aaf95921c32dbaedfbbf587a4b502a952e2e",
+      "catalog": "da41153d203e1cf2f507f3ac5b7817ef85c86ea9736b0898f7cea0ab2c1b8eee",
+      "session": "9bdb101d20c6f2970b4cf7401a423fcd2caf5b7313becfc7b38c0d0e9276ecb9",
+      "app": "d4e3de6c82b7244b9b968c2518d5fb010c1096e18be5068f92417db829995222",
+      "template": "53f16ab4663d6f30ae4ef4f85c2b60551d2595411d30293bb71a37dc88cf5072",
+      "release": "0c59280458673ab03f6d55e2982cd93c3813dab6f9174724b3bc576e1eb05cf7"
+    }
+  },
+  "sourcePredecessor": "e7e0a9e582a592eca3a32f458a7e3a9210f71581",
+  "changes": [
+    "Permit UI-only exercise escape after a blocked event without overwriting storage or inventing evidence.",
+    "Create the logs directory during a clean build.",
+    "Add visible release identity, deterministic checksum metadata and a fixed-width layout inspection page."
+  ],
+  "reproducedBeforeRepair": {
+    "modalEscape": {
+      "failed": 4,
+      "appSha256": "7ffce89b3673d8b919dbf0524fa21ea00018c8162dd658c6715e6dd449187809"
+    },
+    "cleanBuild": {
+      "exitCode": 1,
+      "failure": "ENOENT logs/built-module.mjs"
+    }
+  },
+  "verification": {
+    "runtime": "Node v24.22.3",
+    "command": "node --test engine/progression.test.mjs engine/session.test.mjs engine/catalog.test.mjs registry-contract.test.mjs review/controller-recovery.test.mjs",
+    "counts": {
+      "tests": 139,
+      "pass": 139,
+      "fail": 0,
+      "skipped": 0
+    },
+    "registry": {
+      "productionEntries": 12,
+      "authoredCases": 24,
+      "unmappedNewEntryFails": true
+    },
+    "modalController": {
+      "pass": 4,
+      "fail": 0,
+      "scope": "Actual controller functions with explicit DOM/storage stubs."
+    },
+    "cleanIndependentBuildMatches": true
+  },
+  "browserVerification": "Pending first Pages deployment. Local preview was occupied by another project and was left untouched.",
+  "limits": [
+    "These are software tests, not human participants or learning outcomes.",
+    "No independent language review, installed-client acceptance, full-release audit or elapsed-retention result is claimed."
+  ]
+}

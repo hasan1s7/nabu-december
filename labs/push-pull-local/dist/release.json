@@ -1,0 +1,16 @@
+{
+  "id": "nabu-pages-20261128-r1",
+  "label": "Pages preview · Round 1 · 28 November 2026",
+  "round": 1,
+  "date": "2026-11-28",
+  "htmlSha256": "8278807ec0a6034fba4befe7f8fa39abbb0fb4432f0308d2444255d98a78d1c2",
+  "sourceFingerprint": "3e2ddc24209c47f192411ae955525ec2cacf9fe0538ac9fb4d8dd640055d2e31",
+  "sourceHashes": {
+    "engine": "815b17157254ff6f8c7c3c759148aaf95921c32dbaedfbbf587a4b502a952e2e",
+    "catalog": "da41153d203e1cf2f507f3ac5b7817ef85c86ea9736b0898f7cea0ab2c1b8eee",
+    "session": "9bdb101d20c6f2970b4cf7401a423fcd2caf5b7313becfc7b38c0d0e9276ecb9",
+    "app": "d4e3de6c82b7244b9b968c2518d5fb010c1096e18be5068f92417db829995222",
+    "template": "53f16ab4663d6f30ae4ef4f85c2b60551d2595411d30293bb71a37dc88cf5072",
+    "release": "0c59280458673ab03f6d55e2982cd93c3813dab6f9174724b3bc576e1eb05cf7"
+  }
+}

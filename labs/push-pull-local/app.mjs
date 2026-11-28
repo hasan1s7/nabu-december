@@ -368,13 +368,25 @@ function showHelp() {
   helpVisible = true; refreshPassage(); announce('The clue is here. Keep reading whenever you’re ready.');
   if (innerWidth <= 760) $('context-title').scrollIntoView({ block:'start', behavior:'auto' });
 }
+function pauseCheckForRecovery() {
+  // Leaving a blocked modal is a UI action. Keep its exact event record and
+  // active attempt untouched until the user exports, reloads or resets.
+  if ($('exercise-dialog').open) $('exercise-dialog').close();
+  const detail = storageConflict
+    ? 'Another tab changed the saved session. Nothing else was recorded here. Export this tab before loading the saved session if you want to keep both versions.'
+    : 'This action could not be recorded. Nothing else was added to the check. Export this session, then reset to continue.';
+  showRecovery('Your check is paused.', detail);
+  if (storageConflict) $('storage-conflict').hidden = false;
+  announce(detail, true);
+  (storageConflict ? $('conflict-export') : $('export-session')).focus();
+}
 function sourceReturn(message = 'Back at the same passage and selected word.') {
   const boundAttempt = attemptId, boundCase = attemptCase, currentGeneration = generation;
-  if (!emit('return_to_source', { ...(boundAttempt ? {attemptId:boundAttempt} : {}) })) return false;
+  if (!emit('return_to_source', { ...(boundAttempt ? {attemptId:boundAttempt} : {}) })) { pauseCheckForRecovery(); return false; }
   const target = state.returnTarget || boundCase?.source || selectedCase.source;
   const targetCase = caseForSource(target);
   if (!targetCase) { announce('The exact source revision is unavailable. The original binding has been retained.',true); return false; }
-  if (deriveView(state).returnResolutionRequired && !emit('source_opened', {source:targetCase.source})) return false;
+  if (deriveView(state).returnResolutionRequired && !emit('source_opened', {source:targetCase.source})) { pauseCheckForRecovery(); return false; }
   if ($('exercise-dialog').open) $('exercise-dialog').close();
   attemptId = null; attemptCase = null; submitted = false; selectedCase = targetCase; selectedLanguage = targetCase.language; helpVisible = false;
   $('language-select').value = selectedLanguage; $('case-search').value = '';
@@ -431,7 +443,7 @@ function finishAnswer(response, uncertain = false) {
 }
 function leaveCheck(kind = 'practice_abandoned') {
   if (!attemptId) { $('exercise-dialog').close(); return; }
-  if (!submitted && !emit(kind,{attemptId})) return;
+  if (!submitted && !emit(kind,{attemptId})) { pauseCheckForRecovery(); return; }
   sourceReturn(submitted ? 'Back at your place.' : kind === 'practice_skipped' ? 'Skipped. The missing response stays recorded.' : 'Unfinished check kept. Back at your place.');
 }
 function exportSession() {
@@ -525,6 +537,6 @@ if (!restored && !storageConflict) emit('source_opened',{source:selectedCase.sou
 if (restoredMessage) showRecovery('Welcome back.',restoredMessage);
 render();
 setInterval(()=>render(),15000);
-globalThis.NabuLocal = Object.freeze({ build:'push-pull-20261127-v2',catalogVersion:CATALOG_VERSION,
+globalThis.NabuLocal = Object.freeze({ build:$('build-id').dataset.buildId || 'unbuilt-source',catalogVersion:CATALOG_VERSION,
   getState:()=>structuredClone(state),getEvents:()=>structuredClone(state.eventLog),derive:()=>deriveView(state,{now:Date.now()}),
   getSelection:()=>({caseId:selectedCase.id,view:selectedView,language:selectedLanguage}),exportRecord:()=>structuredClone(envelope()) });
