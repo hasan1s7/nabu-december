@@ -1,0 +1,352 @@
+{
+  "round": 3,
+  "releaseId": "nabu-pages-20261128-r3",
+  "sourceCommit": "d3db7f835083be760f85f6a8357bca45a29b1976",
+  "publicCommit": "19a95c1247921408ca9f0d81a03320bda0031a8a",
+  "htmlSha256": "166225b6d06eea76ed9831bc26f67d108ef22b5569ea41314ebad3cd03645093",
+  "deployedHeadVerified": true,
+  "languageFlows": [
+    {
+      "language": "en",
+      "fixtureIndex": 1,
+      "title": "Find the direction",
+      "target": "left",
+      "actions": [
+        "select",
+        "save or confirm saved",
+        "queue or confirm queued",
+        "source clue",
+        "check",
+        "hint",
+        "Not sure",
+        "back to source"
+      ],
+      "sameTitleAndTarget": true,
+      "selectedWordFocusedAfterPaint": true,
+      "savedAndQueued": true,
+      "pass": true
+    },
+    {
+      "language": "ar",
+      "fixtureIndex": 1,
+      "title": "Count the books",
+      "target": "كتب",
+      "actions": [
+        "select",
+        "save or confirm saved",
+        "queue or confirm queued",
+        "source clue",
+        "check",
+        "hint",
+        "Not sure",
+        "back to source"
+      ],
+      "sameTitleAndTarget": true,
+      "selectedWordFocusedAfterPaint": true,
+      "savedAndQueued": true,
+      "pass": true
+    },
+    {
+      "language": "zh",
+      "fixtureIndex": 1,
+      "title": "Place the event in time",
+      "target": "昨天",
+      "actions": [
+        "select",
+        "save or confirm saved",
+        "queue or confirm queued",
+        "source clue",
+        "check",
+        "hint",
+        "Not sure",
+        "back to source"
+      ],
+      "sameTitleAndTarget": true,
+      "selectedWordFocusedAfterPaint": true,
+      "savedAndQueued": true,
+      "pass": true
+    },
+    {
+      "language": "fr",
+      "fixtureIndex": 1,
+      "title": "Notice the negative",
+      "target": "ne boit pas",
+      "actions": [
+        "select",
+        "save or confirm saved",
+        "queue or confirm queued",
+        "source clue",
+        "check",
+        "hint",
+        "Not sure",
+        "back to source"
+      ],
+      "sameTitleAndTarget": true,
+      "selectedWordFocusedAfterPaint": true,
+      "savedAndQueued": true,
+      "pass": true
+    },
+    {
+      "language": "ru",
+      "fixtureIndex": 1,
+      "title": "Read the time word",
+      "target": "завтра",
+      "actions": [
+        "select",
+        "save or confirm saved",
+        "queue or confirm queued",
+        "source clue",
+        "check",
+        "hint",
+        "Not sure",
+        "back to source"
+      ],
+      "sameTitleAndTarget": true,
+      "selectedWordFocusedAfterPaint": true,
+      "savedAndQueued": true,
+      "pass": true
+    },
+    {
+      "language": "es",
+      "fixtureIndex": 1,
+      "title": "What is missing?",
+      "target": "No hay",
+      "actions": [
+        "select",
+        "save or confirm saved",
+        "queue or confirm queued",
+        "source clue",
+        "check",
+        "hint",
+        "Not sure",
+        "back to source"
+      ],
+      "sameTitleAndTarget": true,
+      "selectedWordFocusedAfterPaint": true,
+      "savedAndQueued": true,
+      "pass": true
+    },
+    {
+      "language": "tr",
+      "fixtureIndex": 1,
+      "title": "The number gives the quantity",
+      "target": "üç kitap",
+      "actions": [
+        "select",
+        "save or confirm saved",
+        "queue or confirm queued",
+        "source clue",
+        "check",
+        "hint",
+        "Not sure",
+        "back to source"
+      ],
+      "sameTitleAndTarget": true,
+      "selectedWordFocusedAfterPaint": true,
+      "savedAndQueued": true,
+      "pass": true
+    },
+    {
+      "language": "de",
+      "fixtureIndex": 1,
+      "title": "When does it happen?",
+      "target": "Morgen",
+      "actions": [
+        "select",
+        "save or confirm saved",
+        "queue or confirm queued",
+        "source clue",
+        "check",
+        "hint",
+        "Not sure",
+        "back to source"
+      ],
+      "sameTitleAndTarget": true,
+      "selectedWordFocusedAfterPaint": true,
+      "savedAndQueued": true,
+      "pass": true
+    },
+    {
+      "language": "ko",
+      "fixtureIndex": 1,
+      "title": "Locate the event in time",
+      "target": "어제",
+      "actions": [
+        "select",
+        "save or confirm saved",
+        "queue or confirm queued",
+        "source clue",
+        "check",
+        "hint",
+        "Not sure",
+        "back to source"
+      ],
+      "sameTitleAndTarget": true,
+      "selectedWordFocusedAfterPaint": true,
+      "savedAndQueued": true,
+      "pass": true
+    },
+    {
+      "language": "ja",
+      "fixtureIndex": 1,
+      "title": "Read a book quantity",
+      "target": "三冊",
+      "actions": [
+        "select",
+        "save or confirm saved",
+        "queue or confirm queued",
+        "source clue",
+        "check",
+        "hint",
+        "Not sure",
+        "back to source"
+      ],
+      "sameTitleAndTarget": true,
+      "selectedWordFocusedAfterPaint": true,
+      "savedAndQueued": true,
+      "pass": true
+    },
+    {
+      "language": "it",
+      "fixtureIndex": 1,
+      "title": "Read the next-day plan",
+      "target": "domani",
+      "actions": [
+        "select",
+        "save or confirm saved",
+        "queue or confirm queued",
+        "source clue",
+        "check",
+        "hint",
+        "Not sure",
+        "back to source"
+      ],
+      "sameTitleAndTarget": true,
+      "selectedWordFocusedAfterPaint": true,
+      "savedAndQueued": true,
+      "pass": true
+    },
+    {
+      "language": "pt",
+      "fixtureIndex": 1,
+      "title": "Follow the negative word",
+      "target": "não bebo",
+      "actions": [
+        "select",
+        "save or confirm saved",
+        "queue or confirm queued",
+        "source clue",
+        "check",
+        "hint",
+        "Not sure",
+        "back to source"
+      ],
+      "sameTitleAndTarget": true,
+      "selectedWordFocusedAfterPaint": true,
+      "savedAndQueued": true,
+      "pass": true
+    }
+  ],
+  "narrowLayouts": [
+    {
+      "frameCSSWidth": 320,
+      "actualViewportWidth": 303,
+      "documentWidth": 303,
+      "view": "Read",
+      "pass": true
+    },
+    {
+      "frameCSSWidth": 320,
+      "actualViewportWidth": 303,
+      "documentWidth": 303,
+      "view": "Saved",
+      "pass": true
+    },
+    {
+      "frameCSSWidth": 320,
+      "actualViewportWidth": 303,
+      "documentWidth": 303,
+      "view": "Practice",
+      "pass": true
+    },
+    {
+      "frameCSSWidth": 320,
+      "actualViewportWidth": 303,
+      "documentWidth": 303,
+      "view": "Evidence",
+      "pass": true
+    },
+    {
+      "frameCSSWidth": 390,
+      "actualViewportWidth": 373,
+      "documentWidth": 373,
+      "view": "Read",
+      "pass": true
+    },
+    {
+      "frameCSSWidth": 390,
+      "actualViewportWidth": 373,
+      "documentWidth": 373,
+      "view": "Saved",
+      "pass": true
+    },
+    {
+      "frameCSSWidth": 390,
+      "actualViewportWidth": 373,
+      "documentWidth": 373,
+      "view": "Practice",
+      "pass": true
+    },
+    {
+      "frameCSSWidth": 390,
+      "actualViewportWidth": 373,
+      "documentWidth": 373,
+      "view": "Evidence",
+      "pass": true
+    }
+  ],
+  "arabicReturn": {
+    "frameCSSWidth": 390,
+    "actualViewportWidth": 373,
+    "viewportHeight": 842,
+    "selectedWordTop": 383.640625,
+    "selectedWordBottom": 458.265625,
+    "focus": "selected-word",
+    "ariaLabel": "هي",
+    "pass": true
+  },
+  "versionedFrame": "../?build=nabu-pages-20261128-r3",
+  "afterBrowserRuntimeRecovery": {
+    "observedAtUTC": "2026-11-28T11:17Z",
+    "releaseFooter": "Round 3",
+    "saved": 24,
+    "queued": 24,
+    "responsesWithHelp": 41,
+    "uncertainOrUnfinished": 42,
+    "freshUnaidedCorrect": 0,
+    "freshUnaidedIncorrect": 0,
+    "originalDataRestored": true
+  },
+  "openGates": [
+    {
+      "name": "actual browser export and file reimport",
+      "status": "incomplete",
+      "detail": "Browser tool call timed out awaiting tools/call after300s; tool reported a much longer elapsed wall time and its runtime/tab was lost. No completed download path or restored-import result was returned. This does not establish a product failure or success."
+    }
+  ],
+  "preservedInstrumentation": [
+    {
+      "name": "first layout iteration",
+      "detail": "Saved prefix matched two controls; narrowed to numeric-count navigation."
+    },
+    {
+      "name": "clue close inspection",
+      "detail": "Keep reading was hidden after a toggle; fresh AX inspection established clue collapsed, then opened and returned successfully."
+    },
+    {
+      "name": "first four-language batch",
+      "detail": "30-second tool timeout reset kernel after French return. Recovered UI showed16 saves/queue and29 completed responses. All12 second fixtures then checked in two-language batches with emitted results; repeated authored checks remain marked repeated."
+    }
+  ],
+  "evidenceBoundary": "Authored software QA only. 41 assisted uncertain responses and one missing response are preserved as such; no human counts, mastery, installed device or screen-reader claim. Browser viewport geometry is not physical-device acceptance."
+}
