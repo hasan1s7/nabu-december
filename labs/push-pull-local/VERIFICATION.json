@@ -1,0 +1,220 @@
+{
+  "title": "Nabu local push/pull review verification",
+  "date": "2026-11-28",
+  "timezone": "America/New_York",
+  "recordedAtUTC": "2026-11-28T07:02:18.257698+00:00",
+  "scope": "Standalone component review handoff. No full-release audit or production integration claim.",
+  "repository": {
+    "name": "hasan1s7/nabu-december",
+    "parentHead": "cbd427ed9f2655838d4f7c41f17d5208ba89ee05",
+    "parentTree": "a57263ad0d0cf14f2f09377c3f996c08661bf55e",
+    "reviewBranch": "review/push-pull-upgrade-2026-11-28",
+    "componentPath": "labs/push-pull-local"
+  },
+  "predecessor": {
+    "date": "2026-11-27",
+    "edition": 2,
+    "kind": "Verified standalone delivery",
+    "sourceArchiveSha256": "48a81bfac8871439413bfc6424159928bc3ed331a4f6b38e56c69ccdaa5c4248",
+    "executionArchiveSha256": "a5ae31dd7d5ceba1fe012e977bf4bf835e66320c2fce263bfdd1762d62963b2d",
+    "unchangedSourceFiles": 15
+  },
+  "verifiedSources": [
+    {
+      "path": "app.mjs",
+      "bytes": 40631,
+      "sha256": "7ffce89b3673d8b919dbf0524fa21ea00018c8162dd658c6715e6dd449187809",
+      "gitBlobSha": "57210dab880b7d037a9f1868bbac27528338facc"
+    },
+    {
+      "path": "ui-template.html",
+      "bytes": 28130,
+      "sha256": "7c0792cd8b6ad887eab3ee08fd142963e59668b5c6ad58de209dfac9d53d1d8f",
+      "gitBlobSha": "319c50a9f922a4ed02e8e1d8a0461a96b7099136"
+    },
+    {
+      "path": "ui-template-v1.html",
+      "bytes": 29353,
+      "sha256": "08056933bc3413efff5baa359ee2f621f6ed49343a14c959a86c29533352ffcd",
+      "gitBlobSha": "53b6bbde0d98f39de6f9a5b3cdca22a9f71a3d8e"
+    },
+    {
+      "path": "build.mjs",
+      "bytes": 2130,
+      "sha256": "d1bb70f048d524f8bde1bff57f472b1b528a8149d603303ff3f992ddc9729f5a",
+      "gitBlobSha": "f7abb5044680964e98f89d84448f1b82d732124d"
+    },
+    {
+      "path": "engine/progression.mjs",
+      "bytes": 23325,
+      "sha256": "815b17157254ff6f8c7c3c759148aaf95921c32dbaedfbbf587a4b502a952e2e",
+      "gitBlobSha": "d42346be05da55dd44956d4a1c1edbaa38ad9a49"
+    },
+    {
+      "path": "engine/progression.test.mjs",
+      "bytes": 21098,
+      "sha256": "2ecf015906e2044aa9803bdb56ea5ce1e333dbf3e9f425eb3f4f3a1446261de9",
+      "gitBlobSha": "d9b758560ab0549fbc6732c03cf99c456e678358"
+    },
+    {
+      "path": "engine/lens-adapter.mjs",
+      "bytes": 1743,
+      "sha256": "14311a7fcbe54969e102f221c409b36ebb816085f32644fe38e92023a41606f9",
+      "gitBlobSha": "dd13f3cc94ec5bc00975344772517cd6c156ff4c"
+    },
+    {
+      "path": "engine/fixtures.mjs",
+      "bytes": 1023,
+      "sha256": "b19ab7bb0aba4960fbb1f1f0dca148b14c3cf41a7926015ee8fdbb059b68dab3",
+      "gitBlobSha": "23a28c6646189027c6f6e7464e4eb05cb2e21096"
+    },
+    {
+      "path": "engine/catalog.mjs",
+      "bytes": 27010,
+      "sha256": "da41153d203e1cf2f507f3ac5b7817ef85c86ea9736b0898f7cea0ab2c1b8eee",
+      "gitBlobSha": "b7ae2b25828d378d1dcc641663bba0ee111fdfe4"
+    },
+    {
+      "path": "engine/catalog.test.mjs",
+      "bytes": 8690,
+      "sha256": "6c4560c03a1474a6ccf1c191c14cc76b3420786f70e66aa07c15c94507ae5c4e",
+      "gitBlobSha": "72a6a4c728deab6a99244c4b606c9f66d5a6ab22"
+    },
+    {
+      "path": "engine/session.mjs",
+      "bytes": 19388,
+      "sha256": "9bdb101d20c6f2970b4cf7401a423fcd2caf5b7313becfc7b38c0d0e9276ecb9",
+      "gitBlobSha": "8244345fd53929a937004c602b3c6771ed816eb3"
+    },
+    {
+      "path": "engine/session.test.mjs",
+      "bytes": 14907,
+      "sha256": "83a47b83c784785ce76709e6c46bcf8868d9931d77fafbb875005dcb039b9679",
+      "gitBlobSha": "12846891c8a8e7742af3e858a2827be5ddb751b5"
+    },
+    {
+      "path": "engine/SESSION-API.md",
+      "bytes": 5876,
+      "sha256": "ab48c8a20e5e73dc2f6ebade113998342305559548223e7b0cdcb4be7e734de0",
+      "gitBlobSha": "8fdf4b9b8d99c2876007f73f3ac9949822e6a338"
+    },
+    {
+      "path": "review/upgrade-adversarial-review.mjs",
+      "bytes": 13496,
+      "sha256": "c0127c8476b02a4b159b9437ce5db4d98f9fc2e8b51d17b95fcfc9bb0a48ebb7",
+      "gitBlobSha": "f65503b5192cbfa32b30d22542e14a4af4e305c6"
+    },
+    {
+      "path": "review/session-catalog-adversarial-review.mjs",
+      "bytes": 12038,
+      "sha256": "6f6bd025dfb8cb24d9badbb9e67930c7626f74d9818283260304eb45affe7359",
+      "gitBlobSha": "832d5d218af662eae38c12eef987b4967b22d641"
+    }
+  ],
+  "verifiedBuild": {
+    "path": "dist/index.html",
+    "bytes": 138654,
+    "sha256": "967e2361d6dd37597dc6407cab59394f00b3d62920893481689a106aa46c9e83",
+    "gitBlobSha": "54e125b93e3451e565fac2931a47d8516b3cd1f0"
+  },
+  "priorExecution": {
+    "date": "2026-11-27",
+    "runtime": "Node v24.22.3",
+    "regressions": {
+      "pass": 102,
+      "fail": 0,
+      "engine": 38,
+      "session": 25,
+      "catalog": 39
+    },
+    "independentEngine": {
+      "pass": 26,
+      "fail": 0
+    },
+    "independentSessionCatalog": {
+      "pass": 51,
+      "fail": 0
+    },
+    "countingRule": "Independent suites overlap regression coverage; counts are not combined. These are prior runs, not November 28 reruns.",
+    "browserScope": [
+      "Arabic and Japanese reading/check/return flows",
+      "Multi-source queue",
+      "Prior source help versus in-check assistance",
+      "Export/reset/import round trip",
+      "Interrupted-attempt recovery",
+      "Competing-tab protection",
+      "Arabic exercise in a 390 x 844 browser frame"
+    ],
+    "reproducedRepairs": [
+      "Generic return left an active attempt open.",
+      "Normal source navigation retained a stale return target.",
+      "Recovery at the 1000-event limit produced an unexportable 1001-event state."
+    ],
+    "failedRunPreservation": "Original failed runs and frozen review snapshots remain in the dated predecessor execution archive."
+  },
+  "currentExecution": {
+    "date": "2026-11-28",
+    "recordedAtUTC": "2026-11-28T07:00:59.115541+00:00",
+    "runtime": "v24.22.3",
+    "workingDirectory": "labs/push-pull-local",
+    "portableCommand": "node --test registry-contract.test.mjs",
+    "commandNote": "The exact absolute invocation and original log are preserved in the dated handoff receipt. This relative form is portable within the repository.",
+    "test": {
+      "path": "registry-contract.test.mjs",
+      "bytes": 11938,
+      "sha256": "696b81b17769ebe0e99e6488eb7bafece392949b18d8beda02e420404e6fea7f",
+      "gitBlobSha": "9b30c8b682435f182ba46741e0bbad39d69f3ea9"
+    },
+    "counts": {
+      "tests": 33,
+      "pass": 33,
+      "fail": 0,
+      "skipped": 0
+    },
+    "coverage": {
+      "scope": "production-registry software contract",
+      "productionEntries": 12,
+      "authoredFixtures": 24,
+      "alias": {
+        "zh-CN": "zh"
+      },
+      "perLanguage": {
+        "en": 2,
+        "ar": 2,
+        "zh-CN": 2,
+        "fr": 2,
+        "ru": 2,
+        "es": 2,
+        "de": 2,
+        "it": 2,
+        "ja": 2,
+        "ko": 2,
+        "pt": 2,
+        "tr": 2
+      },
+      "clock": "deterministic software clock; no elapsed human retention"
+    },
+    "fixtureSubtests": 24,
+    "authoredSoftwareFlowTraces": 48,
+    "exitCode": 0,
+    "originalLogSha256": "4cc66cd53702ad053d19e546711b5cd9efee5dcb56deef3d39cafffef830ecd6",
+    "registry": {
+      "path": "public/nabu-core.js",
+      "gitBlobSha": "89fc7232ea92d17a636f5e3754791a015e4a60b3",
+      "sha256": "854a20d1d56edfd95a883aaca6e99b8af5fa3ff0170de7a19f25b8d596056cd4"
+    },
+    "newLanguageBehavior": "A registry entry without explicit mapping and complete fixtures fails coverage.",
+    "testedFlows": [
+      "Open source, help, save, queue, assisted response, exact source return",
+      "Separate first unaided response and preservation after late help"
+    ],
+    "sourceChange": "Only the production-registry test and handoff documentation were added. The 15 verified component sources and rendered HTML are byte-identical to the predecessor."
+  },
+  "limits": [
+    "Software-clock fixtures are authored test evidence, not human participants or learning outcomes.",
+    "No elapsed retention, proficiency, independent language review or installed-client acceptance is inferred.",
+    "No new full beta stress, fresh dependency audit or integrated release_verify.py run is claimed by this handoff.",
+    "Repository production assets, entry points, dependencies and workflows are not changed.",
+    "No merge, deployment, external notification or access-control change is part of the handoff."
+  ]
+}

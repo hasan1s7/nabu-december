@@ -1,0 +1,1722 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#103f35">
+<title>Nabu · Keep the thread</title>
+<style>
+:root{--ink:#163b33;--deep:#103f35;--green:#28745f;--mint:#e6f2ec;--paper:#f3f7f5;--white:#fff;--line:#d6e3dc;--muted:#536c63;--warm:#9a471c;--warm-bg:#fff0e5;--danger:#a52b37;--shadow:0 12px 38px #173e3010;font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--ink);font-size:16px;line-height:1.55;background:var(--paper)}
+*{box-sizing:border-box}body{margin:0}button,input,select{font:inherit}button{cursor:pointer;border:1px solid var(--line);border-radius:10px;padding:.65rem 1rem;background:white;color:var(--ink);font-weight:650;min-height:44px;transition:background .15s,transform .15s}button:hover{background:var(--mint)}button:active{transform:translateY(1px)}button:disabled{opacity:.5;cursor:not-allowed;transform:none}button.primary{background:var(--deep);color:white;border-color:var(--deep)}button.primary:hover{background:#1e5e4f}button.quiet{background:transparent;border-color:transparent}button.small{padding:.38rem .65rem;font-size:.875rem}button.danger{color:var(--danger)}a{color:var(--green);text-underline-offset:3px}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #dd9b4c;outline-offset:3px}[hidden]{display:none!important}h1,h2,h3,p{margin:0}h2{font-size:1.3rem;line-height:1.3;letter-spacing:-.025em}h3{font-size:1rem;line-height:1.35}p+p{margin-top:.75rem}.small-copy{font-size:.875rem;color:var(--muted)}.eyebrow{font-size:.75rem;letter-spacing:.13em;text-transform:uppercase;font-weight:750;color:var(--green)}.muted{color:var(--muted)}.stack{display:grid;gap:1rem}.actions{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center}.spread{display:flex;align-items:center;justify-content:space-between;gap:1rem}.chip{display:inline-flex;align-items:center;border:1px solid var(--line);padding:.2rem .6rem;border-radius:99px;font-size:.8125rem;font-weight:600;background:white}.chip.warm{background:var(--warm-bg);border-color:#f0d0b9;color:var(--warm)}.chip.good{background:var(--mint);border-color:#bdd9cb;color:var(--green)}.mono{font-variant-numeric:tabular-nums}.panel{background:white;border:1px solid var(--line);border-radius:16px;padding:1.45rem;box-shadow:var(--shadow)}.section-head{margin-bottom:1.2rem}.section-head p{margin-top:.4rem}.empty{padding:1.6rem 0;color:var(--muted)}
+.topbar{border-bottom:1px solid var(--line);background:#ffffffed}.topbar-inner{max-width:1240px;margin:auto;padding:1rem 1.8rem;display:flex;justify-content:space-between;align-items:center;gap:1rem}.brand{display:flex;gap:.8rem;align-items:center}.brand-symbol{height:37px;width:37px;background:var(--deep);border-radius:10px;display:grid;place-items:center;color:white;font-family:Georgia,serif;font-size:1.7rem;font-style:italic}.wordmark{font-family:Georgia,serif;font-size:1.7rem;letter-spacing:-.05em;font-weight:700}.header-tools{display:flex;align-items:center;gap:.25rem}.version{font-size:.75rem;letter-spacing:.07em;color:var(--muted);margin-left:.6rem}main{max-width:1240px;margin:auto;padding:2.4rem 1.8rem 2rem}.hero{display:flex;align-items:flex-end;justify-content:space-between;gap:2rem;margin-bottom:1.8rem}.hero h1{font-family:Georgia,"Times New Roman",serif;font-size:clamp(2.5rem,6vw,4rem);line-height:1.06;letter-spacing:-.055em;margin:.5rem 0 .8rem;font-weight:500}.hero p{max-width:580px;color:var(--muted);font-size:1.05rem}.hero-meta{text-align:right;font-size:.875rem;color:var(--muted);flex-shrink:0}.hero-meta strong{display:block;font-size:1.5rem;font-weight:600;color:var(--ink)}
+.nav{display:flex;gap:.35rem;border-bottom:1px solid var(--line);margin-bottom:1.3rem;padding-bottom:.65rem}.nav button{border:0;background:transparent;border-radius:9px;min-width:90px}.nav button[aria-current="page"]{background:var(--deep);color:white}.nav .count{margin-left:.3rem;font-size:.75rem;background:#ffffff26;border-radius:20px;padding:.1rem .4rem}.nav button:not([aria-current="page"]) .count{background:var(--mint)}.notice{min-height:1.6rem;font-size:.875rem;color:var(--green);margin-bottom:.9rem}.notice.error{color:var(--danger)}.banner{padding:1rem 1.2rem;border-radius:12px;margin-bottom:1.2rem;border:1px solid #edc4a4;background:var(--warm-bg)}.banner .actions{margin-top:.6rem}.workspace{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:1.25rem;align-items:start}.reading-stack{display:grid;gap:1.1rem}.library-controls{display:flex;align-items:center;gap:.75rem;flex-wrap:wrap;margin-bottom:1rem}label.control{display:grid;gap:.3rem;font-size:.875rem;color:var(--muted)}select{appearance:none;background:white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='m1 1 5 5 5-5' fill='none' stroke='%23536c63' stroke-width='2'/%3E%3C/svg%3E") no-repeat right .8rem center;border:1px solid var(--line);border-radius:9px;min-height:44px;padding:.55rem 2.3rem .55rem .75rem;color:var(--ink);max-width:100%}input[type=search]{width:100%;min-height:44px;padding:.6rem .8rem;border:1px solid var(--line);border-radius:9px;color:var(--ink);background:var(--paper)}.search-wrap{flex:1;min-width:155px}.case-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem}.case-card{text-align:left;display:grid;gap:.25rem;border-radius:10px;padding:.8rem;min-width:0}.case-card[aria-pressed=true]{border-color:var(--green);box-shadow:inset 3px 0 var(--green);background:var(--mint)}.case-card .case-language{font-size:.75rem;color:var(--muted);font-weight:500}.case-card .case-title{font-size:.9375rem;line-height:1.35}.case-card .case-preview{font-size:1rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:450;color:var(--muted)}.case-count{font-size:.8125rem;color:var(--muted);margin-top:.7rem}.reading-card{padding:0;overflow:hidden}.reading-heading{padding:1.5rem 1.7rem 0}.reading-heading h2{font-size:1.55rem;margin:.5rem 0}.passage{font-family:Georgia,"Times New Roman","Noto Serif",serif;font-size:clamp(1.7rem,3.8vw,2.3rem);line-height:1.9;padding:1.5rem 1.7rem 1.9rem;min-height:210px;overflow-wrap:anywhere}.passage[lang=ar]{font-family:"Noto Naskh Arabic","Geeza Pro",Tahoma,serif;font-size:2.2rem;line-height:2}.word-button{display:inline;padding:.06em .12em;font:inherit;line-height:inherit;min-height:0;border:0;border-radius:5px;background:#dcece3;box-shadow:inset 0 -2px #87bba2;cursor:pointer}.word-button:hover{background:#c8e4d4}.word-button[aria-expanded=true]{background:#c8e4d4;box-shadow:inset 0 -3px var(--green)}.reading-actions{background:#f8fbf9;border-top:1px solid var(--line);padding:1rem 1.7rem}.reading-source{font-size:.8125rem;color:var(--muted);padding:.85rem 1.7rem;border-top:1px solid var(--line)}.context-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:.9rem}.context-empty{padding:1rem 0 1.2rem}.gloss{font-family:Georgia,serif;font-size:1.5rem;line-height:1.45;margin-bottom:1rem}.cue{padding:.8rem 1rem;border-left:3px solid var(--green);background:var(--mint);margin:1rem 0}.cue strong{font-size:1.2rem}.context-explanation{font-size:.9375rem}.context-actions{margin-top:1rem}.journey-top{display:flex;align-items:center;justify-content:space-between;gap:.5rem}.level-number{font-size:2.25rem;letter-spacing:-.06em;font-weight:600}.level-number span{font-size:1rem;color:var(--muted);letter-spacing:0}.progress{height:5px;background:var(--mint);border-radius:10px;overflow:hidden;margin:1rem 0}.progress-fill{height:100%;background:var(--green);transition:width .25s}.milestones{list-style:none;margin:0;padding:0;display:grid;gap:.6rem;font-size:.875rem}.milestones li{display:flex;gap:.65rem;color:var(--muted)}.milestones .check{width:20px;text-align:center}.milestones li.complete{color:var(--green)}.session-mini{border-top:1px solid var(--line);margin-top:1rem;padding-top:.85rem;font-size:.875rem;color:var(--muted)}.callout{display:flex;justify-content:space-between;gap:1rem;align-items:center}.callout p{font-size:.875rem;color:var(--muted);margin-top:.25rem}
+.invitation{background:var(--deep);color:white;border-radius:14px;padding:1.25rem;margin:1rem 0}.invitation p{color:#d1e6dc;font-size:.875rem}.invitation .actions{margin-top:.8rem}.invitation button{border-color:#ffffff50}.invitation button.quiet{color:white}.rows{display:grid;gap:.75rem}.item-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.8rem;align-items:center;padding:1rem 0;border-bottom:1px solid var(--line)}.item-row:first-child{padding-top:0}.item-row:last-child{border-bottom:0;padding-bottom:0}.item-row p{font-size:.875rem;color:var(--muted);margin:.3rem 0}.item-row .item-excerpt{font-family:Georgia,serif;font-size:1.15rem;color:var(--ink)}.row-actions{display:flex;gap:.35rem;flex-wrap:wrap;justify-content:flex-end}.settings{margin-top:1.4rem;border-top:1px solid var(--line);padding-top:1.2rem}.setting-toggle{display:flex;align-items:flex-start;gap:.75rem}.setting-toggle input{width:18px;height:18px;margin-top:.3rem;accent-color:var(--green)}.quiet-settings{display:flex;gap:.8rem;align-items:flex-end;flex-wrap:wrap;margin-top:1rem}.quiet-settings input[type=time]{border:1px solid var(--line);border-radius:8px;padding:.5rem;background:white;color:var(--ink);min-height:44px}.reminder-status{font-size:.875rem;color:var(--muted);margin-top:.8rem}.two-panels{display:grid;grid-template-columns:1fr 1fr;gap:1.1rem}.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:.75rem;margin:1.2rem 0}.stat{padding:1rem;border:1px solid var(--line);background:white;border-radius:12px}.stat strong{display:block;font-size:1.9rem;font-weight:550;line-height:1.2}.stat span{display:block;margin-top:.5rem;font-size:.875rem;color:var(--muted)}.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:.875rem}th,td{padding:.8rem .65rem;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}th{font-weight:650;color:var(--muted);font-size:.8125rem}td strong{font-weight:600}td .sub{display:block;font-size:.8125rem;color:var(--muted)}.response-correct{color:var(--green)}.response-incorrect{color:var(--warm)}.status-label{font-size:.8125rem;display:inline-block;border-radius:5px;padding:.15rem .4rem;background:var(--mint)}details>summary{cursor:pointer;font-weight:600;padding:.7rem 0}details .small-copy{margin-top:.5rem}.activity{list-style:none;margin:0;padding:0;display:grid;gap:.5rem;font-size:.875rem;max-height:320px;overflow:auto}.activity li{display:grid;grid-template-columns:75px 1fr;gap:.6rem}.activity time{color:var(--muted);font-variant-numeric:tabular-nums}.activity .rejected{color:var(--warm)}.footer{border-top:1px solid var(--line);margin-top:2rem;padding-top:1rem;display:flex;gap:1rem;justify-content:space-between;align-items:flex-start;font-size:.8125rem;color:var(--muted)}.footer p{max-width:720px}.footer .footer-links{display:flex;gap:.7rem;flex-shrink:0}
+dialog{border:1px solid var(--line);border-radius:20px;padding:1.8rem;width:min(650px,calc(100% - 2rem));max-height:calc(100dvh - 2rem);overflow:auto;color:var(--ink);box-shadow:0 30px 100px #123a3450;background:white}dialog::backdrop{background:#0d302b9c;backdrop-filter:blur(3px)}.dialog-top{display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;margin-bottom:1rem}.dialog-top h2{font-size:1.55rem;margin-top:.3rem}.question-sentence{font-family:Georgia,"Times New Roman",serif;font-size:2rem;line-height:1.65;margin:1.2rem 0;padding:1rem;background:var(--paper);border-radius:12px;overflow-wrap:anywhere}.question-text{margin-bottom:1rem}.choice-list{display:grid;gap:.65rem}.choice{display:flex;align-items:flex-start;gap:.7rem;border:1px solid var(--line);border-radius:10px;padding:.85rem;cursor:pointer}.choice:has(input:checked){border-color:var(--green);background:var(--mint)}.choice input{margin-top:.35rem;accent-color:var(--green);flex-shrink:0}.hint,.answer-result{padding:1rem;border-radius:10px;margin:1rem 0;background:var(--mint)}.hint p,.answer-result p{margin-top:.45rem;font-size:.9375rem}.dialog-actions{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:1.1rem}.attempt-condition{font-size:.875rem;color:var(--muted);margin-top:1rem}.import-summary{margin:1rem 0;padding:1rem;background:var(--paper);border-radius:10px}.import-summary dl{display:grid;grid-template-columns:1fr auto;gap:.5rem;margin:0}.import-summary dd{margin:0;font-weight:650}.reset-note{margin:1rem 0;color:var(--muted)}.copy-fallback{width:100%;font:inherit;min-height:100px;margin-top:.8rem;padding:.6rem;border:1px solid var(--line);border-radius:8px}.visually-hidden{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media(max-width:1000px){.workspace{grid-template-columns:minmax(0,1fr) 300px}.panel{padding:1.2rem}.passage{padding:1.3rem}.reading-heading,.reading-actions,.reading-source{padding-left:1.3rem;padding-right:1.3rem}.case-list{grid-template-columns:1fr}}
+@media(max-width:760px){main{padding:1.6rem 1rem}.topbar-inner{padding:.8rem 1rem}.hero{align-items:flex-start;gap:1rem}.hero-meta{font-size:.75rem;max-width:95px}.hero-meta strong{font-size:1.15rem}.hero p{font-size:1rem}.workspace,.two-panels{grid-template-columns:1fr}.reading-stack{gap:.85rem}.side-stack{display:grid;grid-template-columns:1fr 1fr;gap:.85rem}.context-panel{grid-column:1/-1}.case-list{grid-template-columns:repeat(2,minmax(0,1fr))}.stat-grid{grid-template-columns:repeat(2,1fr)}.item-row{grid-template-columns:1fr}.row-actions{justify-content:flex-start}.nav{gap:.2rem}.nav button{flex:1;min-width:0;padding:.6rem .45rem;font-size:.9375rem}.footer{flex-direction:column}.header-tools .text-label{display:none}.version{display:none}.passage{min-height:170px}.reading-heading h2{font-size:1.4rem}.reading-actions button{flex-grow:1}.callout{align-items:flex-start;flex-direction:column}.queue-preview{display:none}.hero{margin-bottom:1.4rem}}
+@media(max-width:430px){.side-stack{grid-template-columns:1fr}.case-list{grid-template-columns:1fr}.hero-meta{display:none}.panel{padding:1.1rem}.reading-card{padding:0}.question-sentence{font-size:1.65rem}dialog{padding:1.2rem}.dialog-actions button{flex-grow:1}.language-control{width:100%}.language-control select{width:100%}.library-controls{gap:.6rem}.search-wrap{width:100%}.reading-actions{padding:1rem}.reading-actions button{font-size:.9375rem}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="topbar"><div class="topbar-inner"><div class="brand"><span class="brand-symbol" aria-hidden="true">n</span><span class="wordmark">nabu</span><span class="version">LOCAL EDITION · 2</span></div><div class="header-tools"><button id="import-session" class="quiet small">Import<span class="text-label"> session</span></button><button id="export-session" class="quiet small">Export<span class="text-label"> session</span></button><button id="reset" class="quiet small">Reset</button></div></div></header>
+<main>
+<section class="hero"><div><div class="eyebrow">Language, in context</div><h1>Keep the thread.</h1><p>Read. Find the clue you need. Try it in another sentence.<br>Come back to exactly where you were.</p></div><div class="hero-meta"><strong id="catalog-total">24 reading cases</strong><span id="language-total">Across 12 languages</span><br>At your own pace.</div></section>
+<div id="notice" class="notice" role="status" aria-live="polite"></div>
+<div id="storage-conflict" class="banner" hidden><strong>This session changed in another tab.</strong><p class="small-copy">Your work here is paused so neither version is overwritten.</p><div class="actions"><button id="conflict-export" class="small">Export this tab</button><button id="conflict-reload" class="small primary">Load saved session</button></div></div>
+<div id="recovery-banner" class="banner" hidden><strong id="recovery-title">Session recovered.</strong><p id="recovery-detail" class="small-copy"></p><button id="dismiss-recovery" class="quiet small">Dismiss</button></div>
+<nav class="nav" aria-label="Workspace"><button data-view="read" aria-current="page">Read</button><button data-view="saved">Saved <span id="saved-badge" class="count">0</span></button><button data-view="practice">Practice <span id="queue-badge" class="count">0</span></button><button data-view="evidence">Evidence</button></nav>
+<div id="practice-invitation" class="invitation" hidden><strong>A short check is ready.</strong><p id="invitation-description"></p><div class="actions"><button id="accept-invitation">Try it now</button><button id="snooze-invitation" class="quiet">In 10 minutes</button><button id="dismiss-invitation" class="quiet">Dismiss</button></div></div>
+<section id="view-read" data-panel="read" aria-label="Reading workspace">
+<div class="workspace"><div class="reading-stack">
+<section class="panel"><div class="library-controls"><label class="control language-control">Language<select id="language-select" aria-label="Reading language"></select></label><label class="control search-wrap">Find a case<input id="case-search" type="search" placeholder="Search passages or clues" autocomplete="off"></label></div><div id="case-list" class="case-list"></div><p id="case-count" class="case-count"></p></section>
+<article class="panel reading-card" aria-labelledby="reading-title"><div class="reading-heading"><div class="spread"><span id="reading-language" class="eyebrow"></span><span id="source-kind" class="chip"></span></div><h2 id="reading-title"></h2></div><p id="passage" class="passage"><span id="passage-before"></span><button id="selected-word" class="word-button" aria-expanded="false" aria-controls="help-content"></button><span id="passage-after"></span></p><div class="reading-actions"><div class="actions"><button id="try-check" class="primary">Try a new sentence</button><button id="save" aria-pressed="false">Save passage</button><button id="add-practice" aria-pressed="false">Add to practice</button></div></div><div id="reading-source" class="reading-source"></div></article>
+<div class="panel queue-preview"><div class="callout"><div><h3 id="queue-preview-title">Practice stays optional.</h3><p id="queue-preview-description">Add a check when you want to come back to it.</p></div><button id="start-next" class="small" disabled>Try next due</button></div></div>
+</div><aside class="stack side-stack">
+<section class="panel context-panel" aria-labelledby="context-title"><div class="context-top"><h2 id="context-title">The useful clue</h2><span class="chip" id="context-language"></span></div><div id="help-empty" class="context-empty"><p>The passage comes first.</p><p class="small-copy">Tap the highlighted word when you want a hand.</p></div><div id="help-content" hidden><p id="gloss" class="gloss"></p><div class="cue"><strong id="cue"></strong></div><p id="explanation" class="context-explanation"></p><div class="actions context-actions"><button id="close-help" class="small primary">Keep reading</button><button id="copy-cue" class="quiet small">Copy clue</button></div><textarea id="copy-fallback" class="copy-fallback" aria-label="Clue to copy" readonly hidden></textarea></div></section>
+<section class="panel"><div class="journey-top"><div><div class="eyebrow">Finding your rhythm</div><h2>Journey level</h2></div><div class="level-number"><b id="journey-level">1</b><span> / 4</span></div></div><div id="journey-progress" class="progress" role="progressbar" aria-label="Journey milestones" aria-valuemin="0" aria-valuemax="4" aria-valuenow="0"><div id="journey-fill" class="progress-fill"></div></div><ul id="milestones" class="milestones"><li data-step="orient"><span class="check">○</span>Open a passage</li><li data-step="use_help"><span class="check">○</span>Explore a clue · optional</li><li data-step="try_practice"><span class="check">○</span>Try a response</li><li data-step="return"><span class="check">○</span>Return to your place</li></ul><p class="small-copy" style="margin-top:1rem">Tracks your actions. Every tool is available at every level.</p><p id="session-mini" class="session-mini"></p></section>
+<section class="panel"><h3>One response, kept in context.</h3><p class="small-copy" style="margin-top:.6rem">Help, uncertainty and earlier exposure stay attached to each check.</p><button id="open-evidence" class="quiet small" style="margin-top:.6rem">See reading evidence</button></section>
+</aside></div></section>
+<section id="view-saved" data-panel="saved" hidden><div class="panel"><div class="section-head"><div class="eyebrow">Your reading shelf</div><h2>Saved for later</h2><p class="small-copy">Return to the same passage and selected word. Saving never adds practice automatically.</p></div><div id="saved-rows" class="rows"></div></div></section>
+<section id="view-practice" data-panel="practice" hidden><div class="panel"><div class="spread section-head"><div><div class="eyebrow">A little, when you choose</div><h2>Your practice queue</h2><p class="small-copy" id="queue-summary"></p></div><button id="queue-start-next" class="primary">Try next due</button></div><div id="queue-rows" class="rows"></div><section class="settings" aria-label="Practice invitations"><label class="setting-toggle"><input id="reminders" type="checkbox"><span><strong>Invite me while this page is open</strong><span class="small-copy" style="display:block">Optional in-tab invitations. You can always start a check yourself.</span></span></label><div class="quiet-settings"><label class="control">Quiet from<input id="quiet-start" type="time" value="22:00"></label><label class="control">Until<input id="quiet-end" type="time" value="08:00"></label><button id="save-quiet-hours" class="small">Save quiet hours</button></div><p id="reminder-status" class="reminder-status"></p></section></div></section>
+<section id="view-evidence" data-panel="evidence" hidden><div class="section-head"><div class="eyebrow">Keep the evidence honest</div><h2>What your responses show</h2><p class="small-copy">Exact reading items, with assistance and exposure preserved. Journey levels describe activity, not language proficiency.</p></div><div class="stat-grid"><div class="stat"><strong id="fresh-correct">0</strong><span>Fresh unaided · correct</span></div><div class="stat"><strong id="fresh-incorrect">0</strong><span>Fresh unaided · incorrect</span></div><div class="stat"><strong id="help-responses">0</strong><span>Responses with help</span></div><div class="stat"><strong id="uncertain-missing">0</strong><span>Uncertain or unfinished</span></div></div><div class="stack"><section class="panel"><h3 style="margin-bottom:.8rem">Response history</h3><div class="table-wrap"><table><thead><tr><th>Reading check</th><th>Response</th><th>Help during check</th><th>Earlier exposure</th></tr></thead><tbody id="evidence-rows"></tbody></table></div><p id="evidence-empty" class="empty">No responses yet. A passage encounter, a save or an ignored invitation does not create a response.</p></section><div class="two-panels"><section class="panel"><h3>By language</h3><div class="table-wrap"><table><thead><tr><th>Language</th><th>Fresh unaided</th><th>With help</th><th>Repeat</th></tr></thead><tbody id="language-evidence"></tbody></table></div></section><section class="panel"><h3>What remains unknown</h3><p class="small-copy" style="margin-top:.8rem">These checks record reading responses. Listening, speaking and writing have no evidence here. A correct item does not establish proficiency or delayed retention.</p><p class="small-copy">Source help viewed before a check stays visible as prior context. Help during the response is recorded separately.</p><details style="margin-top:1rem"><summary>Activity record</summary><ol id="activity" class="activity"></ol></details></section></div></div></section>
+<footer class="footer"><div><p id="persistence">Session stored only in this browser.</p><p style="margin-top:.4rem">Standalone local build · 27 November 2026. Authored reading fixtures plus one attributed Russian excerpt. Language review and installed-client integration remain open.</p></div><div class="footer-links"><button id="about" class="quiet small">About this build</button></div></footer>
+</main>
+<input id="session-file" class="visually-hidden" type="file" accept="application/json,.json" aria-label="Select a session JSON file">
+<dialog id="exercise-dialog" aria-labelledby="exercise-title"><div class="dialog-top"><div><div id="exercise-language" class="eyebrow"></div><h2 id="exercise-title">Try it in another sentence.</h2></div><button id="close-exercise" class="quiet small" aria-label="Close unfinished check">Close</button></div><p id="exercise-source" class="small-copy"></p><p id="question-sentence" class="question-sentence"></p><p id="question-text" class="question-text"></p><form id="answer-form"><fieldset style="border:0;padding:0;margin:0"><legend class="visually-hidden">Choose an interpretation</legend><div id="choices" class="choice-list"></div></fieldset><div id="exercise-hint" class="hint" hidden></div><div id="answer-result" class="answer-result" aria-live="polite" hidden><h3 id="answer-heading"></h3><p id="answer-detail"></p></div><div id="before-answer" class="dialog-actions"><button id="submit-answer" type="submit" class="primary">Check answer</button><button id="need-hint" type="button">Show a clue</button><button id="uncertain-answer" type="button">Not sure</button><button id="skip-check" type="button" class="quiet">Skip</button></div><div id="after-answer" class="dialog-actions" hidden><button id="back-source" type="button" class="primary">Back to the passage</button><button id="finish-next" type="button">Next queued check</button></div></form><p id="attempt-condition" class="attempt-condition"></p></dialog>
+<dialog id="import-dialog" aria-labelledby="import-title"><div class="dialog-top"><h2 id="import-title">Restore this session?</h2><button id="cancel-import" class="quiet small">Cancel</button></div><p class="small-copy">The record was replayed against this build’s exact reading items. The current session stays intact until you restore.</p><div id="import-summary" class="import-summary"></div><p id="import-recovery" class="small-copy"></p><div class="dialog-actions"><button id="confirm-import" class="primary">Restore session</button><button id="export-before-import">Export current session</button></div></dialog>
+<dialog id="reset-dialog" aria-labelledby="reset-title"><h2 id="reset-title">Start a fresh local session?</h2><p class="reset-note">This clears the current page’s activity, saves and queue. Export first if you want to keep them.</p><div class="dialog-actions"><button id="confirm-reset" class="danger">Reset session</button><button id="cancel-reset" class="primary">Keep this session</button><button id="export-before-reset">Export first</button></div></dialog>
+<dialog id="about-dialog" aria-labelledby="about-title"><div class="dialog-top"><h2 id="about-title">What runs here</h2><button id="close-about" class="quiet small">Close</button></div><div class="stack"><p>Contextual reading, separate saving and practice, a multi-item queue, in-tab invitations and exact passage return share one event record.</p><p>Export and restore replay that record. Imported counts and knowledge claims are never trusted. Closing an unfinished check preserves it as missing.</p><p>This build includes authored reading cases across 12 languages. They exercise the software; they are not native-speaker reviews or evidence of learner outcomes. The Russian <em>Poor Folk</em> excerpt retains its source attribution.</p><p class="small-copy">No background notifications, social messages, other-app blocking or production Nabu connection. Reading data is kept in this browser unless you export it. Source links open their external website when clicked.</p></div></dialog>
+<script type="module">
+const Engine=(()=>{
+
+/**
+ * Nabu exploration / optional-practice engine. No dependencies, storage, network,
+ * timers, Notification API, CEFR estimates, mastery scores or access gates.
+ * Every scored record is tied to one exact authored reading item and source.
+ */
+const DAY = 86400000;
+const HOUR = 3600000;
+const copy = value => JSON.parse(JSON.stringify(value));
+const own = (object, key) => Object.prototype.hasOwnProperty.call(object, key);
+const str = value => typeof value === 'string' && value.trim().length > 0;
+const time = value => typeof value === 'number' && Number.isFinite(value) && value >= 0;
+const safeId = value => str(value) && !['__proto__', 'constructor', 'prototype'].includes(value);
+const sourceKey = source => JSON.stringify([source.language, source.sourceId, source.revision, source.anchor]);
+const itemKey = item => JSON.stringify([item.id, item.revision, item.modality, sourceKey(item.source)]);
+const sameSource = (a, b) => Boolean(a && b && sourceKey(a) === sourceKey(b));
+const sameItem = (a, b) => Boolean(a && b && a.id === b.id && a.revision === b.revision && a.modality === b.modality && sameSource(a.source, b.source));
+const validSource = source => Boolean(source && ['language', 'sourceId', 'revision', 'anchor'].every(key => str(source[key])));
+const cleanSource = source => Object.fromEntries(['language', 'sourceId', 'revision', 'anchor'].map(key => [key, source[key]]));
+const validMinute = value => Number.isInteger(value) && value >= 0 && value < 1440;
+const duration = (value, fallback) => time(value) ? value : fallback;
+const validChoices = choices => Array.isArray(choices) && choices.length >= 2 && choices.every(choice => choice && str(choice.id) && str(choice.label) && choice.id !== 'unsure') && new Set(choices.map(choice => choice.id)).size === choices.length;
+
+function createState(options = {}) {
+  return {
+    schemaVersion: 1,
+    clock: time(options.now) ? options.now : 0,
+    config: {
+      practiceCooldownMs: duration(options.practiceCooldownMs, DAY),
+      skipCooldownMs: duration(options.skipCooldownMs, HOUR),
+      offerCooldownMs: duration(options.offerCooldownMs, 15 * 60000),
+      reminderCooldownMs: duration(options.reminderCooldownMs, DAY),
+      timeZone: str(options.timeZone) ? options.timeZone : 'America/New_York'
+    },
+    appliedEventIds: [], eventLog: [], encounters: [], helpEvents: [],
+    sources: {}, currentSource: null, returnTarget: null, pendingReturn: false,
+    departure: null, saves: {}, items: {}, practiceQueue: {}, offers: [],
+    attempts: {}, activeAttemptId: null, lastAttemptId: null, evidence: [],
+    journey: { orient: false, use_help: false, try_practice: false, return: false },
+    reminders: { enabled: false, optedInAt: null, snoozedUntil: null, dismissedUntil: null,
+      lastPresentedAt: null, lastDismissedAt: null, quietStartMinute: 22 * 60, quietEndMinute: 8 * 60 }
+  };
+}
+
+function sourceError(state, source, requireCurrent = true) {
+  if (!validSource(source)) return 'source_binding_required';
+  if (!own(state.sources, sourceKey(source))) return 'source_not_opened';
+  if (requireCurrent && !sameSource(state.currentSource, source)) return 'source_revision_or_anchor_mismatch';
+  return null;
+}
+
+function registerItem(state, supplied) {
+  if (!supplied || !safeId(supplied.id) || !str(supplied.revision) || !str(supplied.modality) || !validSource(supplied.source)) return { error: 'item_binding_required' };
+  const error = sourceError(state, supplied.source);
+  if (error) return { error };
+  const key = itemKey(supplied);
+  if (own(state.items, key)) {
+    const existing = state.items[key];
+    // A reference may omit content. Supplied content may not change under one revision.
+    if (supplied.prompt !== undefined && (supplied.prompt !== existing.prompt || JSON.stringify(supplied.choices) !== JSON.stringify(existing.choices) || supplied.answerKey !== existing.answerKey || supplied.skill !== existing.skill || Boolean(supplied.authored) !== existing.authored)) return { error: 'item_revision_conflict' };
+    return { key, item: existing };
+  }
+  if (!str(supplied.prompt) || !str(supplied.skill) || !validChoices(supplied.choices)) return { error: 'complete_item_definition_required' };
+  if (supplied.answerKey !== undefined && supplied.answerKey !== null && !supplied.choices.some(choice => choice.id === supplied.answerKey)) return { error: 'invalid_answer_key' };
+  const item = { id: supplied.id, revision: supplied.revision, source: cleanSource(supplied.source), modality: supplied.modality,
+    skill: supplied.skill, prompt: supplied.prompt, choices: supplied.choices.map(({ id, label }) => ({ id, label })),
+    answerKey: supplied.answerKey ?? null, authored: supplied.authored === true,
+    dataLabel: str(supplied.dataLabel) ? supplied.dataLabel : 'Authored fixture; no human outcome' };
+  state.items[key] = item;
+  return { key, item };
+}
+
+function activeError(state, event) {
+  if (!safeId(event.attemptId) || !own(state.attempts, event.attemptId)) return 'attempt_not_found';
+  if (state.activeAttemptId !== event.attemptId || state.attempts[event.attemptId].status !== 'open') return 'attempt_not_active';
+  return null;
+}
+
+function finishAttempt(state, attempt, event, status, responseState) {
+  attempt.status = status;
+  attempt.responseState = responseState;
+  attempt.closedAt = event.at;
+  attempt.closedByEventId = event.id;
+  state.activeAttemptId = null;
+  state.lastAttemptId = attempt.id;
+  state.returnTarget = copy(attempt.source);
+  const queued = state.practiceQueue[attempt.itemKey];
+  if (queued) {
+    queued.lastAttemptAt = event.at;
+    queued.dueAt = event.at + (status === 'completed' ? state.config.practiceCooldownMs : state.config.skipCooldownMs);
+  }
+}
+
+function processEvent(state, event) {
+  switch (event.type) {
+    case 'source_opened': {
+      if (!validSource(event.source)) return 'source_binding_required';
+      const source = cleanSource(event.source);
+      state.sources[sourceKey(source)] = source;
+      state.currentSource = source;
+      state.encounters.push({ eventId: event.id, at: event.at, source: copy(source) });
+      state.journey.orient = true;
+      if (state.pendingReturn && sameSource(state.returnTarget, source)) {
+        state.journey.return = Boolean(state.departure) || state.journey.return;
+        state.pendingReturn = false; state.departure = null;
+      }
+      if (!state.departure && !state.pendingReturn && !state.activeAttemptId) state.returnTarget = copy(source);
+      return null;
+    }
+    case 'help_opened': {
+      const error = sourceError(state, event.source);
+      if (error) return error;
+      let attempt = null;
+      if (event.attemptId !== undefined) {
+        if (!safeId(event.attemptId) || !own(state.attempts, event.attemptId)) return 'attempt_not_found';
+        // A closed-card callback must not hide help from a different active attempt.
+        if (state.activeAttemptId && state.activeAttemptId !== event.attemptId) return 'stale_attempt_callback';
+        attempt = state.attempts[event.attemptId];
+        if (!sameSource(attempt.source, event.source)) return 'help_attempt_source_mismatch';
+      } else if (state.activeAttemptId) {
+        attempt = state.attempts[state.activeAttemptId];
+        if (!sameSource(attempt.source, event.source)) return 'help_attempt_source_mismatch';
+      }
+      const record = { eventId: event.id, at: event.at, source: cleanSource(event.source), attemptId: attempt?.id ?? null,
+        phase: attempt ? (attempt.status === 'open' ? 'before_response' : attempt.status === 'completed' ? 'after_response' : 'after_close') : 'outside_attempt', kind: str(event.kind) ? event.kind : 'explanation' };
+      state.helpEvents.push(record);
+      if (attempt) (attempt.status === 'open' ? attempt.helpBeforeResponse : attempt.helpAfterResponse).push(copy(record));
+      state.journey.use_help = true;
+      state.departure = { source: cleanSource(event.source), via: 'help', at: event.at };
+      state.returnTarget = cleanSource(event.source);
+      return null;
+    }
+    case 'save': {
+      const error = sourceError(state, event.source);
+      if (error) return error;
+      if (typeof event.saved !== 'boolean') return 'save_boolean_required';
+      state.saves[sourceKey(event.source)] = { source: cleanSource(event.source), saved: event.saved, changedAt: event.at };
+      return null;
+    }
+    case 'practice_added': {
+      const registered = registerItem(state, event.item);
+      if (registered.error) return registered.error;
+      if (event.dueAt !== undefined && (!time(event.dueAt) || event.dueAt < event.at)) return 'invalid_due_time';
+      if (!own(state.practiceQueue, registered.key)) state.practiceQueue[registered.key] = { itemKey: registered.key,
+        optedIn: true, addedAt: event.at, dueAt: event.dueAt ?? event.at, lastAttemptAt: null, lastOfferedAt: null };
+      else state.practiceQueue[registered.key].optedIn = true; // Does not reset a cooldown.
+      return null;
+    }
+    case 'practice_removed': {
+      if (!event.item || !validSource(event.item.source)) return 'item_binding_required';
+      const key = itemKey(event.item);
+      if (!own(state.practiceQueue, key)) return 'queue_item_not_found';
+      state.practiceQueue[key].optedIn = false;
+      return null;
+    }
+    case 'practice_offered': {
+      const registered = registerItem(state, event.item);
+      if (registered.error) return registered.error;
+      state.offers.push({ eventId: event.id, at: event.at, itemKey: registered.key });
+      const queued = state.practiceQueue[registered.key];
+      if (queued) { queued.lastOfferedAt = event.at; queued.dueAt = Math.max(queued.dueAt, event.at + state.config.offerCooldownMs); }
+      return null;
+    }
+    case 'practice_opened': {
+      if (!safeId(event.attemptId)) return 'attempt_id_required';
+      if (own(state.attempts, event.attemptId)) return 'attempt_id_reused';
+      if (state.activeAttemptId) return 'active_attempt_exists';
+      const registered = registerItem(state, event.item);
+      if (registered.error) return registered.error;
+      const repeated = Object.values(state.attempts).some(attempt => attempt.itemKey === registered.key);
+      const priorContextHelp = state.helpEvents.filter(help => sameSource(help.source, registered.item.source) && help.at <= event.at)
+        .map(({ eventId, at, kind, phase, attemptId }) => ({ eventId, at, kind, phase, attemptId }));
+      state.attempts[event.attemptId] = { id: event.attemptId, itemKey: registered.key, itemId: registered.item.id,
+        itemRevision: registered.item.revision, source: copy(registered.item.source), modality: registered.item.modality,
+        skill: registered.item.skill, openedAt: event.at, openedByEventId: event.id, status: 'open', responseState: 'pending',
+        response: null, correct: null, scored: false, assistance: 'not_yet_classified', repeated, exposed: repeated,
+        evidenceEligible: false, evidenceReason: 'not_answered', priorContextHelp, helpBeforeResponse: [], helpAfterResponse: [], closedAt: null };
+      state.activeAttemptId = event.attemptId;
+      state.lastAttemptId = event.attemptId;
+      state.departure = { source: copy(registered.item.source), via: 'practice', at: event.at };
+      state.returnTarget = copy(registered.item.source);
+      return null;
+    }
+    case 'practice_answered': {
+      const error = activeError(state, event);
+      if (error) return error;
+      const attempt = state.attempts[event.attemptId];
+      const item = state.items[attempt.itemKey];
+      if (!event.item || !validSource(event.item.source) || !sameItem(item, event.item)) return 'answer_item_binding_mismatch';
+      const contentBinding = registerItem(state, event.item);
+      if (contentBinding.error) return contentBinding.error;
+      const bindingError = sourceError(state, attempt.source);
+      if (bindingError) return bindingError;
+      if (event.responseState === 'uncertain' || event.response === 'unsure') {
+        attempt.response = null; attempt.correct = null; attempt.scored = false;
+        attempt.assistance = attempt.helpBeforeResponse.length ? 'assisted' : 'unaided';
+        attempt.evidenceReason = 'explicit_uncertainty';
+        finishAttempt(state, attempt, event, 'completed', 'uncertain');
+        state.journey.try_practice = true;
+        return null;
+      }
+      if (event.response === null || event.response === undefined || event.response === '') {
+        attempt.evidenceReason = 'missing_response';
+        finishAttempt(state, attempt, event, 'missing', 'missing');
+        return null;
+      }
+      if (!item.choices.some(choice => choice.id === event.response)) return 'response_not_a_valid_choice';
+      attempt.response = event.response;
+      attempt.assistance = attempt.helpBeforeResponse.length ? 'assisted' : 'unaided';
+      attempt.scored = item.modality === 'reading' && item.authored && item.answerKey !== null;
+      attempt.correct = attempt.scored ? event.response === item.answerKey : null;
+      attempt.evidenceEligible = attempt.scored && attempt.assistance === 'unaided' && !attempt.repeated;
+      attempt.evidenceReason = !attempt.scored ? (item.modality !== 'reading' ? 'unsupported_modality' : 'unscored_item') :
+        attempt.repeated ? 'repeat_or_previously_exposed_item' : attempt.assistance === 'assisted' ? 'assisted_response' : 'first_unaided_exact_item_response';
+      finishAttempt(state, attempt, event, 'completed', 'attempted');
+      state.journey.try_practice = true;
+      if (attempt.evidenceEligible) state.evidence.push({ eventId: event.id, attemptId: attempt.id, at: event.at,
+        itemId: item.id, itemRevision: item.revision, source: copy(item.source), modality: item.modality, skill: item.skill,
+        response: event.response, result: attempt.correct ? 'correct' : 'incorrect', scope: 'one_exact_authored_item',
+        assistance: 'unaided', priorContextHelp: copy(attempt.priorContextHelp), firstItemResponse: true, proficiency: 'unknown', retention: 'unknown' });
+      return null;
+    }
+    case 'practice_skipped':
+    case 'practice_abandoned': {
+      const error = activeError(state, event);
+      if (error) return error;
+      const attempt = state.attempts[event.attemptId];
+      if (event.item && (!validSource(event.item.source) || !sameItem(state.items[attempt.itemKey], event.item))) return 'answer_item_binding_mismatch';
+      attempt.evidenceReason = event.type === 'practice_skipped' ? 'skipped_missing_response' : 'abandoned_missing_response';
+      finishAttempt(state, attempt, event, event.type === 'practice_skipped' ? 'skipped' : 'abandoned', 'missing');
+      return null;
+    }
+    case 'return_to_source': {
+      let target;
+      const returnAttemptId = event.attemptId ?? state.activeAttemptId;
+      if (returnAttemptId !== null && returnAttemptId !== undefined) {
+        if (!safeId(returnAttemptId) || !own(state.attempts, returnAttemptId)) return 'attempt_not_found';
+        // Preserve the active attempt's return binding against an old card callback.
+        if (state.activeAttemptId && state.activeAttemptId !== returnAttemptId) return 'stale_attempt_callback';
+        const attempt = state.attempts[returnAttemptId];
+        if (attempt.status === 'open') {
+          if (state.activeAttemptId !== attempt.id) return 'attempt_not_active';
+          attempt.evidenceReason = 'returned_without_response';
+          finishAttempt(state, attempt, event, 'abandoned', 'missing');
+        }
+        target = attempt.source;
+      } else target = state.returnTarget ?? state.departure?.source ?? state.currentSource;
+      if (!target) return 'no_source_to_return_to';
+      if (event.source && (!validSource(event.source) || !sameSource(target, event.source))) return 'return_source_binding_mismatch';
+      state.returnTarget = copy(target);
+      // Never substitute a newer revision for the original source. The caller must resolve it.
+      state.pendingReturn = !sameSource(state.currentSource, target);
+      if (!state.pendingReturn && state.departure && sameSource(state.departure.source, target)) {
+        state.journey.return = true; state.departure = null;
+      }
+      return null;
+    }
+    case 'reminder_opt_in': {
+      if (typeof event.enabled !== 'boolean') return 'reminder_boolean_required';
+      if (event.quietStartMinute !== undefined && !validMinute(event.quietStartMinute)) return 'invalid_quiet_interval';
+      if (event.quietEndMinute !== undefined && !validMinute(event.quietEndMinute)) return 'invalid_quiet_interval';
+      state.reminders.enabled = event.enabled;
+      state.reminders.optedInAt = event.enabled ? event.at : null;
+      if (event.quietStartMinute !== undefined) state.reminders.quietStartMinute = event.quietStartMinute;
+      if (event.quietEndMinute !== undefined) state.reminders.quietEndMinute = event.quietEndMinute;
+      return null;
+    }
+    case 'reminder_snooze': {
+      if (!time(event.until) || event.until <= event.at) return 'invalid_snooze_time';
+      state.reminders.snoozedUntil = event.until;
+      return null;
+    }
+    case 'reminder_dismiss': {
+      state.reminders.lastDismissedAt = event.at;
+      state.reminders.dismissedUntil = event.at + state.config.reminderCooldownMs;
+      return null;
+    }
+    case 'reminder_presented': {
+      const view = deriveView(state, { now: event.at, minuteOfDay: event.minuteOfDay });
+      if (!view.reminders.eligible) return 'reminder_not_eligible';
+      state.reminders.lastPresentedAt = event.at;
+      return null;
+    }
+    default: return 'unknown_event_type';
+  }
+}
+
+/** Invalid unique events are retained as rejected records, without partial mutations. */
+function applyEvent(state, event) {
+  if (!state || state.schemaVersion !== 1) throw new TypeError('Use a state returned by createState.');
+  if (!event || !safeId(event.id)) throw new TypeError('Every event requires a unique nonempty id.');
+  if (state.appliedEventIds.includes(event.id)) return state;
+  const next = copy(state);
+  let error = !str(event.type) ? 'event_type_required' : !time(event.at) ? 'event_time_required' : event.at < state.clock ? 'out_of_order_event' : null;
+  const working = copy(state);
+  if (!error) { working.clock = event.at; error = processEvent(working, event); }
+  const result = error ? next : working;
+  result.appliedEventIds.push(event.id);
+  result.eventLog.push({ id: event.id, type: event.type ?? null, at: event.at ?? null,
+    status: error ? 'rejected' : 'applied', reason: error, event: copy(event) });
+  return result;
+}
+
+/** Queue eligibility is not an access gate: an explicit practice_opened may always bypass its due time. */
+function getNextPractice(state, options = {}) {
+  const now = time(options.now) ? options.now : state.clock;
+  if (state.activeAttemptId) return null;
+  const eligible = Object.values(state.practiceQueue).filter(entry => {
+    const item = state.items[entry.itemKey];
+    return entry.optedIn && entry.dueAt <= now && item?.modality === 'reading' && item.authored && item.answerKey !== null && validChoices(item.choices);
+  }).sort((a, b) => a.dueAt - b.dueAt || a.addedAt - b.addedAt || a.itemKey.localeCompare(b.itemKey));
+  if (!eligible.length) return null;
+  const queued = eligible[0]; const item = state.items[queued.itemKey];
+  return { ...copy(item), key: queued.itemKey, dueAt: queued.dueAt, queued: true,
+    repeated: Object.values(state.attempts).some(attempt => attempt.itemKey === queued.itemKey), returnTarget: copy(item.source) };
+}
+
+function localMinute(now, timeZone) {
+  try {
+    const parts = new Intl.DateTimeFormat('en-US', { timeZone, hourCycle: 'h23', hour: '2-digit', minute: '2-digit' }).formatToParts(new Date(now));
+    return (Number(parts.find(part => part.type === 'hour').value) % 24) * 60 + Number(parts.find(part => part.type === 'minute').value);
+  } catch { return null; }
+}
+
+function deriveView(state, options = {}) {
+  const now = time(options.now) ? options.now : state.clock;
+  const minute = validMinute(options.minuteOfDay) ? options.minuteOfDay : localMinute(now, state.config.timeZone);
+  const next = getNextPractice(state, { now });
+  const r = state.reminders;
+  const quiet = minute === null ? null : r.quietStartMinute === r.quietEndMinute ? false :
+    r.quietStartMinute < r.quietEndMinute ? minute >= r.quietStartMinute && minute < r.quietEndMinute : minute >= r.quietStartMinute || minute < r.quietEndMinute;
+  const reasons = [];
+  if (!r.enabled) reasons.push('not_opted_in');
+  if (!next) reasons.push('no_due_eligible_practice');
+  if (r.snoozedUntil !== null && now < r.snoozedUntil) reasons.push('snoozed');
+  if (r.dismissedUntil !== null && now < r.dismissedUntil) reasons.push('dismissal_cooldown');
+  if (r.lastPresentedAt !== null && now < r.lastPresentedAt + state.config.reminderCooldownMs) reasons.push('presentation_cooldown');
+  if (quiet === null) reasons.push('local_time_unavailable'); else if (quiet) reasons.push('quiet_interval');
+  const attempts = Object.values(state.attempts);
+  const count = Object.values(state.journey).filter(Boolean).length;
+  const active = state.activeAttemptId ? copy(state.attempts[state.activeAttemptId]) : null;
+  const last = state.lastAttemptId ? copy(state.attempts[state.lastAttemptId]) : null;
+  const target = state.returnTarget ?? state.currentSource;
+  return {
+    currentSource: copy(state.currentSource), returnTarget: copy(target), returnResolutionRequired: Boolean(target && !sameSource(target, state.currentSource)),
+    journey: { completed: copy(state.journey), count, level: Math.min(4, count), max: 4,
+      label: 'Journey progress — not proficiency', accessRestricted: false },
+    activeAttempt: active, lastAttempt: last,
+    evidence: copy(state.evidence), proficiency: 'unknown', retention: 'unknown',
+    modalityEvidence: { reading: copy(state.evidence.filter(record => record.modality === 'reading')), listening: 'unknown', speaking: 'unknown', writing: 'unknown' },
+    counts: { encounters: state.encounters.length, savedSources: Object.values(state.saves).filter(saved => saved.saved).length,
+      queuedItems: Object.values(state.practiceQueue).filter(item => item.optedIn).length,
+      completedAttempts: attempts.filter(attempt => attempt.status === 'completed').length,
+      assistedAttempts: attempts.filter(attempt => attempt.status === 'completed' && attempt.assistance === 'assisted').length,
+      uncertainResponses: attempts.filter(attempt => attempt.responseState === 'uncertain').length,
+      missingResponses: attempts.filter(attempt => attempt.responseState === 'missing').length,
+      freshUnaidedItemResponses: state.evidence.length },
+    reminders: { ...copy(r), eligible: reasons.length === 0, reasons, quiet, minuteOfDay: minute,
+      sendsNotification: false, candidate: next ? { itemId: next.id, itemRevision: next.revision, source: copy(next.source) } : null },
+    nextPractice: next,
+    nextAction: active ? 'respond_or_return' : state.pendingReturn ? 'resolve_exact_source' : state.departure ? 'return_to_source' : 'read_or_choose_practice',
+    availableActions: ['read', 'help', 'save', 'add_to_practice', 'practise_now', 'skip', 'return_to_source', 'reminder_preferences'],
+    lastEvent: state.eventLog.length ? copy(state.eventLog[state.eventLog.length - 1]) : null
+  };
+}
+
+return {createState,applyEvent,deriveView,getNextPractice};
+})();
+const Catalog=(()=>{
+
+/**
+ * Standalone reading catalog, not the production language registry.
+ *
+ * There are two authored reading checks per explicit language below. All passages
+ * except the identified Poor Folk excerpt are authored examples. All questions,
+ * choices, glosses and explanations are authored; independent language review is
+ * pending. A correct choice is evidence for that item, not language proficiency.
+ * The legacy Poor Folk source/item content is preserved for session continuity.
+ */
+const CATALOG_VERSION = 'nabu-reading-catalog-2026-11-27-v1';
+
+function freeze(value) {
+  if (value && typeof value === 'object' && !Object.isFrozen(value)) {
+    Object.values(value).forEach(freeze);
+    Object.freeze(value);
+  }
+  return value;
+}
+
+const LANGUAGE_REGISTRY = freeze([
+  { id: 'en', name: 'English', nativeName: 'English', dir: 'ltr' },
+  { id: 'ar', name: 'Arabic', nativeName: 'العربية', dir: 'rtl' },
+  { id: 'zh', name: 'Mandarin Chinese', nativeName: '中文', dir: 'ltr' },
+  { id: 'fr', name: 'French', nativeName: 'Français', dir: 'ltr' },
+  { id: 'ru', name: 'Russian', nativeName: 'Русский', dir: 'ltr' },
+  { id: 'es', name: 'Spanish', nativeName: 'Español', dir: 'ltr' },
+  { id: 'tr', name: 'Turkish', nativeName: 'Türkçe', dir: 'ltr' },
+  { id: 'de', name: 'German', nativeName: 'Deutsch', dir: 'ltr' },
+  { id: 'ko', name: 'Korean', nativeName: '한국어', dir: 'ltr' },
+  { id: 'ja', name: 'Japanese', nativeName: '日本語', dir: 'ltr' },
+  { id: 'it', name: 'Italian', nativeName: 'Italiano', dir: 'ltr' },
+  { id: 'pt', name: 'Portuguese', nativeName: 'Português', dir: 'ltr' }
+]);
+
+const AUTHORED_REVISION = 'authored-2026-11-27-v1';
+const AUTHORED_LABEL = 'Authored example. Independent language review pending.';
+const choice = (id, label) => ({ id, label });
+
+function passageAt(text, target) {
+  const start = text.indexOf(target);
+  if (!target || start < 0 || text.indexOf(target, start + target.length) >= 0) {
+    throw new Error('Catalog passage must contain one exact target occurrence');
+  }
+  return { before: text.slice(0, start), target, after: text.slice(start + target.length) };
+}
+
+function authoredCase({ id, language, title, text, target, gloss, cue, explanation,
+  skill, exercise, choices, answerKey }) {
+  const source = {
+    language,
+    sourceId: `authored-${id}`,
+    revision: AUTHORED_REVISION,
+    anchor: `occurrence-${id}`
+  };
+  return {
+    id, language, title, source, passage: passageAt(text, target), gloss, cue,
+    explanation, sourceLabel: AUTHORED_LABEL,
+    item: {
+      id: `check-${id}`, revision: AUTHORED_REVISION, source,
+      modality: 'reading', skill,
+      prompt: `${exercise.sentence} ${exercise.question}`,
+      choices, answerKey, authored: true
+    },
+    exercise
+  };
+}
+
+// Exact delivered UI identity and item content; do not silently revise these.
+const LEGACY_SOURCE = {
+  language: 'ru', sourceId: 'rvb-poor-folk-bookshelf',
+  revision: 'rvb-excerpt-20261127-v1', anchor: 'knigi-excerpt-one'
+};
+const LEGACY_ITEM = {
+  id: 'ru-knigi-context-1', revision: 'authored-20261127-v1', source: LEGACY_SOURCE,
+  modality: 'reading', skill: 'ru.reading.knigi-number',
+  prompt: 'Книги лежали на столе. What does книги mean here?',
+  choices: [
+    choice('plural', 'The books — more than one book.'),
+    choice('singular', 'Of one book — a single book.')
+  ],
+  answerKey: 'plural', authored: true
+};
+
+const CASES = freeze([
+  authoredCase({
+    id: 'en-river-bank', language: 'en', title: 'A word, two meanings',
+    text: 'We sat on the bank beside the river.', target: 'bank',
+    gloss: 'The edge of a river.', cue: 'beside the river',
+    explanation: 'The river supplies the context: bank names the land at its edge here.',
+    skill: 'en.reading.bank-in-context',
+    exercise: {
+      sentence: 'After the rain, the river overflowed its bank.', target: 'bank',
+      question: 'What does bank mean in this sentence?',
+      hint: 'Look at what overflowed: the river.',
+      explanation: 'Here bank means the edge of the river. The water rose beyond it.'
+    },
+    choices: [choice('river-edge', 'The edge of a river.'), choice('financial-bank', 'A financial institution.')],
+    answerKey: 'river-edge'
+  }),
+  authoredCase({
+    id: 'en-left-direction', language: 'en', title: 'Find the direction',
+    text: 'At the next street, turn left.', target: 'left',
+    gloss: 'Toward the side opposite right.', cue: 'turn',
+    explanation: 'Turn introduces a direction. Left names the direction in this instruction.',
+    skill: 'en.reading.left-in-context',
+    exercise: {
+      sentence: 'Please use the door on the left.', target: 'left',
+      question: 'What does left mean here?',
+      hint: 'The phrase on the left tells you where the door is.',
+      explanation: 'Left names a side, opposite right. It does not describe someone departing.'
+    },
+    choices: [choice('departed', 'Went away.'), choice('direction', 'The side opposite right.')],
+    answerKey: 'direction'
+  }),
+  authoredCase({
+    id: 'ar-she-pronoun', language: 'ar', title: 'Follow the pronoun',
+    text: 'ليلى طبيبة. هي تعمل هنا.', target: 'هي',
+    gloss: 'She.', cue: 'ليلى',
+    explanation: 'هي is the feminine singular pronoun. It refers to Layla in this passage.',
+    skill: 'ar.reading.feminine-pronoun',
+    exercise: {
+      sentence: 'هذه أختي. هي تدرس العربية.', target: 'هي',
+      question: 'Which English pronoun matches هي here?',
+      hint: 'أختي means my sister.',
+      explanation: 'هي means she and refers to the sister introduced in the first sentence.'
+    },
+    choices: [choice('he', 'He.'), choice('she', 'She.')], answerKey: 'she'
+  }),
+  authoredCase({
+    id: 'ar-books-number', language: 'ar', title: 'Count the books',
+    text: 'على الطاولة ثلاثة كتب.', target: 'كتب',
+    gloss: 'Books.', cue: 'ثلاثة',
+    explanation: 'ثلاثة means three. In this phrase, كتب is the plural noun books.',
+    skill: 'ar.reading.books-number',
+    exercise: {
+      sentence: 'اشتريت خمسة كتب.', target: 'كتب',
+      question: 'Does كتب refer to one book or multiple books here?',
+      hint: 'خمسة means five.',
+      explanation: 'The sentence says five books were bought, so كتب refers to multiple books.'
+    },
+    choices: [choice('multiple', 'Multiple books.'), choice('one', 'One book.')], answerKey: 'multiple'
+  }),
+  authoredCase({
+    id: 'zh-two-volumes', language: 'zh', title: 'Read the quantity',
+    text: '我买了两本书。', target: '两本',
+    gloss: 'Two, counting books.', cue: '两 + 本',
+    explanation: '两 gives the number two; 本 is the measure word used with books in this phrase.',
+    skill: 'zh.reading.two-books',
+    exercise: {
+      sentence: '他借了两本词典。', target: '两本',
+      question: 'How many dictionaries did he borrow?',
+      hint: '两 supplies the number; 词典 means dictionary.',
+      explanation: '两 means two here. The sentence says he borrowed two dictionaries.'
+    },
+    choices: [choice('two', 'Two dictionaries.'), choice('one', 'One dictionary.')], answerKey: 'two'
+  }),
+  authoredCase({
+    id: 'zh-yesterday', language: 'zh', title: 'Place the event in time',
+    text: '我昨天去了图书馆。', target: '昨天',
+    gloss: 'Yesterday.', cue: '昨天',
+    explanation: '昨天 places the library visit on the day before today.',
+    skill: 'zh.reading.yesterday',
+    exercise: {
+      sentence: '昨天她在家看书。', target: '昨天',
+      question: 'When was she reading at home?',
+      hint: '昨天 is the time expression at the start of the sentence.',
+      explanation: '昨天 means yesterday. It places the reading on the day before today.'
+    },
+    choices: [choice('tomorrow', 'Tomorrow.'), choice('yesterday', 'Yesterday.')], answerKey: 'yesterday'
+  }),
+  authoredCase({
+    id: 'fr-tomorrow', language: 'fr', title: 'The next day',
+    text: 'Nous allons au marché demain.', target: 'demain',
+    gloss: 'Tomorrow.', cue: 'demain',
+    explanation: 'Demain places the trip to the market on the day after today.',
+    skill: 'fr.reading.tomorrow',
+    exercise: {
+      sentence: 'Le train part demain matin.', target: 'demain',
+      question: 'When does the train leave?',
+      hint: 'Matin means morning; demain tells you which day.',
+      explanation: 'Demain matin means tomorrow morning.'
+    },
+    choices: [choice('tomorrow', 'Tomorrow morning.'), choice('yesterday', 'Yesterday morning.')], answerKey: 'tomorrow'
+  }),
+  authoredCase({
+    id: 'fr-negation', language: 'fr', title: 'Notice the negative',
+    text: 'Paul ne boit pas de café.', target: 'ne boit pas',
+    gloss: 'Does not drink.', cue: 'ne … pas',
+    explanation: 'Ne and pas surround the verb here and make the statement negative.',
+    skill: 'fr.reading.ne-pas',
+    exercise: {
+      sentence: 'Léa ne mange pas de viande.', target: 'ne mange pas',
+      question: 'What does this sentence say about Léa?',
+      hint: 'The verb mange is between ne and pas.',
+      explanation: 'Ne mange pas means does not eat. The sentence says Léa does not eat meat.'
+    },
+    choices: [choice('eats', 'She eats meat.'), choice('not-eats', 'She does not eat meat.')], answerKey: 'not-eats'
+  }),
+  {
+    id: 'ru-poor-folk-books', language: 'ru', title: 'Dostoevsky · Poor Folk',
+    source: LEGACY_SOURCE,
+    passage: { before: '…ничего не читала, ни одной ', target: 'книги', after: '…' },
+    gloss: '“not a single book”', cue: 'ни одной',
+    explanation: 'These surrounding words supply the clue. Here книги is genitive singular. The same spelling can mean plural “books” in another sentence.',
+    sourceLabel: 'Authentic excerpt from Poor Folk. Authored reading check and explanations; independent language review pending.',
+    sourceUrl: 'https://rvb.ru/dostoevski/01text/vol1/01.htm',
+    item: LEGACY_ITEM,
+    exercise: {
+      sentence: 'Книги лежали на столе.', target: 'Книги',
+      question: 'What does книги mean here?',
+      hint: 'Look at лежали. This verb is plural.',
+      explanation: 'The books are the subject: “The books lay on the table.” Книги is plural here.'
+    }
+  },
+  authoredCase({
+    id: 'ru-tomorrow', language: 'ru', title: 'Read the time word',
+    text: 'Мы вернёмся завтра.', target: 'завтра',
+    gloss: 'Tomorrow.', cue: 'завтра',
+    explanation: 'Завтра says the return will happen on the day after today.',
+    skill: 'ru.reading.tomorrow',
+    exercise: {
+      sentence: 'Завтра Анна поедет в город.', target: 'Завтра',
+      question: 'When will Anna go to the city?',
+      hint: 'Завтра is the time word at the start of the sentence.',
+      explanation: 'Завтра means tomorrow. Anna will go to the city tomorrow.'
+    },
+    choices: [choice('today', 'Today.'), choice('tomorrow', 'Tomorrow.')], answerKey: 'tomorrow'
+  }),
+  authoredCase({
+    id: 'es-letter', language: 'es', title: 'Choose the contextual meaning',
+    text: 'Marta recibió una carta de su hermana.', target: 'carta',
+    gloss: 'A letter.', cue: 'recibió … de su hermana',
+    explanation: 'Marta received it from her sister. Carta means a letter in this context.',
+    skill: 'es.reading.carta-in-context',
+    exercise: {
+      sentence: 'El cartero entregó una carta para Luis.', target: 'carta',
+      question: 'What did the mail carrier deliver for Luis?',
+      hint: 'Cartero means mail carrier; entregó means delivered.',
+      explanation: 'Here carta means a letter delivered by the mail carrier.'
+    },
+    choices: [choice('letter', 'A letter.'), choice('menu', 'A restaurant menu.')], answerKey: 'letter'
+  }),
+  authoredCase({
+    id: 'es-no-hay', language: 'es', title: 'What is missing?',
+    text: 'No hay pan en la cocina.', target: 'No hay',
+    gloss: 'There is no.', cue: 'No + hay',
+    explanation: 'Hay introduces what is present. No makes this statement negative: there is no bread.',
+    skill: 'es.reading.no-hay',
+    exercise: {
+      sentence: 'No hay leche en la nevera.', target: 'No hay',
+      question: 'What does the sentence say about the milk?',
+      hint: 'Leche means milk; no hay says it is absent.',
+      explanation: 'There is no milk in the refrigerator.'
+    },
+    choices: [choice('present', 'There is milk in the refrigerator.'), choice('absent', 'There is no milk in the refrigerator.')], answerKey: 'absent'
+  }),
+  authoredCase({
+    id: 'tr-yesterday', language: 'tr', title: 'Find the day',
+    text: 'Dün parka gittim.', target: 'Dün',
+    gloss: 'Yesterday.', cue: 'Dün',
+    explanation: 'Dün places the trip to the park on the day before today.',
+    skill: 'tr.reading.yesterday',
+    exercise: {
+      sentence: 'Dün Ayşe kitap okudu.', target: 'Dün',
+      question: 'When did Ayşe read?',
+      hint: 'Dün supplies the time at the start of the sentence.',
+      explanation: 'Dün means yesterday. Ayşe read yesterday.'
+    },
+    choices: [choice('tomorrow', 'Tomorrow.'), choice('yesterday', 'Yesterday.')], answerKey: 'yesterday'
+  }),
+  authoredCase({
+    id: 'tr-three', language: 'tr', title: 'The number gives the quantity',
+    text: 'Masada üç kitap var.', target: 'üç kitap',
+    gloss: 'Three books.', cue: 'üç',
+    explanation: 'Üç means three. The numeral gives the quantity even though kitap has no plural suffix here.',
+    skill: 'tr.reading.three-objects',
+    exercise: {
+      sentence: 'Çantada üç defter var.', target: 'üç defter',
+      question: 'How many notebooks are in the bag?',
+      hint: 'Üç gives the number; defter means notebook.',
+      explanation: 'Üç defter means three notebooks.'
+    },
+    choices: [choice('three', 'Three notebooks.'), choice('one', 'One notebook.')], answerKey: 'three'
+  }),
+  authoredCase({
+    id: 'de-without', language: 'de', title: 'One word changes the relation',
+    text: 'Ich trinke Tee ohne Zucker.', target: 'ohne',
+    gloss: 'Without.', cue: 'ohne Zucker',
+    explanation: 'Ohne Zucker means without sugar. Ohne marks what is absent.',
+    skill: 'de.reading.ohne',
+    exercise: {
+      sentence: 'Er geht ohne Jacke nach draußen.', target: 'ohne',
+      question: 'How does he go outside?',
+      hint: 'Jacke means jacket; ohne says it is absent.',
+      explanation: 'Ohne Jacke means without a jacket.'
+    },
+    choices: [choice('with-jacket', 'With a jacket.'), choice('without-jacket', 'Without a jacket.')], answerKey: 'without-jacket'
+  }),
+  authoredCase({
+    id: 'de-tomorrow', language: 'de', title: 'When does it happen?',
+    text: 'Morgen besuchen wir das Museum.', target: 'Morgen',
+    gloss: 'Tomorrow.', cue: 'Morgen besuchen wir',
+    explanation: 'Morgen is a time adverb here. It places the museum visit on the day after today.',
+    skill: 'de.reading.tomorrow',
+    exercise: {
+      sentence: 'Der Kurs beginnt morgen.', target: 'morgen',
+      question: 'When does the course begin?',
+      hint: 'Morgen supplies the time for beginnt, begins.',
+      explanation: 'Morgen means tomorrow in this sentence.'
+    },
+    choices: [choice('tomorrow', 'Tomorrow.'), choice('yesterday', 'Yesterday.')], answerKey: 'tomorrow'
+  }),
+  authoredCase({
+    id: 'ko-two-books', language: 'ko', title: 'Count with the book counter',
+    text: '가방에 책이 두 권 있어요.', target: '두 권',
+    gloss: 'Two books, counted as volumes.', cue: '두 + 권',
+    explanation: '두 gives the number two. 권 is the counter used for books in this sentence.',
+    skill: 'ko.reading.two-books',
+    exercise: {
+      sentence: '저는 책을 두 권 빌렸어요.', target: '두 권',
+      question: 'How many books did the speaker borrow?',
+      hint: '두 gives the number; 권 counts the books.',
+      explanation: '두 권 means two volumes. The speaker borrowed two books.'
+    },
+    choices: [choice('one', 'One book.'), choice('two', 'Two books.')], answerKey: 'two'
+  }),
+  authoredCase({
+    id: 'ko-yesterday', language: 'ko', title: 'Locate the event in time',
+    text: '어제 친구를 만났어요.', target: '어제',
+    gloss: 'Yesterday.', cue: '어제',
+    explanation: '어제 places the meeting with a friend on the day before today.',
+    skill: 'ko.reading.yesterday',
+    exercise: {
+      sentence: '어제 비가 왔어요.', target: '어제',
+      question: 'When did it rain?',
+      hint: '어제 is the time word at the start of the sentence.',
+      explanation: '어제 means yesterday. It rained yesterday.'
+    },
+    choices: [choice('yesterday', 'Yesterday.'), choice('tomorrow', 'Tomorrow.')], answerKey: 'yesterday'
+  }),
+  authoredCase({
+    id: 'ja-yesterday', language: 'ja', title: 'Read the time expression',
+    text: '昨日、図書館に行きました。', target: '昨日',
+    gloss: 'Yesterday.', cue: '昨日',
+    explanation: '昨日 places the library visit on the day before today.',
+    skill: 'ja.reading.yesterday',
+    exercise: {
+      sentence: '昨日、友だちと映画を見ました。', target: '昨日',
+      question: 'When did the speaker watch a film with a friend?',
+      hint: '昨日 supplies the time for the sentence.',
+      explanation: '昨日 means yesterday. The film was watched yesterday.'
+    },
+    choices: [choice('yesterday', 'Yesterday.'), choice('tomorrow', 'Tomorrow.')], answerKey: 'yesterday'
+  }),
+  authoredCase({
+    id: 'ja-three-books', language: 'ja', title: 'Read a book quantity',
+    text: '机の上に本が三冊あります。', target: '三冊',
+    gloss: 'Three books, counted as volumes.', cue: '三 + 冊',
+    explanation: '三 gives the number three. 冊 is the counter used for books here.',
+    skill: 'ja.reading.three-books',
+    exercise: {
+      sentence: '本を三冊借りました。', target: '三冊',
+      question: 'How many books were borrowed?',
+      hint: '三 gives the number; 冊 counts the books.',
+      explanation: '三冊 means three volumes. Three books were borrowed.'
+    },
+    choices: [choice('one', 'One book.'), choice('three', 'Three books.')], answerKey: 'three'
+  }),
+  authoredCase({
+    id: 'it-negation', language: 'it', title: 'Read the negative statement',
+    text: 'Non bevo caffè.', target: 'Non bevo',
+    gloss: 'I do not drink.', cue: 'Non',
+    explanation: 'Non before bevo makes the statement negative: I do not drink coffee.',
+    skill: 'it.reading.non',
+    exercise: {
+      sentence: 'Non mangio carne.', target: 'Non mangio',
+      question: 'What does the speaker say?',
+      hint: 'Non makes the statement negative; carne means meat.',
+      explanation: 'Non mangio carne means I do not eat meat.'
+    },
+    choices: [choice('not-eat', 'I do not eat meat.'), choice('eat', 'I eat meat.')], answerKey: 'not-eat'
+  }),
+  authoredCase({
+    id: 'it-tomorrow', language: 'it', title: 'Read the next-day plan',
+    text: 'Partiamo domani.', target: 'domani',
+    gloss: 'Tomorrow.', cue: 'domani',
+    explanation: 'Domani places the departure on the day after today.',
+    skill: 'it.reading.tomorrow',
+    exercise: {
+      sentence: 'Il negozio apre domani.', target: 'domani',
+      question: 'When does the shop open?',
+      hint: 'Domani gives the day when the shop opens.',
+      explanation: 'Domani means tomorrow. The shop opens tomorrow.'
+    },
+    choices: [choice('yesterday', 'Yesterday.'), choice('tomorrow', 'Tomorrow.')], answerKey: 'tomorrow'
+  }),
+  authoredCase({
+    id: 'pt-three', language: 'pt', title: 'Read a quantity',
+    text: 'Ela comprou três livros.', target: 'três livros',
+    gloss: 'Three books.', cue: 'três',
+    explanation: 'Três means three. Livros is the plural noun books.',
+    skill: 'pt.reading.three-objects',
+    exercise: {
+      sentence: 'Há três cadeiras na sala.', target: 'três cadeiras',
+      question: 'How many chairs are in the room?',
+      hint: 'Três gives the number; cadeiras means chairs.',
+      explanation: 'Três cadeiras means three chairs.'
+    },
+    choices: [choice('one', 'One chair.'), choice('three', 'Three chairs.')], answerKey: 'three'
+  }),
+  authoredCase({
+    id: 'pt-negation', language: 'pt', title: 'Follow the negative word',
+    text: 'Eu não bebo café.', target: 'não bebo',
+    gloss: 'Do not drink.', cue: 'não',
+    explanation: 'Não makes the statement negative: the speaker does not drink coffee.',
+    skill: 'pt.reading.nao',
+    exercise: {
+      sentence: 'Ela não come carne.', target: 'não come',
+      question: 'What does the sentence say about her?',
+      hint: 'Não makes the statement negative; carne means meat.',
+      explanation: 'Não come carne means does not eat meat.'
+    },
+    choices: [choice('not-eat', 'She does not eat meat.'), choice('eat', 'She eats meat.')], answerKey: 'not-eat'
+  })
+]);
+
+const SOURCE_FIELDS = ['language', 'sourceId', 'revision', 'anchor'];
+const ID_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._:-]*$/;
+const RESERVED_IDS = new Set(['__proto__', 'prototype', 'constructor']);
+const nonempty = value => typeof value === 'string' && value.trim().length > 0;
+const safeId = value => nonempty(value) && ID_PATTERN.test(value) && !RESERVED_IDS.has(value);
+const sameSource = (a, b) => SOURCE_FIELDS.every(key => a?.[key] === b?.[key]);
+const sourceIdentity = source => JSON.stringify(SOURCE_FIELDS.map(key => source[key]));
+const occurrences = (text, target) => target ? text.split(target).length - 1 : 0;
+const normalized = text => text.normalize('NFC').replace(/\s+/gu, ' ').trim();
+
+/**
+ * Validate coverage and the bindings that let a response return to one occurrence.
+ * A new registry language without a case is an error, never implicit coverage.
+ * This checks the explicit standalone catalog only; it is not linguistic review.
+ */
+function assertCatalogCoverage(registry = LANGUAGE_REGISTRY, cases = CASES) {
+  const fail = message => { throw new Error(`Catalog validation: ${message}`); };
+  if (!Array.isArray(registry) || registry.length === 0) fail('registry must be a nonempty array');
+  if (!Array.isArray(cases) || cases.length === 0) fail('cases must be a nonempty array');
+  const languages = new Map();
+  for (const language of registry) {
+    if (!language || !safeId(language.id)) fail('invalid registry language id');
+    if (languages.has(language.id)) fail(`duplicate registry language ${language.id}`);
+    if (!nonempty(language.name) || !nonempty(language.nativeName)) fail(`missing language label for ${language.id}`);
+    if (!['ltr', 'rtl'].includes(language.dir)) fail(`invalid direction for ${language.id}`);
+    languages.set(language.id, 0);
+  }
+  const caseIds = new Set();
+  const sourceIds = new Set();
+  const itemIds = new Set();
+  for (const entry of cases) {
+    if (!entry || !safeId(entry.id)) fail('invalid case id');
+    if (caseIds.has(entry.id)) fail(`duplicate case identity ${entry.id}`);
+    caseIds.add(entry.id);
+    if (!languages.has(entry.language)) fail(`unregistered language for ${entry.id}`);
+    languages.set(entry.language, languages.get(entry.language) + 1);
+    for (const field of ['title', 'gloss', 'cue', 'explanation', 'sourceLabel']) {
+      if (!nonempty(entry[field])) fail(`missing ${field} for ${entry.id}`);
+    }
+    if (!entry.source || !SOURCE_FIELDS.every(field => safeId(entry.source[field]))) {
+      fail(`invalid source binding or anchor for ${entry.id}`);
+    }
+    if (entry.source.language !== entry.language) fail(`source language mismatch for ${entry.id}`);
+    const sourceId = sourceIdentity(entry.source);
+    if (sourceIds.has(sourceId)) fail(`duplicate source identity for ${entry.id}`);
+    sourceIds.add(sourceId);
+    if (entry.sourceUrl !== undefined) {
+      let url;
+      try { url = new URL(entry.sourceUrl); } catch { fail(`invalid source URL for ${entry.id}`); }
+      if (!['https:', 'http:'].includes(url.protocol)) fail(`invalid source URL protocol for ${entry.id}`);
+    }
+    const passage = entry.passage;
+    if (!passage || typeof passage.before !== 'string' || typeof passage.after !== 'string' || !nonempty(passage.target)) {
+      fail(`invalid passage span for ${entry.id}`);
+    }
+    const text = passage.before + passage.target + passage.after;
+    if (occurrences(text, passage.target) !== 1) fail(`ambiguous passage target for ${entry.id}`);
+    const exercise = entry.exercise;
+    if (!exercise || !['sentence', 'target', 'question', 'hint', 'explanation'].every(field => nonempty(exercise[field]))) {
+      fail(`invalid exercise content for ${entry.id}`);
+    }
+    if (occurrences(exercise.sentence, exercise.target) !== 1) fail(`missing or ambiguous exercise target for ${entry.id}`);
+    if (normalized(exercise.sentence) === normalized(text)) fail(`exercise must use a different sentence for ${entry.id}`);
+    const item = entry.item;
+    if (!item || !safeId(item.id) || !safeId(item.revision)) fail(`invalid item identity for ${entry.id}`);
+    const itemId = JSON.stringify([item.id, item.revision]);
+    if (itemIds.has(itemId)) fail(`duplicate item identity for ${entry.id}`);
+    itemIds.add(itemId);
+    if (!sameSource(item.source, entry.source)) fail(`item source binding mismatch for ${entry.id}`);
+    if (item.modality !== 'reading' || item.authored !== true) fail(`item must be an authored reading check for ${entry.id}`);
+    if (!nonempty(item.skill) || !nonempty(item.prompt)) fail(`missing item skill or prompt for ${entry.id}`);
+    if (!item.prompt.includes(exercise.sentence) || !item.prompt.includes(exercise.question)) {
+      fail(`item prompt must bind the displayed sentence and question for ${entry.id}`);
+    }
+    if (!Array.isArray(item.choices) || item.choices.length < 2 || item.choices.length > 3) {
+      fail(`item must have two or three choices for ${entry.id}`);
+    }
+    const choiceIds = new Set();
+    const choiceLabels = new Set();
+    for (const answer of item.choices) {
+      if (!answer || !safeId(answer.id) || !nonempty(answer.label)) fail(`invalid choice for ${entry.id}`);
+      if (choiceIds.has(answer.id)) fail(`duplicate choice key for ${entry.id}`);
+      if (choiceLabels.has(normalized(answer.label))) fail(`duplicate choice label for ${entry.id}`);
+      choiceIds.add(answer.id);
+      choiceLabels.add(normalized(answer.label));
+    }
+    if (!choiceIds.has(item.answerKey)) fail(`answer key does not identify one choice for ${entry.id}`);
+  }
+  const missing = [...languages].filter(([, count]) => count === 0).map(([id]) => id);
+  if (missing.length) fail(`missing fixtures for registry languages: ${missing.join(', ')}`);
+  return {
+    version: CATALOG_VERSION,
+    scope: 'standalone-explicit-language-registry',
+    languages: languages.size,
+    cases: cases.length,
+    perLanguage: Object.fromEntries(languages)
+  };
+}
+
+// Stop early if an edited catalog cannot safely bind its visible checks.
+assertCatalogCoverage();
+
+return {CATALOG_VERSION,LANGUAGE_REGISTRY,CASES,assertCatalogCoverage};
+})();
+const Session=(()=>{
+const {createState,applyEvent,deriveView,getNextPractice}=Engine;
+/** Local, dependency-free event replay. Imported derived state is never accepted. */
+
+const FORMAT='nabu-local-session';
+const VERSION=1;
+const DEFAULT_MAX_BYTES=1_000_000;
+const HARD_MAX_BYTES=4_000_000;
+const MAX_EVENTS=1000;
+const RECOVERY_BYTE_RESERVE=2048;
+const MAX_SCHEDULE=366*86400000;
+const FORBIDDEN=new Set(['__proto__','prototype','constructor']);
+const BASE=['id','type','at'];
+const FIELDS={
+  source_opened:['source'], help_opened:['source','attemptId','kind'], save:['source','saved'],
+  practice_added:['item','dueAt'], practice_removed:['item'], practice_offered:['item'],
+  practice_opened:['item','attemptId'], practice_answered:['item','attemptId','response','responseState'],
+  practice_skipped:['attemptId','item'], practice_abandoned:['attemptId','item'], return_to_source:['attemptId','source'],
+  reminder_opt_in:['enabled','quietStartMinute','quietEndMinute'], reminder_snooze:['until'],
+  reminder_dismiss:[], reminder_presented:['minuteOfDay']
+};
+const SOURCE_FIELDS=['language','sourceId','revision','anchor'];
+const ITEM_FIELDS=['id','revision','source','modality','skill','prompt','choices','answerKey','authored','dataLabel'];
+const CONFIG_FIELDS=['now','timeZone','practiceCooldownMs','skipCooldownMs','offerCooldownMs','reminderCooldownMs'];
+const own=(value,key)=>Object.prototype.hasOwnProperty.call(value,key);
+const clone=value=>JSON.parse(JSON.stringify(value));
+const canonical=value=>Array.isArray(value)?value.map(canonical):value&&typeof value==='object'?Object.fromEntries(Object.keys(value).sort().map(key=>[key,canonical(value[key])])):value;
+const record=value=>value!==null && typeof value==='object' && !Array.isArray(value);
+const integer=value=>Number.isSafeInteger(value) && value>=0;
+const nonempty=(value,max=512)=>typeof value==='string' && value.trim().length>0 && value.length<=max;
+const sid=s=>JSON.stringify(SOURCE_FIELDS.map(key=>s[key]));
+const iid=i=>JSON.stringify([i.id,i.revision,i.modality,sid(i.source)]);
+const recoveryRecord=entry=>entry?.status==='applied'&&entry.reason===null&&entry.event?.type==='practice_abandoned'&&typeof entry.event.id==='string'&&entry.event.id.startsWith('recovery-abandon-');
+const withinEventLimit=events=>events.length<=MAX_EVENTS||(events.length===MAX_EVENTS+1&&recoveryRecord(events.at(-1)));
+function hasInterruptedAttempt(records){
+  let active=null;
+  for(const entry of records){if(entry.status!=='applied')continue;const event=entry.event;
+    if(event.type==='practice_opened')active=event.attemptId;
+    else if(['practice_answered','practice_skipped','practice_abandoned'].includes(event.type)&&event.attemptId===active)active=null;
+    else if(event.type==='return_to_source'&&active!==null)active=null;
+  }
+  return active!==null;
+}
+function fail(code,message,index) { const error=new Error(message);error.code=code;if(index!==undefined)error.eventIndex=index;throw error; }
+function exactKeys(value,allowed,required=[],code='invalid_shape') {
+  if(!record(value))fail(code,'A plain record is required.');
+  for(const key of Object.keys(value))if(!allowed.includes(key))fail('unexpected_field',`Unexpected field: ${key}.`);
+  for(const key of required)if(!own(value,key))fail(code,`Required field is missing: ${key}.`);
+}
+function safeTree(value) {
+  const stack=[{value,depth:0}];let nodes=0;
+  while(stack.length){
+    const {value:v,depth}=stack.pop();if(++nodes>40000||depth>24)fail('structure_limit','Input structure exceeds the bounded replay format.');
+    if(v===null||typeof v==='boolean')continue;
+    if(typeof v==='string'){if(v.length>20000)fail('string_limit','An input string is too long.');continue;}
+    if(typeof v==='number'){if(!Number.isFinite(v))fail('nonfinite_value','Nonfinite values are not accepted.');continue;}
+    if(typeof v!=='object')fail('unsupported_value','Only JSON data is accepted.');
+    const proto=Object.getPrototypeOf(v);
+    if(Array.isArray(v)){if(proto!==Array.prototype)fail('unsafe_prototype','Custom array prototypes are not accepted.');if(v.length>5000)fail('structure_limit','An input array is too long.');}
+    else if(proto!==Object.prototype&&proto!==null)fail('unsafe_prototype','Custom object prototypes are not accepted.');
+    const descriptors=Object.getOwnPropertyDescriptors(v);
+    for(const key of Reflect.ownKeys(descriptors)){
+      if(typeof key!=='string')fail('unsafe_field','Symbol keys are not accepted.');
+      if(FORBIDDEN.has(key))fail('unsafe_field','Prototype-related fields are not accepted.');
+      const d=descriptors[key];if(!own(d,'value'))fail('unsafe_accessor','Accessor properties are not accepted.');
+      if(Array.isArray(v)&&key==='length')continue;
+      if(Array.isArray(v)&&!/^(0|[1-9][0-9]*)$/.test(key))fail('unexpected_field','Arrays may contain only indexed values.');
+      stack.push({value:d.value,depth:depth+1});
+    }
+    if(Array.isArray(v)&&Object.keys(v).length!==v.length)fail('invalid_shape','Sparse arrays are not accepted.');
+  }
+}
+function parseBounded(input,maxBytes){
+  const limit=maxBytes===undefined?DEFAULT_MAX_BYTES:maxBytes;
+  if(!Number.isSafeInteger(limit)||limit<1||limit>HARD_MAX_BYTES)fail('invalid_limit','maxBytes must be between 1 and 4,000,000.');
+  let value=input;
+  if(typeof input==='string'){
+    if(input.length>limit||new TextEncoder().encode(input).length>limit)fail('input_too_large','The session exceeds the import byte limit.');
+    try{value=JSON.parse(input);}catch{fail('invalid_json','The session is not valid JSON.');}
+  }
+  safeTree(value);
+  const json=JSON.stringify(value);
+  if(new TextEncoder().encode(json).length>limit)fail('input_too_large','The session exceeds the import byte limit.');
+  return clone(value);
+}
+function validateSource(source,complete=true){
+  exactKeys(source,SOURCE_FIELDS,complete?SOURCE_FIELDS:[],'invalid_source_shape');
+  for(const key of Object.keys(source))if(typeof source[key]!=='string'||source[key].length>1024)fail('invalid_source_shape','Source binding fields must be bounded strings.');
+  return SOURCE_FIELDS.every(key=>nonempty(source[key],1024));
+}
+function validateItemShape(item,complete=false){
+  exactKeys(item,ITEM_FIELDS,complete?['id','revision','source','modality','skill','prompt','choices','answerKey','authored']:[],'invalid_item_shape');
+  for(const key of ['id','revision','modality','skill','prompt','dataLabel'])if(own(item,key)&&(typeof item[key]!=='string'||item[key].length>(key==='prompt'?4000:1024)))fail('invalid_item_shape','Item text must be a bounded string.');
+  if(own(item,'source'))validateSource(item.source,false);
+  if(own(item,'authored')&&typeof item.authored!=='boolean')fail('invalid_item_shape','authored must be a boolean.');
+  if(own(item,'answerKey')&&item.answerKey!==null&&typeof item.answerKey!=='string')fail('invalid_item_shape','answerKey must be a choice ID or null.');
+  if(own(item,'choices')){
+    if(!Array.isArray(item.choices)||item.choices.length>20)fail('invalid_item_shape','Choice count exceeds the limit.');
+    for(const choice of item.choices){exactKeys(choice,['id','label'],['id','label'],'invalid_item_shape');if(typeof choice.id!=='string'||typeof choice.label!=='string'||choice.id.length>128||choice.label.length>1024)fail('invalid_item_shape','Choice fields must be bounded strings.');}
+  }
+}
+function buildCatalog(catalog){
+  safeTree(catalog);exactKeys(catalog,['version','sources','items'],['version','sources','items'],'invalid_catalog');
+  if(!nonempty(catalog.version,128)||!Array.isArray(catalog.sources)||!Array.isArray(catalog.items)||catalog.sources.length>100||catalog.items.length>500)fail('invalid_catalog','The authored catalog is invalid or too large.');
+  const sources=new Map(),items=new Map();
+  for(const entry of catalog.sources){
+    exactKeys(entry,['binding','text'],['binding','text'],'invalid_catalog');
+    if(!validateSource(entry.binding)||!nonempty(entry.text,20000))fail('invalid_catalog','A catalog source needs an exact binding and text.');
+    const key=sid(entry.binding);if(sources.has(key))fail('invalid_catalog','Duplicate source bindings are not accepted.');sources.set(key,clone(entry));
+  }
+  for(const original of catalog.items){
+    validateItemShape(original,true);const item=clone(original);
+    if(!nonempty(item.id,128)||!nonempty(item.revision,128)||!nonempty(item.modality,64)||!nonempty(item.skill,256)||!nonempty(item.prompt,4000)||item.authored!==true||!validateSource(item.source)||!sources.has(sid(item.source)))fail('invalid_catalog','Catalog items must be authored and bound to a catalog source.');
+    if(item.choices.length<2||new Set(item.choices.map(x=>x.id)).size!==item.choices.length||item.choices.some(x=>!nonempty(x.id,128)||!nonempty(x.label,1024)||x.id==='unsure')||(item.answerKey!==null&&!item.choices.some(x=>x.id===item.answerKey)))fail('invalid_catalog','Catalog choices or answer key are invalid.');
+    item.dataLabel=item.dataLabel??'Authored fixture; no human outcome';
+    const key=iid(item);if(items.has(key))fail('invalid_catalog','Duplicate item bindings are not accepted.');items.set(key,item);
+  }
+  return {version:catalog.version,sources,items};
+}
+function validateConfig(config,now,exportedAt){
+  exactKeys(config,CONFIG_FIELDS,[],'invalid_config');
+  if(own(config,'now')&&(!integer(config.now)||config.now>now||config.now>exportedAt))fail('invalid_config','Session start time is invalid.');
+  for(const key of CONFIG_FIELDS.filter(k=>k.endsWith('Ms')))if(own(config,key)&&(!integer(config[key])||config[key]>MAX_SCHEDULE))fail('invalid_config','A configured interval is invalid.');
+  if(own(config,'timeZone')){
+    if(!nonempty(config.timeZone,128))fail('invalid_config','The time zone is invalid.');
+    try{new Intl.DateTimeFormat('en-US',{timeZone:config.timeZone}).format(0);}catch{fail('invalid_config','The time zone is unavailable.');}
+  }
+}
+function eventCatalogViolations(event,catalog){
+  const violations=[];
+  if(own(event,'source')){
+    if(!validateSource(event.source,false)||!catalog.sources.has(sid(event.source)))violations.push('catalog_source_mismatch');
+  }
+  if(own(event,'item')){
+    const item=event.item;validateItemShape(item,false);
+    const complete=nonempty(item.id,128)&&nonempty(item.revision,128)&&nonempty(item.modality,64)&&item.source&&validateSource(item.source,false);
+    const known=complete?catalog.items.get(iid(item)):null;
+    if(!known)violations.push('catalog_item_mismatch');
+    else for(const key of Object.keys(item))if(JSON.stringify(canonical(item[key]))!==JSON.stringify(canonical(known[key]))){violations.push('catalog_item_content_mismatch');break;}
+  }
+  return violations;
+}
+function validateEventRecord(entry,index,catalog,now,exportedAt){
+  exactKeys(entry,['event','status','reason'],['event','status','reason'],'invalid_event_record');
+  if(!['applied','rejected'].includes(entry.status)||(entry.status==='applied'&&entry.reason!==null)||(entry.status==='rejected'&&!nonempty(entry.reason,128)))fail('invalid_event_record','Every record needs its original applied/rejected outcome.',index);
+  const event=entry.event;
+  if(!record(event)||!nonempty(event.type,64)||!own(FIELDS,event.type))fail('unsupported_event_type','This event type is not supported.',index);
+  exactKeys(event,[...BASE,...FIELDS[event.type]],BASE,'invalid_event_shape');
+  if(!nonempty(event.id,256)||FORBIDDEN.has(event.id))fail('invalid_event_id','Event IDs must be bounded nonempty strings.',index);
+  if(!integer(event.at))fail('invalid_event_time','Event timestamps must be nonnegative safe integer milliseconds.',index);
+  if(event.at>now||event.at>exportedAt)fail('future_event_time','A recorded event is in the future.',index);
+  if(own(event,'attemptId')&&(!nonempty(event.attemptId,256)||FORBIDDEN.has(event.attemptId)))fail('invalid_attempt_id','Attempt IDs must be bounded strings.',index);
+  if(own(event,'kind')&&!nonempty(event.kind,128))fail('invalid_event_shape','Help kind is invalid.',index);
+  for(const key of ['saved','enabled'])if(own(event,key)&&typeof event[key]!=='boolean')fail('invalid_event_shape','Boolean event fields must be booleans.',index);
+  for(const key of ['dueAt','until'])if(own(event,key)&&(!integer(event[key])||event[key]>now+MAX_SCHEDULE))fail('invalid_schedule_time','A scheduled time is invalid or exceeds one year.',index);
+  for(const key of ['quietStartMinute','quietEndMinute','minuteOfDay'])if(own(event,key)&&(!Number.isInteger(event[key])||event[key]<0||event[key]>=1440))fail('invalid_event_shape','Local minutes must be from 0 through 1439.',index);
+  if(own(event,'response')&&event.response!==null&&(typeof event.response!=='string'||event.response.length>1024))fail('invalid_event_shape','A response must be a bounded choice ID or null.',index);
+  if(own(event,'responseState')&&!['uncertain','attempted','missing'].includes(event.responseState))fail('invalid_event_shape','Response status is not supported.',index);
+  const violations=eventCatalogViolations(event,catalog);
+  // Rejected mismatch records may survive only as rejected evidence of a failed action.
+  // The subsequent replay must reproduce the exact rejection without mutating state.
+  if(entry.status==='applied'&&violations.length)fail(violations[0],'An applied event does not match the authored catalog.',index);
+  return violations;
+}
+
+/** Use state.eventLog. The exporter includes event outcomes, never derived state. */
+function createSessionEnvelope({events,catalogVersion,config={},sessionId='local-session',exportedAt=Date.now()}={}){
+  if(!Array.isArray(events)||events.length>MAX_EVENTS+1)fail('event_count_limit','At most 1,000 events plus one recorded recovery may be exported.');
+  if(!nonempty(catalogVersion,128)||!nonempty(sessionId,256)||!integer(exportedAt))fail('invalid_export_metadata','Export metadata is invalid.');
+  safeTree(events);safeTree(config);
+  if(!withinEventLimit(events))fail('event_count_limit','At most 1,000 events plus one recorded recovery may be exported.');
+  const records=events.map((entry,index)=>{
+    exactKeys(entry,['id','type','at','event','status','reason'],['event','status','reason'],'invalid_event_record');
+    if(own(entry,'id')&&entry.id!==entry.event.id||own(entry,'type')&&entry.type!==entry.event.type||own(entry,'at')&&entry.at!==entry.event.at)fail('event_record_mismatch','Outer event metadata conflicts with its event.',index);
+    return {event:clone(entry.event),status:entry.status,reason:entry.reason};
+  });
+  const envelope={format:FORMAT,version:VERSION,catalogVersion,sessionId,exportedAt,config:clone(config),events:records};
+  // A current export must remain exportable after recording interruption recovery.
+  return parseBounded(envelope,hasInterruptedAttempt(records)?DEFAULT_MAX_BYTES-RECOVERY_BYTE_RESERVE:DEFAULT_MAX_BYTES);
+}
+
+/** Transactional replay: failure never returns or adopts a partial state. */
+function restoreSessionEnvelope(input,{catalog,now,maxBytes}={}){
+  const report={format:FORMAT,version:VERSION,derivedStateTrusted:false,authenticity:'not_verified',origin:'imported_local_event_log',
+    importedEvents:0,replayedApplied:0,replayedRejected:0,retainedCatalogRejections:0,recoveryEvents:[],returnSourceResolvable:false};
+  try{
+    if(!integer(now))fail('restore_time_required','Supply the actual restore time as integer milliseconds.');
+    const envelope=parseBounded(input,maxBytes);
+    exactKeys(envelope,['format','version','catalogVersion','sessionId','exportedAt','config','events'],['format','version','catalogVersion','sessionId','exportedAt','config','events'],'invalid_envelope');
+    if(envelope.format!==FORMAT)fail('unsupported_format','This is not a Nabu session envelope.');
+    if(envelope.version!==VERSION)fail('unsupported_version','This session version is not supported.');
+    if(!nonempty(envelope.catalogVersion,128)||!nonempty(envelope.sessionId,256))fail('invalid_envelope','Session metadata is invalid.');
+    if(!integer(envelope.exportedAt)||envelope.exportedAt>now)fail('future_export_time','Export time is invalid or in the future.');
+    const bound=buildCatalog(catalog);
+    if(bound.version!==envelope.catalogVersion)fail('catalog_version_mismatch','The session belongs to a different authored catalog.');
+    validateConfig(envelope.config,now,envelope.exportedAt);
+    if(!Array.isArray(envelope.events)||!withinEventLimit(envelope.events))fail('event_count_limit','At most 1,000 events plus one recorded recovery may be imported.');
+    const ids=new Set();
+    const violations=envelope.events.map((entry,index)=>{
+      const mismatch=validateEventRecord(entry,index,bound,now,envelope.exportedAt);
+      if(ids.has(entry.event.id))fail('duplicate_event_id','Duplicate or conflicting event IDs are not accepted.',index);
+      ids.add(entry.event.id);return mismatch;
+    });
+    let state=createState(envelope.config);
+    for(const [index,entry] of envelope.events.entries()){
+      const replayed=applyEvent(state,entry.event);const outcome=replayed.eventLog.at(-1);
+      if(outcome.status!==entry.status||outcome.reason!==entry.reason)fail('replay_outcome_mismatch','A recorded event outcome did not reproduce.',index);
+      if(violations[index].length&&outcome.status!=='rejected')fail('catalog_rejection_failed','A catalog mismatch was not rejected during replay.',index);
+      state=replayed;report.importedEvents++;
+      if(outcome.status==='applied')report.replayedApplied++;else report.replayedRejected++;
+      if(violations[index].length)report.retainedCatalogRejections++;
+    }
+    if(state.activeAttemptId){
+      let suffix=0;let id;
+      do{id=`recovery-abandon-${now}-${suffix++}`;}while(ids.has(id));
+      const event={id,type:'practice_abandoned',at:now,attemptId:state.activeAttemptId};
+      const recovered=applyEvent(state,event);const outcome=recovered.eventLog.at(-1);
+      if(outcome.status!=='applied')fail('recovery_failed','The interrupted attempt could not be recorded as abandoned.');
+      state=recovered;report.recoveryEvents.push({eventId:id,type:event.type,attemptId:event.attemptId,at:now,reason:'interrupted_active_attempt'});
+    }
+    const view=deriveView(state,{now});
+    for(const source of [state.currentSource,view.returnTarget].filter(Boolean))if(!bound.sources.has(sid(source)))fail('unresolvable_return_source','A restored source cannot be resolved in the authored catalog.');
+    report.returnSourceResolvable=view.returnTarget===null||bound.sources.has(sid(view.returnTarget));
+    report.returnResolutionRequired=view.returnResolutionRequired;
+    report.catalogVersion=bound.version;report.sessionId=envelope.sessionId;report.exportedAt=envelope.exportedAt;
+    report.originalConfig=clone(envelope.config);
+    const exportCheck=createSessionEnvelope({events:state.eventLog,catalogVersion:bound.version,sessionId:envelope.sessionId,
+      config:envelope.config,exportedAt:report.recoveryEvents.length?now:envelope.exportedAt});
+    report.exportableBytes=new TextEncoder().encode(JSON.stringify(exportCheck)).length;
+    return {ok:true,state,events:clone(state.eventLog),report};
+  }catch(error){
+    return {ok:false,state:null,events:[],report:{...report,transactionApplied:false},error:{code:error.code??'invalid_session',message:error.code?error.message:'The session could not be safely replayed.',...(error.eventIndex===undefined?{}:{eventIndex:error.eventIndex})}};
+  }
+}
+
+return {createSessionEnvelope,restoreSessionEnvelope};
+})();
+/* Browser controller. Engine, Catalog and Session are enclosed by build.mjs. */
+const { createState, applyEvent, deriveView, getNextPractice } = Engine;
+const { CATALOG_VERSION, LANGUAGE_REGISTRY, CASES, assertCatalogCoverage } = Catalog;
+const { createSessionEnvelope, restoreSessionEnvelope } = Session;
+assertCatalogCoverage();
+const $ = id => document.getElementById(id);
+const storageKey = 'nabu.push-pull.local.v2';
+const legacyKey = 'nabu.push-pull.local.v1';
+const sessionCatalog = { version: CATALOG_VERSION,
+  sources: CASES.map(c => ({ binding: c.source, text: c.passage.before + c.passage.target + c.passage.after })),
+  items: CASES.map(c => c.item) };
+const sourceIdOf = source => JSON.stringify([source.language, source.sourceId, source.revision, source.anchor]);
+const itemIdOf = item => JSON.stringify([item.id, item.revision, item.modality, sourceIdOf(item.source)]);
+const caseForSource = source => source && CASES.find(c => sourceIdOf(c.source) === sourceIdOf(source));
+const caseForItem = item => item && CASES.find(c => itemIdOf(c.item) === itemIdOf(item));
+const languageFor = id => LANGUAGE_REGISTRY.find(l => l.id === id);
+const uniqueId = () => globalThis.crypto?.randomUUID?.() || Date.now().toString(36) + '-' + Math.random().toString(36).slice(2);
+const tabId = uniqueId();
+const firstCase = CASES.find(c => c.item.id === 'ru-knigi-context-1') || CASES[0];
+let sessionId = uniqueId(), sessionStart = Date.now(), sequence = 0;
+let state = createState({ now: sessionStart, timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'America/New_York' });
+let selectedCase = firstCase, selectedView = 'read', selectedLanguage = firstCase.language;
+let attemptId = null, attemptCase = null, submitted = false, helpVisible = false, generation = 0;
+let returnScroll = 0, invitationVisible = false, pendingImport = null, lastSerialized = null;
+let storageUnavailable = false, storageConflict = false, writing = false, restoredMessage = null;
+let renderInProgress = false, noticeTimer = null;
+
+function announce(text, error = false) {
+  $('notice').textContent = text;
+  $('notice').classList.toggle('error', error);
+}
+function showRecovery(title, detail) {
+  $('recovery-title').textContent = title;
+  $('recovery-detail').textContent = detail;
+  $('recovery-banner').hidden = false;
+}
+function readStored() {
+  try { return localStorage.getItem(storageKey); }
+  catch { storageUnavailable = true; return null; }
+}
+function checkOwnership() {
+  if (storageUnavailable) return true;
+  const current = readStored();
+  if (storageUnavailable) return true;
+  if (current !== lastSerialized) {
+    storageConflict = true;
+    $('storage-conflict').hidden = false;
+    announce('Another tab changed the saved session. Export this tab or load the saved session.', true);
+    return false;
+  }
+  return !storageConflict;
+}
+function envelope() {
+  return createSessionEnvelope({ events: state.eventLog, catalogVersion: CATALOG_VERSION,
+    config: { ...state.config, now: sessionStart }, sessionId, exportedAt: Date.now() });
+}
+function persist() {
+  if (writing || storageConflict) return false;
+  if (!checkOwnership()) return false;
+  try {
+    writing = true;
+    const raw = JSON.stringify({ version: 2, envelope: envelope(), selectedCaseId: selectedCase.id,
+      selectedView, selectedLanguage, writerId: tabId });
+    localStorage.setItem(storageKey, raw);
+    lastSerialized = raw;
+    storageUnavailable = false;
+    $('persistence').textContent = 'Session stored only in this browser. Export it to keep a portable copy.';
+    return true;
+  } catch {
+    storageUnavailable = true;
+    $('persistence').textContent = 'Browser storage is unavailable or full. Export this session to keep it.';
+    return false;
+  } finally { writing = false; }
+}
+function emit(type, payload = {}) {
+  if (!checkOwnership()) return false;
+  const event = { id: sessionId + ':' + tabId + ':' + (++sequence), type, at: Date.now(), ...payload };
+  try {
+    const next = applyEvent(state, event);
+    // Do not let the live session grow beyond what can be exported and replayed.
+    createSessionEnvelope({events:next.eventLog,catalogVersion:CATALOG_VERSION,
+      config:{...next.config,now:sessionStart},sessionId,exportedAt:Date.now()});
+    state = next;
+    persist();
+    render();
+    if (next.eventLog.at(-1)?.status === 'rejected') {
+      announce('This action was not applied: ' + next.eventLog.at(-1).reason.replaceAll('_', ' ') + '.', true);
+      return false;
+    }
+    return true;
+  } catch {
+    announce('This action could not be recorded within the session limits. Export this session, then reset to continue.', true);
+    return false;
+  }
+}
+function replayStored(raw) {
+  if (!raw) return null;
+  try {
+    if (new TextEncoder().encode(raw).length > 2_500_000) return { ok: false, error: 'Saved session is too large.' };
+    const record = JSON.parse(raw);
+    if (record?.version !== 2 || !record.envelope) return { ok: false, error: 'Unrecognized saved session.' };
+    const result = restoreSessionEnvelope(record.envelope, { catalog: sessionCatalog, now: Date.now() });
+    return { ...result, record };
+  } catch { return { ok: false, error: 'Saved session could not be parsed.' }; }
+}
+function adoptRestored(result, { preserveSelection = false } = {}) {
+  generation++;
+  if ($('exercise-dialog').open) $('exercise-dialog').close();
+  state = result.state;
+  sessionStart = result.record?.envelope?.config?.now ?? result.envelope?.config?.now ?? 0;
+  sessionId = result.record?.envelope?.sessionId || result.envelope?.sessionId || uniqueId();
+  sequence = state.eventLog.length;
+  attemptId = null; attemptCase = null; submitted = false; helpVisible = false; invitationVisible = false;
+  const boundCase = caseForSource(state.currentSource);
+  const recordedCase = CASES.find(c => c.id === result.record?.selectedCaseId);
+  selectedCase = boundCase || recordedCase || (preserveSelection ? selectedCase : firstCase);
+  selectedLanguage = languageFor(result.record?.selectedLanguage)?.id || selectedCase.language;
+  selectedView = ['read','saved','practice','evidence'].includes(result.record?.selectedView) ? result.record.selectedView : 'read';
+  if (!boundCase) {
+    // Resolution uses an explicit recorded encounter, never substitutes a new revision.
+    const returnCase = caseForSource(state.returnTarget);
+    if (returnCase) selectedCase = returnCase;
+  }
+  $('language-select').value = selectedLanguage;
+  $('case-search').value = '';
+  refreshPassage();
+  renderCaseList();
+  setView(selectedView, false);
+  render();
+}
+function restoreOnLoad() {
+  lastSerialized = readStored();
+  if (lastSerialized) {
+    const result = replayStored(lastSerialized);
+    if (result?.ok) {
+      adoptRestored(result);
+      const recovered = result.report?.recoveryEvents?.length || result.report?.recoveredActiveAttempt || result.report?.interruptedAttempt ||
+        result.state.eventLog.length > result.record.envelope.events.length;
+      restoredMessage = recovered ? 'An unfinished check was kept as an unanswered attempt. No response was invented.' : 'Your passages, queue and response conditions were restored from their event record.';
+      persist();
+      return true;
+    }
+    storageConflict = true;
+    showRecovery('The saved record needs attention.', 'It could not be validated. It has been preserved. Export or reset deliberately to start a new record.');
+    announce('Saved session was not loaded; its bytes have not been overwritten.', true);
+    return false;
+  }
+  // Preserve the old key unchanged. Migration is accepted only through the same catalog validator.
+  try {
+    const oldRaw = localStorage.getItem(legacyKey);
+    if (oldRaw && new TextEncoder().encode(oldRaw).length < 2_000_000) {
+      const old = JSON.parse(oldRaw);
+      if (old?.version === 1 && Array.isArray(old.events)) {
+        const begin = old.events[0]?.at ?? Date.now();
+        let oldState = createState({ now: begin, timeZone: 'America/New_York' });
+        for (const event of old.events) oldState = applyEvent(oldState, event);
+        const oldEnvelope = createSessionEnvelope({ events: oldState.eventLog, catalogVersion: CATALOG_VERSION,
+          config: { ...oldState.config, now: begin }, sessionId: String(old.sessionId || uniqueId()), exportedAt: Date.now() });
+        const result = restoreSessionEnvelope(oldEnvelope, { catalog: sessionCatalog, now: Date.now() });
+        if (result.ok) {
+          result.envelope = oldEnvelope;
+          adoptRestored(result);
+          restoredMessage = 'Your earlier local session was recovered. The original saved record remains untouched.';
+          persist();
+          return true;
+        }
+      }
+    }
+  } catch { /* A failed legacy migration leaves its original record untouched. */ }
+  return false;
+}
+function setView(view, save = true) {
+  selectedView = view;
+  document.querySelectorAll('[data-panel]').forEach(node => { node.hidden = node.dataset.panel !== view; });
+  document.querySelectorAll('[data-view]').forEach(node => {
+    if (node.dataset.view === view) node.setAttribute('aria-current', 'page');
+    else node.removeAttribute('aria-current');
+  });
+  if (save) persist();
+  render();
+}
+function refreshPassage() {
+  const c = selectedCase, language = languageFor(c.language);
+  $('reading-language').textContent = language.name + ' · ' + language.nativeName;
+  $('context-language').textContent = language.nativeName;
+  $('reading-title').textContent = c.title;
+  $('source-kind').textContent = c.sourceUrl ? 'Attributed excerpt' : 'Authored passage';
+  $('passage').lang = c.language; $('passage').dir = language.dir || 'ltr';
+  $('passage-before').textContent = c.passage.before;
+  $('selected-word').textContent = c.passage.target;
+  $('selected-word').setAttribute('aria-label', 'Get a clue for ' + c.passage.target);
+  $('selected-word').setAttribute('aria-expanded', String(helpVisible));
+  $('passage-after').textContent = c.passage.after;
+  $('gloss').textContent = c.gloss;
+  $('cue').textContent = c.cue; $('cue').lang = c.language; $('cue').dir = language.dir || 'ltr';
+  $('explanation').textContent = c.explanation;
+  $('help-empty').hidden = helpVisible; $('help-content').hidden = !helpVisible;
+  $('copy-fallback').hidden = true;
+  const source = $('reading-source'); source.replaceChildren();
+  if (c.sourceUrl) { const a = document.createElement('a'); a.href = c.sourceUrl; a.textContent = c.sourceLabel; a.target = '_blank'; a.rel = 'noopener noreferrer'; source.append(a); }
+  else source.textContent = c.sourceLabel || 'Authored example for this local reading build.';
+}
+function chooseCase(c, { focus = false, preserveScroll = false } = {}) {
+  if (!c || attemptId || !checkOwnership()) return false;
+  if (!emit('source_opened', { source: c.source })) return false;
+  selectedCase = c; selectedLanguage = c.language; helpVisible = false;
+  $('language-select').value = selectedLanguage; $('case-search').value = '';
+  refreshPassage(); renderCaseList(); setView('read');
+  if (focus) requestAnimationFrame(() => {
+    if (!preserveScroll) $('reading-title').scrollIntoView({ block: 'start', behavior: 'auto' });
+    $('selected-word').focus({ preventScroll: true });
+  });
+  return true;
+}
+function renderCaseList() {
+  const query = $('case-search').value.trim().toLocaleLowerCase();
+  const matches = CASES.filter(c => c.language === selectedLanguage && (!query ||
+    [c.title, c.passage.before, c.passage.target, c.passage.after, c.gloss, c.cue, c.explanation].join(' ').toLocaleLowerCase().includes(query)));
+  $('case-list').replaceChildren(...matches.map(c => {
+    const button = document.createElement('button'); button.className = 'case-card'; button.setAttribute('aria-pressed', String(c.id === selectedCase.id));
+    button.dataset.caseId = c.id;
+    const title = document.createElement('span'); title.className = 'case-title'; title.textContent = c.title;
+    const excerpt = document.createElement('span'); excerpt.className = 'case-preview'; excerpt.lang = c.language; excerpt.dir = languageFor(c.language).dir || 'ltr';
+    excerpt.textContent = c.passage.before + c.passage.target + c.passage.after;
+    button.append(title, excerpt); button.addEventListener('click', () => chooseCase(c)); return button;
+  }));
+  $('case-count').textContent = matches.length ? matches.length + ' reading cases · Choose any order.' : 'No matching case in this language.';
+}
+function isSaved(c) { return Object.values(state.saves).some(s => s.saved && sourceIdOf(s.source) === sourceIdOf(c.source)); }
+function isQueued(c) { return Object.values(state.practiceQueue).some(q => q.optedIn && itemIdOf(state.items[q.itemKey]) === itemIdOf(c.item)); }
+function queueRows() {
+  return Object.values(state.practiceQueue).filter(q => q.optedIn).map(q => ({ ...q, item: state.items[q.itemKey], c: caseForItem(state.items[q.itemKey]) }))
+    .sort((a,b) => a.dueAt - b.dueAt || a.addedAt - b.addedAt || a.itemKey.localeCompare(b.itemKey));
+}
+function dueText(at) {
+  const difference = at - Date.now();
+  if (difference <= 0) return 'Due now';
+  if (difference < 3600000) return 'Due in ' + Math.ceil(difference / 60000) + ' min';
+  if (difference < 86400000) return 'Due in ' + Math.ceil(difference / 3600000) + ' hours';
+  return 'Due ' + new Date(at).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+}
+function addButton(label, action, style = 'small') {
+  const button = document.createElement('button'); button.textContent = label; button.className = style; button.addEventListener('click', action); return button;
+}
+function makeRow(c) {
+  const row = document.createElement('div'); row.className = 'item-row';
+  const content = document.createElement('div'), title = document.createElement('h3'), subtitle = document.createElement('p'), excerpt = document.createElement('p');
+  title.textContent = c.title; subtitle.textContent = languageFor(c.language).name; excerpt.className = 'item-excerpt'; excerpt.lang = c.language; excerpt.dir = languageFor(c.language).dir || 'ltr';
+  excerpt.textContent = c.passage.before + c.passage.target + c.passage.after;
+  content.append(title, subtitle, excerpt); const actions = document.createElement('div'); actions.className = 'row-actions'; row.append(content, actions);
+  return { row, content, subtitle, actions };
+}
+function renderSaved() {
+  const saved = CASES.filter(isSaved);
+  if (!saved.length) { const empty = document.createElement('p'); empty.className = 'empty'; empty.textContent = 'Your shelf is empty. Save a passage when you want to return to it.'; $('saved-rows').replaceChildren(empty); return; }
+  $('saved-rows').replaceChildren(...saved.map(c => {
+    const { row, actions } = makeRow(c);
+    actions.append(addButton('Return to passage', () => chooseCase(c, { focus: true }), 'small primary'));
+    actions.append(addButton('Remove save', () => {
+      // A source-bound save is always recorded at its exact occurrence.
+      if (chooseCase(c)) { emit('save', { source: c.source, saved: false }); setView('saved'); announce('Save removed. Practice stays unchanged.'); }
+    }, 'quiet small'));
+    return row;
+  }));
+}
+function renderQueue(view) {
+  const rows = queueRows(), due = rows.filter(q => q.dueAt <= Date.now()).length;
+  $('queue-summary').textContent = rows.length ? due + ' due now · ' + rows.length + ' queued. You can revisit any item whenever you choose.' : 'Nothing queued. Add a reading check when you want a later invitation.';
+  $('queue-start-next').disabled = !view.nextPractice || storageConflict;
+  $('start-next').disabled = !view.nextPractice || storageConflict;
+  $('queue-preview-title').textContent = rows.length ? due + ' check' + (due === 1 ? '' : 's') + ' ready when you are.' : 'Practice stays optional.';
+  $('queue-preview-description').textContent = rows.length ? 'Each check keeps its own source, response conditions and due time.' : 'Add a check when you want to come back to it.';
+  if (!rows.length) { const empty = document.createElement('p'); empty.className = 'empty'; empty.textContent = 'Reading and saving work without adding anything here.'; $('queue-rows').replaceChildren(empty); }
+  else $('queue-rows').replaceChildren(...rows.map(q => {
+    if (!q.c) { const invalid = document.createElement('p'); invalid.textContent = 'This queued source is unavailable in the current catalog.'; return invalid; }
+    const { row, content, subtitle, actions } = makeRow(q.c);
+    subtitle.textContent = languageFor(q.c.language).name + ' · ' + dueText(q.dueAt);
+    const repeated = Object.values(state.attempts).some(a => a.itemKey === q.itemKey);
+    if (repeated) { const note = document.createElement('p'); note.textContent = 'Previously opened item · future responses remain marked as repeated.'; content.append(note); }
+    actions.append(addButton(q.dueAt <= Date.now() ? 'Try check' : 'Revisit now', () => beginCheck(q.c), 'small primary'));
+    actions.append(addButton('Read passage', () => chooseCase(q.c, { focus: true }), 'small'));
+    actions.append(addButton('Remove', () => { if (emit('practice_removed', { item: q.c.item })) announce('Removed from practice. Your save is unchanged.'); }, 'quiet small'));
+    return row;
+  }));
+  $('reminders').checked = view.reminders.enabled;
+  if (document.activeElement !== $('quiet-start')) $('quiet-start').value = minuteText(view.reminders.quietStartMinute);
+  if (document.activeElement !== $('quiet-end')) $('quiet-end').value = minuteText(view.reminders.quietEndMinute);
+  let status = 'Invitations are off. Checks are still available manually.';
+  if (view.reminders.enabled) {
+    const r = view.reminders.reasons;
+    status = view.reminders.quiet ? 'Quiet hours are active.' : r.includes('snoozed') ? 'Invitations are snoozed.' : r.includes('dismissal_cooldown') ? 'Invitation dismissed for this cooldown.' : r.includes('presentation_cooldown') ? 'An invitation was already shown; another will wait.' : !view.nextPractice ? 'No queued check is due.' : 'Invitations are on while the page is open.';
+    status += ' Times use ' + state.config.timeZone + '.';
+  }
+  $('reminder-status').textContent = status;
+}
+function minuteText(value) { return String(Math.floor(value / 60)).padStart(2,'0') + ':' + String(value % 60).padStart(2,'0'); }
+function minuteValue(value) { const match = /^(\d{2}):(\d{2})$/.exec(value); return match ? Number(match[1]) * 60 + Number(match[2]) : NaN; }
+function responseLabel(a) {
+  if (a.status === 'open') return 'In progress';
+  if (a.responseState === 'uncertain') return 'Not sure · unscored';
+  if (a.responseState === 'missing') return a.status === 'skipped' ? 'Skipped · missing' : 'Unfinished · missing';
+  if (!a.scored) return 'Unscored';
+  return a.correct ? 'Correct' : 'Incorrect';
+}
+function priorHelpCount(a) { return Array.isArray(a.priorContextHelp) ? a.priorContextHelp.length : 0; }
+function renderEvidence() {
+  const attempts = Object.values(state.attempts).sort((a,b) => (b.closedAt || b.openedAt) - (a.closedAt || a.openedAt));
+  $('fresh-correct').textContent = state.evidence.filter(e => e.result === 'correct').length;
+  $('fresh-incorrect').textContent = state.evidence.filter(e => e.result === 'incorrect').length;
+  $('help-responses').textContent = attempts.filter(a => a.status === 'completed' && a.assistance === 'assisted').length;
+  $('uncertain-missing').textContent = attempts.filter(a => ['uncertain','missing'].includes(a.responseState)).length;
+  $('evidence-empty').hidden = Boolean(attempts.length);
+  $('evidence-rows').replaceChildren(...attempts.map(a => {
+    const tr = document.createElement('tr'), c = caseForSource(a.source);
+    const name = document.createElement('td'), title = document.createElement('strong'), subtitle = document.createElement('span');
+    title.textContent = c?.title || a.itemId; subtitle.className = 'sub'; subtitle.textContent = (languageFor(a.source.language)?.name || a.source.language) + ' · ' + new Date(a.openedAt).toLocaleTimeString([], { hour:'2-digit', minute:'2-digit' }); name.append(title,subtitle);
+    const response = document.createElement('td'); response.textContent = responseLabel(a); if (a.scored) response.className = a.correct ? 'response-correct' : 'response-incorrect';
+    const assistance = document.createElement('td'); assistance.textContent = a.status === 'open' ? 'Pending' : a.helpBeforeResponse.length ? 'Used' : 'None recorded';
+    const earlier = document.createElement('td'); earlier.textContent = a.repeated ? 'Repeated item' : 'First item opening';
+    if (priorHelpCount(a)) { const prior = document.createElement('span'); prior.className = 'sub'; prior.textContent = 'Source clue seen before check'; earlier.append(prior); }
+    tr.append(name,response,assistance,earlier); return tr;
+  }));
+  $('language-evidence').replaceChildren(...LANGUAGE_REGISTRY.map(l => {
+    const tr = document.createElement('tr');
+    const values = [l.name, state.evidence.filter(e => e.source.language === l.id).length,
+      attempts.filter(a => a.source.language === l.id && a.status === 'completed' && a.assistance === 'assisted').length,
+      attempts.filter(a => a.source.language === l.id && a.status === 'completed' && a.repeated).length];
+    values.forEach(v => { const td = document.createElement('td'); td.textContent = String(v); tr.append(td); }); return tr;
+  }));
+  const labels = {source_opened:'Opened a passage',help_opened:'Opened a clue',save:'Changed a save',practice_added:'Added to practice',practice_removed:'Removed from practice',practice_offered:'Offered a reading check',practice_opened:'Opened a reading check',practice_answered:'Recorded a response',practice_skipped:'Skipped a check',practice_abandoned:'Kept an unfinished check',return_to_source:'Returned to the source',reminder_opt_in:'Changed invitations',reminder_snooze:'Snoozed invitations',reminder_dismiss:'Dismissed an invitation',reminder_presented:'Showed an in-tab invitation'};
+  $('activity').replaceChildren(...state.eventLog.slice(-60).reverse().map(r => {
+    const li = document.createElement('li'), at = document.createElement('time'), text = document.createElement('span');
+    at.textContent = new Date(r.event.at).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
+    text.textContent = r.status === 'rejected' ? 'Rejected: ' + r.reason.replaceAll('_',' ') : labels[r.event.type] || r.event.type;
+    if (r.status === 'rejected') text.className = 'rejected'; li.append(at,text); return li;
+  }));
+}
+function render() {
+  if (renderInProgress) return;
+  renderInProgress = true;
+  try {
+    const view = deriveView(state, { now: Date.now() });
+    $('saved-badge').textContent = view.counts.savedSources;
+    $('queue-badge').textContent = view.counts.queuedItems;
+    const saved = isSaved(selectedCase), queued = isQueued(selectedCase);
+    $('save').textContent = saved ? 'Saved · remove' : 'Save passage'; $('save').setAttribute('aria-pressed', String(saved));
+    $('add-practice').textContent = queued ? 'Queued · remove' : 'Add to practice'; $('add-practice').setAttribute('aria-pressed', String(queued));
+    $('journey-level').textContent = view.journey.level;
+    $('journey-fill').style.width = (view.journey.count / 4 * 100) + '%';
+    $('journey-progress').setAttribute('aria-valuenow', String(view.journey.count));
+    $('milestones').querySelectorAll('[data-step]').forEach(li => { const done = Boolean(view.journey.completed[li.dataset.step]); li.classList.toggle('complete',done); li.querySelector('.check').textContent = done ? '✓' : '○'; });
+    const opened = new Set(state.encounters.map(e => sourceIdOf(e.source))).size;
+    $('session-mini').textContent = opened + ' passage' + (opened === 1 ? '' : 's') + ' opened · ' + view.counts.completedAttempts + ' completed response' + (view.counts.completedAttempts === 1 ? '' : 's');
+    renderSaved(); renderQueue(view); renderEvidence();
+    if (!view.reminders.enabled || view.activeAttempt || !view.nextPractice || view.reminders.quiet || view.reminders.reasons.some(r => ['snoozed','dismissal_cooldown'].includes(r))) invitationVisible = false;
+    if (view.reminders.eligible && !invitationVisible && !storageConflict) {
+      invitationVisible = true;
+      const currentGeneration = generation;
+      queueMicrotask(() => { if (generation === currentGeneration && invitationVisible && !storageConflict) emit('reminder_presented', {}); });
+    }
+    $('practice-invitation').hidden = !invitationVisible;
+    if (view.nextPractice) $('invitation-description').textContent = (caseForItem(view.nextPractice)?.title || 'A saved reading check') + ' · Return to its exact passage afterward.';
+    $('storage-conflict').hidden = !storageConflict;
+  } finally { renderInProgress = false; }
+}
+function showHelp() {
+  if (!emit('help_opened', { source:selectedCase.source })) return;
+  helpVisible = true; refreshPassage(); announce('The clue is here. Keep reading whenever you’re ready.');
+  if (innerWidth <= 760) $('context-title').scrollIntoView({ block:'start', behavior:'auto' });
+}
+function sourceReturn(message = 'Back at the same passage and selected word.') {
+  const boundAttempt = attemptId, boundCase = attemptCase, currentGeneration = generation;
+  if (!emit('return_to_source', { ...(boundAttempt ? {attemptId:boundAttempt} : {}) })) return false;
+  const target = state.returnTarget || boundCase?.source || selectedCase.source;
+  const targetCase = caseForSource(target);
+  if (!targetCase) { announce('The exact source revision is unavailable. The original binding has been retained.',true); return false; }
+  if (deriveView(state).returnResolutionRequired && !emit('source_opened', {source:targetCase.source})) return false;
+  if ($('exercise-dialog').open) $('exercise-dialog').close();
+  attemptId = null; attemptCase = null; submitted = false; selectedCase = targetCase; selectedLanguage = targetCase.language; helpVisible = false;
+  $('language-select').value = selectedLanguage; $('case-search').value = '';
+  refreshPassage(); renderCaseList(); setView('read');
+  requestAnimationFrame(() => {
+    if (generation !== currentGeneration || $('exercise-dialog').open) return;
+    window.scrollTo({ top:returnScroll, behavior:'instant' });
+    $('selected-word').focus({ preventScroll:true });
+  });
+  announce(message); return true;
+}
+function beginCheck(c = selectedCase) {
+  if (attemptId || !c || !checkOwnership()) return;
+  if (!state.currentSource || sourceIdOf(state.currentSource) !== sourceIdOf(c.source)) {
+    if (!chooseCase(c)) return;
+  } else if (selectedCase.id !== c.id) { selectedCase = c; refreshPassage(); }
+  setView('read');
+  returnScroll = window.scrollY;
+  const id = sessionId + ':attempt:' + uniqueId();
+  if (!emit('practice_offered', {item:c.item})) return;
+  if (!emit('practice_opened', {item:c.item, attemptId:id})) return;
+  attemptId = id; attemptCase = c; submitted = false; invitationVisible = false;
+  const language = languageFor(c.language), attempt = state.attempts[id];
+  $('exercise-language').textContent = language.name + ' · Reading check';
+  $('exercise-source').textContent = 'From “' + c.title + '”. Your return place is kept.';
+  $('question-sentence').textContent = c.exercise.sentence; $('question-sentence').lang = c.language; $('question-sentence').dir = language.dir || 'ltr';
+  $('question-text').textContent = c.exercise.question;
+  $('choices').replaceChildren(...c.item.choices.map(choice => {
+    const label = document.createElement('label'); label.className = 'choice';
+    const input = document.createElement('input'); input.type = 'radio'; input.name = 'meaning'; input.value = choice.id;
+    const text = document.createElement('span'); text.textContent = choice.label; label.append(input,text); return label;
+  }));
+  $('answer-form').reset(); $('exercise-hint').textContent = c.exercise.hint; $('exercise-hint').hidden = true;
+  $('answer-result').hidden = true; $('before-answer').hidden = false; $('after-answer').hidden = true; $('need-hint').disabled = false;
+  $('attempt-condition').textContent = attempt.repeated ? 'Previously opened item. This response will stay marked as repeated.' :
+    priorHelpCount(attempt) ? 'Source clue seen earlier. Help during this response is tracked separately.' : 'A new item. Help use, uncertainty and skips remain separate.';
+  $('exercise-dialog').showModal(); render();
+}
+function beginNext() { const next = getNextPractice(state, {now:Date.now()}); if (next) beginCheck(caseForItem(next)); else announce('No queued check is due right now. You can revisit one manually.'); }
+function finishAnswer(response, uncertain = false) {
+  if (!attemptId || submitted || !attemptCase) return;
+  const c = attemptCase;
+  if (!emit('practice_answered', {item:c.item,attemptId,response,...(uncertain ? {responseState:'uncertain'} : {})})) return;
+  submitted = true;
+  const a = state.attempts[attemptId];
+  $('answer-heading').textContent = uncertain ? 'Uncertainty recorded.' : a.repeated ? (a.correct ? 'Correct on a repeated item.' : 'Repeated item recorded.') :
+    a.correct ? (a.assistance === 'assisted' ? 'Correct with a clue.' : 'Correct without a clue during the check.') : 'This interpretation does not fit this sentence.';
+  const condition = uncertain ? 'No scored response was added. ' : a.repeated ? 'Earlier exposure stays attached to this attempt. ' : a.assistance === 'assisted' ? 'This response is kept with help recorded. ' : 'One exact reading response was recorded. ';
+  $('answer-detail').textContent = condition + (uncertain ? 'You can keep reading or come back to the clue.' : c.exercise.explanation);
+  $('answer-result').hidden = false; $('before-answer').hidden = true; $('after-answer').hidden = false;
+  $('choices').querySelectorAll('input').forEach(input => { input.disabled = true; });
+  $('finish-next').disabled = !getNextPractice(state,{now:Date.now()});
+  $('back-source').focus(); render();
+}
+function leaveCheck(kind = 'practice_abandoned') {
+  if (!attemptId) { $('exercise-dialog').close(); return; }
+  if (!submitted && !emit(kind,{attemptId})) return;
+  sourceReturn(submitted ? 'Back at your place.' : kind === 'practice_skipped' ? 'Skipped. The missing response stays recorded.' : 'Unfinished check kept. Back at your place.');
+}
+function exportSession() {
+  try {
+    const data = envelope();
+    const url = URL.createObjectURL(new Blob([JSON.stringify(data,null,2)+'\n'],{type:'application/json'}));
+    const anchor = document.createElement('a'); anchor.href = url; anchor.download = 'Nabu-Session-' + new Date().toISOString().slice(0,10) + '.json'; anchor.click();
+    setTimeout(() => URL.revokeObjectURL(url),1000); announce('Session export created. It preserves events and response conditions.');
+  } catch { announce('This session could not be exported.',true); }
+}
+async function prepareImport(file) {
+  if (!file) return;
+  if (file.size > 1_000_000) { announce('Import refused: the file exceeds the 1 MB session limit. Your current session is unchanged.',true); return; }
+  try {
+    const text = await file.text();
+    const result = restoreSessionEnvelope(text,{catalog:sessionCatalog,now:Date.now()});
+    if (!result.ok) { announce('Import refused: ' + (typeof result.error === 'string' ? result.error : result.error?.message || 'the record did not validate') + '. Your current session is unchanged.',true); return; }
+    const originalEnvelope = JSON.parse(text);
+    result.envelope = originalEnvelope;
+    pendingImport = result;
+    const view = deriveView(result.state,{now:Date.now()});
+    const dl = document.createElement('dl');
+    [['Recorded actions',result.state.eventLog.length],['Saved passages',view.counts.savedSources],['Queued checks',view.counts.queuedItems],['Completed responses',view.counts.completedAttempts],['Fresh unaided responses',view.evidence.length]].forEach(([label,value]) => {
+      const dt = document.createElement('dt'), dd = document.createElement('dd'); dt.textContent = label; dd.textContent = String(value); dl.append(dt,dd);
+    });
+    $('import-summary').replaceChildren(dl);
+    $('import-recovery').textContent = result.state.eventLog.length > originalEnvelope.events.length ? 'An open check was recovered as unfinished. No answer was invented.' : 'All recorded outcomes were reproduced against this catalog. This validates record consistency, not whether a person actually performed the recorded actions.';
+    $('import-dialog').showModal();
+  } catch { announce('Import refused: the file is not a valid session record. Your current session is unchanged.',true); }
+}
+function confirmImport() {
+  if (!pendingImport || !checkOwnership()) return;
+  const result = pendingImport;
+  adoptRestored(result);
+  pendingImport = null; $('import-dialog').close();
+  if (!state.currentSource) emit('source_opened',{source:selectedCase.source});
+  persist(); render();
+  showRecovery('Session restored.', 'Saved passages, the queue and exact response conditions were reconstructed. This is a local record, not independent proof of learner outcomes.');
+  announce('Imported session restored.');
+}
+function resetSession() {
+  // The user chooses Reset explicitly; keep the old v1 record unchanged.
+  generation++; if ($('exercise-dialog').open) $('exercise-dialog').close();
+  $('reset-dialog').close(); if ($('import-dialog').open) $('import-dialog').close();
+  state = createState({now:Date.now(),timeZone:Intl.DateTimeFormat().resolvedOptions().timeZone || 'America/New_York'});
+  sessionStart = state.clock; sessionId = uniqueId(); sequence = 0; attemptId = null; attemptCase = null; pendingImport = null;
+  submitted = false; invitationVisible = false; helpVisible = false; storageConflict = false;
+  lastSerialized = readStored(); $('recovery-banner').hidden = true;
+  selectedCase = firstCase; selectedLanguage = firstCase.language; $('language-select').value = selectedLanguage; $('case-search').value = '';
+  refreshPassage(); renderCaseList(); setView('read',false);
+  emit('source_opened',{source:selectedCase.source}); announce('Fresh session started.');
+}
+
+LANGUAGE_REGISTRY.forEach(l => { const option = document.createElement('option'); option.value = l.id; option.textContent = l.name + ' · ' + l.nativeName; $('language-select').append(option); });
+$('language-select').value = selectedLanguage;
+$('catalog-total').textContent = CASES.length + ' reading cases'; $('language-total').textContent = 'Across ' + LANGUAGE_REGISTRY.length + ' languages';
+document.querySelectorAll('[data-view]').forEach(button => button.addEventListener('click', () => setView(button.dataset.view)));
+$('language-select').addEventListener('change', event => { selectedLanguage = event.currentTarget.value; $('case-search').value = ''; renderCaseList(); persist(); });
+$('case-search').addEventListener('input',renderCaseList);
+$('selected-word').addEventListener('click',showHelp);
+$('close-help').addEventListener('click',() => { if (!emit('return_to_source',{source:selectedCase.source})) return; helpVisible = false; refreshPassage(); $('selected-word').focus({preventScroll:true}); announce('Back at the same occurrence.'); });
+$('try-check').addEventListener('click',() => beginCheck());
+$('start-next').addEventListener('click',beginNext); $('queue-start-next').addEventListener('click',beginNext); $('accept-invitation').addEventListener('click',beginNext);
+$('save').addEventListener('click',() => { const saved = isSaved(selectedCase); if (emit('save',{source:selectedCase.source,saved:!saved})) announce(saved ? 'Save removed. Practice is unchanged.' : 'Passage saved. Practice is unchanged.'); });
+$('add-practice').addEventListener('click',() => { const queued = isQueued(selectedCase); if (emit(queued?'practice_removed':'practice_added',{item:selectedCase.item})) announce(queued ? 'Removed from practice. Your save is unchanged.' : 'Added to practice. Your save is unchanged.'); });
+$('answer-form').addEventListener('submit',event => { event.preventDefault(); const response = new FormData(event.currentTarget).get('meaning'); if (!response) { $('attempt-condition').textContent = 'Choose an interpretation, select Not sure, or skip.'; return; } finishAnswer(String(response)); });
+$('need-hint').addEventListener('click',() => { if (!attemptId || submitted) return; if (emit('help_opened',{source:attemptCase.source,attemptId,kind:'item_clue'})) { $('exercise-hint').hidden=false; $('need-hint').disabled=true; $('attempt-condition').textContent='Help during this response is now recorded.'; } });
+$('uncertain-answer').addEventListener('click',() => finishAnswer('unsure',true)); $('skip-check').addEventListener('click',() => leaveCheck('practice_skipped'));
+$('close-exercise').addEventListener('click',() => leaveCheck()); $('back-source').addEventListener('click',() => sourceReturn());
+$('finish-next').addEventListener('click',() => { if (sourceReturn()) beginNext(); });
+$('exercise-dialog').addEventListener('cancel',event => { event.preventDefault(); leaveCheck(); });
+$('reminders').addEventListener('change',event => emit('reminder_opt_in',{enabled:event.currentTarget.checked}));
+$('save-quiet-hours').addEventListener('click',() => { const start=minuteValue($('quiet-start').value),end=minuteValue($('quiet-end').value); if (!Number.isInteger(start)||!Number.isInteger(end)) {announce('Choose both quiet-hour times.',true);return;} if(emit('reminder_opt_in',{enabled:state.reminders.enabled,quietStartMinute:start,quietEndMinute:end}))announce(start===end?'Quiet hours disabled; invitations keep their cooldown.':'Quiet hours saved.'); });
+$('snooze-invitation').addEventListener('click',() => {invitationVisible=false;emit('reminder_snooze',{until:Date.now()+10*60000});});
+$('dismiss-invitation').addEventListener('click',() => {invitationVisible=false;emit('reminder_dismiss',{});});
+$('copy-cue').addEventListener('click',async() => {const text=selectedCase.passage.before+selectedCase.passage.target+selectedCase.passage.after+'\n'+selectedCase.gloss+'\n'+selectedCase.explanation;try{await navigator.clipboard.writeText(text);announce('Clue copied.');}catch{$('copy-fallback').hidden=false;$('copy-fallback').value=text;$('copy-fallback').focus();$('copy-fallback').select();announce('Select and copy the clue.');}});
+$('open-evidence').addEventListener('click',()=>setView('evidence'));
+['export-session','conflict-export','export-before-import','export-before-reset'].forEach(id=>$(id).addEventListener('click',exportSession));
+$('import-session').addEventListener('click',()=>{$('session-file').value='';$('session-file').click();});
+$('session-file').addEventListener('change',event=>prepareImport(event.currentTarget.files?.[0]));
+$('confirm-import').addEventListener('click',confirmImport); $('cancel-import').addEventListener('click',()=>{pendingImport=null;$('import-dialog').close();});
+$('import-dialog').addEventListener('cancel',()=>{pendingImport=null;});
+$('reset').addEventListener('click',()=>$('reset-dialog').showModal()); $('confirm-reset').addEventListener('click',resetSession); $('cancel-reset').addEventListener('click',()=>$('reset-dialog').close());
+$('conflict-reload').addEventListener('click',()=>{const raw=readStored(),result=replayStored(raw);if(!result?.ok){announce('The saved record could not be validated. It was not loaded or overwritten.',true);return;}lastSerialized=raw;storageConflict=false;adoptRestored(result);persist();showRecovery('Loaded the saved session.','This tab now follows the latest validated local record.');announce('Saved session loaded.');});
+$('dismiss-recovery').addEventListener('click',()=>{$('recovery-banner').hidden=true;});
+$('about').addEventListener('click',()=>$('about-dialog').showModal()); $('close-about').addEventListener('click',()=>$('about-dialog').close());
+window.addEventListener('storage',event=>{if(event.key===storageKey&&event.newValue!==lastSerialized){storageConflict=true;render();announce('Another tab changed this session. Your work here is paused.',true);}});
+const restored = restoreOnLoad();
+refreshPassage(); renderCaseList(); setView(selectedView,false);
+if (!restored && !storageConflict) emit('source_opened',{source:selectedCase.source});
+if (restoredMessage) showRecovery('Welcome back.',restoredMessage);
+render();
+setInterval(()=>render(),15000);
+globalThis.NabuLocal = Object.freeze({ build:'push-pull-20261127-v2',catalogVersion:CATALOG_VERSION,
+  getState:()=>structuredClone(state),getEvents:()=>structuredClone(state.eventLog),derive:()=>deriveView(state,{now:Date.now()}),
+  getSelection:()=>({caseId:selectedCase.id,view:selectedView,language:selectedLanguage}),exportRecord:()=>structuredClone(envelope()) });
+
+</script>
+</body>
+</html>
