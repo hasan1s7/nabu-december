@@ -1,0 +1,819 @@
+{
+  "schemaVersion": 1,
+  "title": "Nabu · Founder planning",
+  "status": "suggested-draft",
+  "notice": "Editable starting plan for Hasan and Patrick. Dates and ownership are suggestions, not agreed commitments. Weekend tasks are optional buffer or review blocks.",
+  "timezone": "America/New_York",
+  "startDate": "2026-11-30",
+  "endDate": "2026-12-20",
+  "owners": [
+    "Hasan",
+    "Patrick",
+    "Together",
+    "Unassigned"
+  ],
+  "taskStatuses": [
+    "planned",
+    "in-progress",
+    "blocked",
+    "done"
+  ],
+  "weeks": [
+    {
+      "id": "week-1",
+      "title": "Connect one complete journey",
+      "startDate": "2026-11-30",
+      "endDate": "2026-12-06",
+      "goal": "Agree one source baseline and connect Patrick’s screens to one real account journey: media → Lens → optional save → optional practice → return.",
+      "acceptanceCriteria": [
+        "The chosen host and latest Patrick artifacts are recorded.",
+        "One agreed interaction works with real account data without changing the authored UX.",
+        "A short gap list distinguishes working, blocked and deferred behavior."
+      ],
+      "days": [
+        {
+          "date": "2026-11-30",
+          "title": "Pick the first useful slice",
+          "kind": "work",
+          "notes": "",
+          "tasks": [
+            {
+              "id": "w1-mon-h",
+              "title": "Record the integration baseline",
+              "owner": "Hasan",
+              "status": "planned",
+              "estimateMinutes": 30,
+              "lane": "Platform",
+              "doneWhen": "Chosen source revision, target host and remaining deployment blockers are written in the decision log.",
+              "notes": "",
+              "dependsOn": [],
+              "suggested": true,
+              "blocker": ""
+            },
+            {
+              "id": "w1-mon-p",
+              "title": "Choose the first user journey",
+              "owner": "Patrick",
+              "status": "planned",
+              "estimateMinutes": 30,
+              "lane": "UX",
+              "doneWhen": "The latest screen artifacts and one media-to-return flow are linked, with the expected save and practice behavior.",
+              "notes": "",
+              "dependsOn": [],
+              "suggested": true,
+              "blocker": ""
+            },
+            {
+              "id": "w1-mon-b",
+              "title": "Agree this week’s definition of done",
+              "owner": "Together",
+              "status": "planned",
+              "estimateMinutes": 30,
+              "lane": "Review",
+              "doneWhen": "One achievable journey and its acceptance checks are agreed; larger ideas go to the backlog.",
+              "notes": "",
+              "dependsOn": [],
+              "suggested": true,
+              "blocker": ""
+            }
+          ]
+        },
+        {
+          "date": "2026-12-01",
+          "title": "Match screens to real data",
+          "kind": "work",
+          "notes": "",
+          "tasks": [
+            {
+              "id": "w1-tue-h",
+              "title": "Map the selected screen actions to the V1 client",
+              "owner": "Hasan",
+              "status": "planned",
+              "estimateMinutes": 45,
+              "lane": "Backend",
+              "doneWhen": "A small action-to-endpoint checklist identifies the existing lookup, enrollment, receipt and error paths.",
+              "notes": "",
+              "dependsOn": [
+                "w1-mon-h",
+                "w1-mon-p"
+              ],
+              "suggested": true,
+              "blocker": ""
+            },
+            {
+              "id": "w1-tue-p",
+              "title": "Specify save and return feedback",
+              "owner": "Patrick",
+              "status": "planned",
+              "estimateMinutes": 45,
+              "lane": "UX",
+              "doneWhen": "The selected flow shows what happens after save, cancel, failed save and return to media.",
+              "notes": "",
+              "dependsOn": [
+                "w1-mon-p"
+              ],
+              "suggested": true,
+              "blocker": ""
+            }
+          ]
+        },
+        {
+          "date": "2026-12-02",
+          "title": "Connect the first screen action",
+          "kind": "work",
+          "notes": "",
+          "tasks": [
+            {
+              "id": "w1-wed-h",
+              "title": "Wire one authenticated lookup and save action",
+              "owner": "Hasan",
+              "status": "planned",
+              "estimateMinutes": 45,
+              "lane": "Backend",
+              "doneWhen": "The selected host action uses the existing headless client and displays its actual receipt; any unfinished wiring is explicitly recorded.",
+              "notes": "",
+              "dependsOn": [
+                "w1-tue-h"
+              ],
+              "suggested": true,
+              "blocker": ""
+            },
+            {
+              "id": "w1-wed-p",
+              "title": "Review the connected interaction",
+              "owner": "Patrick",
+              "status": "planned",
+              "estimateMinutes": 30,
+              "lane": "UX",
+              "doneWhen": "The most important friction in lookup, optional save and return is recorded with one concrete example.",
+              "notes": "",
+              "dependsOn": [
+                "w1-wed-h"
+              ],
+              "suggested": true,
+              "blocker": ""
+            }
+          ]
+        },
+        {
+          "date": "2026-12-03",
+          "title": "Make Lexa’s role explicit",
+          "kind": "work",
+          "notes": "",
+          "tasks": [
+            {
+              "id": "w1-thu-h",
+              "title": "Trace one Lexa request through the backend",
+              "owner": "Hasan",
+              "status": "planned",
+              "estimateMinutes": 45,
+              "lane": "Lexa",
+              "doneWhen": "Inputs, retained context, response format and failure behavior are documented for one real request path.",
+              "notes": "",
+              "dependsOn": [],
+              "suggested": true,
+              "blocker": ""
+            },
+            {
+              "id": "w1-thu-p",
+              "title": "Write the minimal Lexa interaction",
+              "owner": "Patrick",
+              "status": "planned",
+              "estimateMinutes": 45,
+              "lane": "Lexa",
+              "doneWhen": "One prompt/response example defines useful contextual help and an obvious path back to the source.",
+              "notes": "",
+              "dependsOn": [],
+              "suggested": true,
+              "blocker": ""
+            }
+          ]
+        },
+        {
+          "date": "2026-12-04",
+          "title": "Review the whole loop",
+          "kind": "work",
+          "notes": "",
+          "tasks": [
+            {
+              "id": "w1-fri-h",
+              "title": "Run the selected journey against saved data",
+              "owner": "Hasan",
+              "status": "planned",
+              "estimateMinutes": 45,
+              "lane": "Backend",
+              "doneWhen": "A focused check records account identity, canonical card continuity, retry behavior and return-to-source behavior.",
+              "notes": "",
+              "dependsOn": [
+                "w1-wed-h"
+              ],
+              "suggested": true,
+              "blocker": ""
+            },
+            {
+              "id": "w1-fri-b",
+              "title": "Review the journey and choose one fix",
+              "owner": "Together",
+              "status": "planned",
+              "estimateMinutes": 30,
+              "lane": "Review",
+              "doneWhen": "Working, partial and blocked states are marked; one highest-impact fix is moved into week two.",
+              "notes": "",
+              "dependsOn": [
+                "w1-fri-h"
+              ],
+              "suggested": true,
+              "blocker": ""
+            }
+          ]
+        },
+        {
+          "date": "2026-12-05",
+          "title": "Open buffer",
+          "kind": "buffer",
+          "notes": "",
+          "tasks": [
+            {
+              "id": "w1-sat",
+              "title": "Catch up only if useful",
+              "owner": "Unassigned",
+              "status": "planned",
+              "estimateMinutes": 30,
+              "lane": "Buffer",
+              "doneWhen": "An unfinished task can move here; no new scope is assumed.",
+              "notes": "",
+              "dependsOn": [],
+              "suggested": true,
+              "blocker": ""
+            }
+          ]
+        },
+        {
+          "date": "2026-12-06",
+          "title": "Reset the plan",
+          "kind": "review",
+          "notes": "",
+          "tasks": [
+            {
+              "id": "w1-sun",
+              "title": "Choose next week’s top three outcomes",
+              "owner": "Together",
+              "status": "planned",
+              "estimateMinutes": 30,
+              "lane": "Review",
+              "doneWhen": "Week-two tasks reflect what was actually learned, with dependencies and owners updated.",
+              "notes": "",
+              "dependsOn": [],
+              "suggested": true,
+              "blocker": ""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "week-2",
+      "title": "Make progress understandable",
+      "startDate": "2026-12-07",
+      "endDate": "2026-12-13",
+      "goal": "Clarify what the learner state means and connect the saved vocabulary map to the chosen journey without confusing exposure, saving and demonstrated skill.",
+      "acceptanceCriteria": [
+        "One learner-state example explains why a next step is suggested.",
+        "The map shows the active learner’s own saved vocabulary and honest progress labels.",
+        "The language coverage boundary is explicit; unsupported exercise paths do not masquerade as complete."
+      ],
+      "days": [
+        {
+          "date": "2026-12-07",
+          "title": "Decide what progress means",
+          "kind": "work",
+          "notes": "",
+          "tasks": [
+            {
+              "id": "w2-mon-h",
+              "title": "Trace one learner-state update",
+              "owner": "Hasan",
+              "status": "planned",
+              "estimateMinutes": 45,
+              "lane": "Learner algorithm",
+              "doneWhen": "A recorded example separates lookup, save, recognition, recall and production evidence; the next-step reason is inspectable.",
+              "notes": "",
+              "dependsOn": [],
+              "suggested": true,
+              "blocker": ""
+            },
+            {
+              "id": "w2-mon-p",
+              "title": "Choose learner-facing progress language",
+              "owner": "Patrick",
+              "status": "planned",
+              "estimateMinutes": 45,
+              "lane": "UX",
+              "doneWhen": "Draft labels distinguish saved vocabulary, practice and demonstrated progress without promising mastery.",
+              "notes": "",
+              "dependsOn": [],
+              "suggested": true,
+              "blocker": ""
+            }
+          ]
+        },
+        {
+          "date": "2026-12-08",
+          "title": "Make the next step explainable",
+          "kind": "work",
+          "notes": "",
+          "tasks": [
+            {
+              "id": "w2-tue-h",
+              "title": "Inspect one next-step recommendation",
+              "owner": "Hasan",
+              "status": "planned",
+              "estimateMinutes": 45,
+              "lane": "Learner algorithm",
+              "doneWhen": "The inputs, rule and fallback for one suggestion are written down; a concrete defect is isolated if found.",
+              "notes": "",
+              "dependsOn": [
+                "w2-mon-h"
+              ],
+              "suggested": true,
+              "blocker": ""
+            },
+            {
+              "id": "w2-tue-p",
+              "title": "Design one optional practice entry point",
+              "owner": "Patrick",
+              "status": "planned",
+              "estimateMinutes": 45,
+              "lane": "Exercises",
+              "doneWhen": "The entry point explains the activity, supports skipping and returns to the original source.",
+              "notes": "",
+              "dependsOn": [
+                "w2-mon-p"
+              ],
+              "suggested": true,
+              "blocker": ""
+            }
+          ]
+        },
+        {
+          "date": "2026-12-09",
+          "title": "Connect the personal map",
+          "kind": "work",
+          "notes": "",
+          "tasks": [
+            {
+              "id": "w2-wed-h",
+              "title": "Wire the map entry into the selected host",
+              "owner": "Hasan",
+              "status": "planned",
+              "estimateMinutes": 45,
+              "lane": "Vocabulary map",
+              "doneWhen": "A signed-in learner opens their account map from the agreed flow; sign-out/account change clears the view.",
+              "notes": "",
+              "dependsOn": [
+                "w1-mon-h"
+              ],
+              "suggested": true,
+              "blocker": ""
+            },
+            {
+              "id": "w2-wed-p",
+              "title": "Review the 3D map on a phone",
+              "owner": "Patrick",
+              "status": "planned",
+              "estimateMinutes": 30,
+              "lane": "Vocabulary map",
+              "doneWhen": "Selection, language filters, details and return navigation have a short prioritized usability list.",
+              "notes": "",
+              "dependsOn": [
+                "w2-wed-h"
+              ],
+              "suggested": true,
+              "blocker": ""
+            }
+          ]
+        },
+        {
+          "date": "2026-12-10",
+          "title": "Close one meaningful gap",
+          "kind": "work",
+          "notes": "",
+          "tasks": [
+            {
+              "id": "w2-thu-h",
+              "title": "Fix the highest-impact observed integration gap",
+              "owner": "Hasan",
+              "status": "planned",
+              "estimateMinutes": 45,
+              "lane": "Backend",
+              "doneWhen": "The selected defect has a focused correction and a meaningful verification result, or a documented blocker.",
+              "notes": "",
+              "dependsOn": [
+                "w1-fri-b"
+              ],
+              "suggested": true,
+              "blocker": ""
+            },
+            {
+              "id": "w2-thu-p",
+              "title": "Review exercise and language boundaries",
+              "owner": "Patrick",
+              "status": "planned",
+              "estimateMinutes": 45,
+              "lane": "Exercises",
+              "doneWhen": "The intended first exercise set is listed with authored coverage and missing-language work; the 12-language map is not confused with exercise coverage.",
+              "notes": "",
+              "dependsOn": [],
+              "suggested": true,
+              "blocker": ""
+            }
+          ]
+        },
+        {
+          "date": "2026-12-11",
+          "title": "Review progress and evidence",
+          "kind": "work",
+          "notes": "",
+          "tasks": [
+            {
+              "id": "w2-fri-h",
+              "title": "Check a save-to-practice-to-map example",
+              "owner": "Hasan",
+              "status": "planned",
+              "estimateMinutes": 45,
+              "lane": "Learner algorithm",
+              "doneWhen": "One walkthrough shows what actually changed in learner state and what did not.",
+              "notes": "",
+              "dependsOn": [
+                "w2-tue-h",
+                "w2-wed-h"
+              ],
+              "suggested": true,
+              "blocker": ""
+            },
+            {
+              "id": "w2-fri-b",
+              "title": "Agree the private trial scope",
+              "owner": "Together",
+              "status": "planned",
+              "estimateMinutes": 30,
+              "lane": "Review",
+              "doneWhen": "A narrow trial goal, supported flow, known gaps and stop conditions are recorded without claiming a release is ready.",
+              "notes": "",
+              "dependsOn": [
+                "w2-fri-h"
+              ],
+              "suggested": true,
+              "blocker": ""
+            }
+          ]
+        },
+        {
+          "date": "2026-12-12",
+          "title": "Open buffer",
+          "kind": "buffer",
+          "notes": "",
+          "tasks": [
+            {
+              "id": "w2-sat",
+              "title": "Use for an unresolved blocker",
+              "owner": "Unassigned",
+              "status": "planned",
+              "estimateMinutes": 30,
+              "lane": "Buffer",
+              "doneWhen": "One existing blocker can be advanced; otherwise leave this day open.",
+              "notes": "",
+              "dependsOn": [],
+              "suggested": true,
+              "blocker": ""
+            }
+          ]
+        },
+        {
+          "date": "2026-12-13",
+          "title": "Reset the plan",
+          "kind": "review",
+          "notes": "",
+          "tasks": [
+            {
+              "id": "w2-sun",
+              "title": "Reorder week three from evidence",
+              "owner": "Together",
+              "status": "planned",
+              "estimateMinutes": 30,
+              "lane": "Review",
+              "doneWhen": "Trial preparation stays conditional on the actual access, hosting and quality checks.",
+              "notes": "",
+              "dependsOn": [],
+              "suggested": true,
+              "blocker": ""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "week-3",
+      "title": "Prepare a controlled private trial",
+      "startDate": "2026-12-14",
+      "endDate": "2026-12-20",
+      "goal": "Turn the working slice into a reviewable private trial candidate, with the host, data handling and known gaps explicit before inviting anyone.",
+      "acceptanceCriteria": [
+        "The target environment and access boundary are verified or clearly blocked.",
+        "The selected flow can be reproduced from a clean account.",
+        "A joint readiness decision lists the remaining work; external invitations remain a separate explicit action."
+      ],
+      "days": [
+        {
+          "date": "2026-12-14",
+          "title": "Set the trial boundary",
+          "kind": "work",
+          "notes": "",
+          "tasks": [
+            {
+              "id": "w3-mon-h",
+              "title": "Record the hosting and data decision",
+              "owner": "Hasan",
+              "status": "planned",
+              "estimateMinutes": 45,
+              "lane": "Platform",
+              "doneWhen": "The chosen staging path, database strategy and current release gates have owners and concrete next steps.",
+              "notes": "",
+              "dependsOn": [],
+              "suggested": true,
+              "blocker": ""
+            },
+            {
+              "id": "w3-mon-p",
+              "title": "Draft the private trial task",
+              "owner": "Patrick",
+              "status": "planned",
+              "estimateMinutes": 45,
+              "lane": "Research",
+              "doneWhen": "A short scenario asks a person to use media, seek help and optionally save/practice; feedback questions test the actual experience.",
+              "notes": "",
+              "dependsOn": [
+                "w2-fri-b"
+              ],
+              "suggested": true,
+              "blocker": ""
+            }
+          ]
+        },
+        {
+          "date": "2026-12-15",
+          "title": "Check access and recovery",
+          "kind": "work",
+          "notes": "",
+          "tasks": [
+            {
+              "id": "w3-tue-h",
+              "title": "Verify the chosen account boundary",
+              "owner": "Hasan",
+              "status": "planned",
+              "estimateMinutes": 45,
+              "lane": "Platform",
+              "doneWhen": "Focused checks cover allowed/denied access, sign-out, account isolation and one export or recovery path in the selected environment.",
+              "notes": "",
+              "dependsOn": [
+                "w3-mon-h"
+              ],
+              "suggested": true,
+              "blocker": ""
+            },
+            {
+              "id": "w3-tue-p",
+              "title": "Review first-use and error states",
+              "owner": "Patrick",
+              "status": "planned",
+              "estimateMinutes": 45,
+              "lane": "UX",
+              "doneWhen": "The trial’s sign-in, empty state, loading and failure messages tell the user what to do next.",
+              "notes": "",
+              "dependsOn": [
+                "w3-mon-p"
+              ],
+              "suggested": true,
+              "blocker": ""
+            }
+          ]
+        },
+        {
+          "date": "2026-12-16",
+          "title": "Make the trial reproducible",
+          "kind": "work",
+          "notes": "",
+          "tasks": [
+            {
+              "id": "w3-wed-h",
+              "title": "Run a clean-account walkthrough",
+              "owner": "Hasan",
+              "status": "planned",
+              "estimateMinutes": 45,
+              "lane": "Backend",
+              "doneWhen": "The agreed scenario runs with disposable data and the exact source/build identity is recorded; failures become specific tasks.",
+              "notes": "",
+              "dependsOn": [
+                "w3-tue-h"
+              ],
+              "suggested": true,
+              "blocker": ""
+            },
+            {
+              "id": "w3-wed-p",
+              "title": "Check the walkthrough against the intended UX",
+              "owner": "Patrick",
+              "status": "planned",
+              "estimateMinutes": 30,
+              "lane": "UX",
+              "doneWhen": "The experience is compared with the agreed scenario and the top three friction points are ranked.",
+              "notes": "",
+              "dependsOn": [
+                "w3-wed-h"
+              ],
+              "suggested": true,
+              "blocker": ""
+            }
+          ]
+        },
+        {
+          "date": "2026-12-17",
+          "title": "Resolve one readiness blocker",
+          "kind": "work",
+          "notes": "",
+          "tasks": [
+            {
+              "id": "w3-thu-h",
+              "title": "Address the top reproducible blocker",
+              "owner": "Hasan",
+              "status": "planned",
+              "estimateMinutes": 45,
+              "lane": "Backend",
+              "doneWhen": "One critical blocker is fixed and rechecked, or marked blocked with the smallest next action.",
+              "notes": "",
+              "dependsOn": [
+                "w3-wed-h"
+              ],
+              "suggested": true,
+              "blocker": ""
+            },
+            {
+              "id": "w3-thu-p",
+              "title": "Tighten the trial instructions",
+              "owner": "Patrick",
+              "status": "planned",
+              "estimateMinutes": 30,
+              "lane": "Research",
+              "doneWhen": "Instructions reflect current behavior and known limits, without relying on a live explanation.",
+              "notes": "",
+              "dependsOn": [
+                "w3-wed-p"
+              ],
+              "suggested": true,
+              "blocker": ""
+            }
+          ]
+        },
+        {
+          "date": "2026-12-18",
+          "title": "Make a readiness decision",
+          "kind": "work",
+          "notes": "",
+          "tasks": [
+            {
+              "id": "w3-fri-h",
+              "title": "Summarize the actual evidence",
+              "owner": "Hasan",
+              "status": "planned",
+              "estimateMinutes": 30,
+              "lane": "Review",
+              "doneWhen": "The build, completed checks, unresolved failures and data limitations are linked in one short record.",
+              "notes": "",
+              "dependsOn": [
+                "w3-thu-h"
+              ],
+              "suggested": true,
+              "blocker": ""
+            },
+            {
+              "id": "w3-fri-b",
+              "title": "Choose ready, narrow the scope, or continue",
+              "owner": "Together",
+              "status": "planned",
+              "estimateMinutes": 30,
+              "lane": "Review",
+              "doneWhen": "A joint decision states what can be tried, what is deferred and the next three priorities. No invitation is sent automatically.",
+              "notes": "",
+              "dependsOn": [
+                "w3-fri-h",
+                "w3-thu-p"
+              ],
+              "suggested": true,
+              "blocker": ""
+            }
+          ]
+        },
+        {
+          "date": "2026-12-19",
+          "title": "Open buffer",
+          "kind": "buffer",
+          "notes": "",
+          "tasks": [
+            {
+              "id": "w3-sat",
+              "title": "Leave room for follow-through",
+              "owner": "Unassigned",
+              "status": "planned",
+              "estimateMinutes": 30,
+              "lane": "Buffer",
+              "doneWhen": "Use only for an agreed follow-up or leave open.",
+              "notes": "",
+              "dependsOn": [],
+              "suggested": true,
+              "blocker": ""
+            }
+          ]
+        },
+        {
+          "date": "2026-12-20",
+          "title": "Plan the next cycle",
+          "kind": "review",
+          "notes": "",
+          "tasks": [
+            {
+              "id": "w3-sun",
+              "title": "Carry forward only the work that matters",
+              "owner": "Together",
+              "status": "planned",
+              "estimateMinutes": 30,
+              "lane": "Review",
+              "doneWhen": "Unfinished tasks are deliberately rescheduled, dropped or kept in the backlog, with a fresh weekly goal.",
+              "notes": "",
+              "dependsOn": [],
+              "suggested": true,
+              "blocker": ""
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "decisions": [
+    {
+      "id": "source-and-host",
+      "title": "Which source and host are authoritative for the next integration?",
+      "status": "open",
+      "owner": "Hasan",
+      "notes": "The connected SQLite/V1 package is a verified local candidate. Record the chosen repository/revision and deployment path; do not silently treat it as production.",
+      "targetDate": "2026-11-30"
+    },
+    {
+      "id": "first-journey",
+      "title": "Which exact media-to-return journey do we finish first?",
+      "status": "open",
+      "owner": "Together",
+      "notes": "Choose the latest Patrick screen artifacts, the first useful context and the definition of done.",
+      "targetDate": "2026-11-30"
+    },
+    {
+      "id": "save-and-practice",
+      "title": "What does Save promise, and when does practice become available?",
+      "status": "open",
+      "owner": "Together",
+      "notes": "Existing new canonical cards start in reference mode. Agree the learner-facing meaning and optional practice entry without inventing mastery.",
+      "targetDate": "2026-12-07"
+    },
+    {
+      "id": "lexa-contract",
+      "title": "What help should Lexa give in the first connected flow?",
+      "status": "open",
+      "owner": "Together",
+      "notes": "Agree minimal inputs, contextual help, uncertainty/failure wording and return behavior before widening the tutor policy.",
+      "targetDate": "2026-12-03"
+    },
+    {
+      "id": "trial-boundary",
+      "title": "What is the smallest honest private trial?",
+      "status": "open",
+      "owner": "Together",
+      "notes": "Specify the supported flow, language/exercise coverage, access, data handling and readiness checks. The map’s 12-language coverage does not make the 20-term, three-language V1 exercise catalogue complete.",
+      "targetDate": "2026-12-11"
+    }
+  ],
+  "backlog": [],
+  "context": {
+    "source": "Nabu-Connected-Backend-Guide.html and SOURCE-CHANGES.json, delivered 2026-11-29",
+    "verifiedBaseline": "Local integration candidate; productionDeployed=false; releaseAccepted=false; productMode=null.",
+    "currentScope": [
+      "Personal Lens/V1 enrollment binds a canonical card and feeds the 3D account map.",
+      "Catalogue: 4,320 entries across 12 languages.",
+      "Current authored V1 exercises: 20 terms in Spanish, Arabic and Chinese.",
+      "Patrick owns UX and authored exercises; Hasan owns backend and research."
+    ],
+    "planningAssumptions": [
+      "Three weeks is an editable default.",
+      "Thirty to forty-five minutes is a suggested work block, not a promise that a larger integration finishes in one block.",
+      "No calendar meeting, reminder, external invitation or production rollout is scheduled by this plan."
+    ]
+  }
+}

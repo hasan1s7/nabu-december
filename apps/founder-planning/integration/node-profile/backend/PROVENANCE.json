@@ -1,0 +1,68 @@
+{
+  "schemaVersion": 1,
+  "status": "integration-patch-not-deployed",
+  "baseline": {
+    "artifact": "Nabu-Connected-Backend.zip",
+    "sha256": "34caf68bd70c74ea8f45fe8711a4c13a3058c063a7f40e7eddad6d6ed27eaec6",
+    "sourceFingerprint": "b5807262726a9649490543074754f5517b6784bae79a0d43ae6443ef69e6f406",
+    "gitAncestry": "reconstructed candidate; no Git ancestry claim",
+    "releaseAccepted": false,
+    "productMode": null
+  },
+  "patch": {
+    "file": "canonical-node-profile.patch",
+    "sha256": "cb3a713db8007803072c05e7d56360b14a8172a6d1acba03647db99800f55e0c",
+    "verifiedApply": "git apply --check and git apply against exact ZIP originals; all four output byte hashes match edited source"
+  },
+  "files": [
+    {
+      "path": "vocabulary_map.py",
+      "beforeSha256": "9f83d4a8ae8677a50d5b4d774f8868a606daad7a9d737439ce71c348b792fc1c",
+      "afterSha256": "0717cc9c22d776efbbf89a52e17e4884ac0363434f59632c596dd33e044f7aca",
+      "beforeBytes": 21103,
+      "afterBytes": 25348,
+      "change": "modify"
+    },
+    {
+      "path": "vocabulary_map_api.py",
+      "beforeSha256": "df5012ed73822c0ce31ef298143206c53d609fdfd74341d60247a48d613b5dd5",
+      "afterSha256": "0925bfdd21c824bd8a20d515250dbc09e17791ba74a16a202af5eb9c4dbc8ad8",
+      "beforeBytes": 6509,
+      "afterBytes": 6616,
+      "change": "modify"
+    },
+    {
+      "path": "tests/test_vocabulary_map_learner_profile.py",
+      "beforeSha256": null,
+      "afterSha256": "ef7e1a3cfd3dec75b089db9f81458e6e12dfca95ac8580fb4c066db622c4555e",
+      "beforeBytes": 0,
+      "afterBytes": 10586,
+      "change": "add"
+    },
+    {
+      "path": "docs/vocabulary-map-node-profile.md",
+      "beforeSha256": null,
+      "afterSha256": "e5123e210170a6a230f411c343f4ea965ec25a4b4bd2ad8c2193fccf0e0e2f2e",
+      "beforeBytes": 0,
+      "afterBytes": 6265,
+      "change": "add"
+    }
+  ],
+  "validation": {
+    "targetedProjectionAuthorityAndProfileTests": {
+      "passed": 87,
+      "skipped": 1,
+      "skipReason": "preexisting actual-trained-encoder test requires explicitly configured NABU_TEST_VOCABULARY_MODEL_DIR"
+    },
+    "pythonCompilation": "passed",
+    "capacitySuite": {
+      "passed": 7,
+      "skipped": 0,
+      "scope": "Existing 4,320-node authenticated HTTP/JSON roundtrip, 5,000-node limit, chunked encoding and bounded payload tests; fixture vectors only"
+    },
+    "combined": {
+      "passed": 94,
+      "skipped": 1
+    }
+  }
+}
