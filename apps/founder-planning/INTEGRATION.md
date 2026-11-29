@@ -37,3 +37,7 @@ The geometry is a three-dimensional approximation. Exact scores displayed for a 
 ## Checks
 
 Run `npm run test:map` for the 68 dependency-free map checks. The full integration source contains the additional authenticated API, client, UI and actual-model checks. The current verification scope is 143 distinct focused JavaScript tests and 93 focused Python tests, plus managed browser observations. The account-browser harness was adapted but not executed for this revision.
+
+## Per-node learner evidence upgrade
+
+See `docs/LEARNER-NODE-PROFILES.md`. The current app adds evidence rings, skill lenses and filters, a per-word inspector, and schedule-aware import/account adapters. Exact-baseline backend and authenticated frontend patches are under `integration/node-profile/`; they are not a production backend deployment. The newer learner-profile test and browser-check record is documented separately from the earlier geometry report below.

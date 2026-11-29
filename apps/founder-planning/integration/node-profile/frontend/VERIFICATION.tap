@@ -1,0 +1,745 @@
+TAP version 13
+# Subtest: account projection covers every Nabu registry language and remains canonical-parser compatible
+ok 1 - account projection covers every Nabu registry language and remains canonical-parser compatible
+  ---
+  duration_ms: 27.581065
+  type: 'test'
+  ...
+# Subtest: undated owned words appear only in the current snapshot; epoch zero is a real saved date
+ok 2 - undated owned words appear only in the current snapshot; epoch zero is a real saved date
+  ---
+  duration_ms: 2.036866
+  type: 'test'
+  ...
+# Subtest: an empty authenticated library stays empty without a model or invented history
+ok 3 - an empty authenticated library stays empty without a model or invented history
+  ---
+  duration_ms: 0.74813
+  type: 'test'
+  ...
+# Subtest: account snapshot capacity preserves all 5,000 owner words and rejects 5,001 without truncation
+ok 4 - account snapshot capacity preserves all 5,000 owner words and rejects 5,001 without truncation
+  ---
+  duration_ms: 629.526492
+  type: 'test'
+  ...
+# Subtest: partial embeddings preserve the complete saved word and only validated unavailable reasons
+ok 5 - partial embeddings preserve the complete saved word and only validated unavailable reasons
+  ---
+  duration_ms: 1.738955
+  type: 'test'
+  ...
+# Subtest: unconfigured embeddings retain a known pending reason without inventing vectors
+ok 6 - unconfigured embeddings retain a known pending reason without inventing vectors
+  ---
+  duration_ms: 0.733107
+  type: 'test'
+  ...
+# Subtest: partial embedding status cannot conceal foreign models, invented vectors, or raw error text
+    # Subtest: unknown reason
+    ok 1 - unknown reason
+      ---
+      duration_ms: 1.090316
+      type: 'test'
+      ...
+    # Subtest: encoded without vector
+    ok 2 - encoded without vector
+      ---
+      duration_ms: 0.912669
+      type: 'test'
+      ...
+    # Subtest: pending with vector
+    ok 3 - pending with vector
+      ---
+      duration_ms: 0.858215
+      type: 'test'
+      ...
+    # Subtest: unconfigured reason with configured model
+    ok 4 - unconfigured reason with configured model
+      ---
+      duration_ms: 0.907192
+      type: 'test'
+      ...
+    # Subtest: missing status with reason
+    ok 5 - missing status with reason
+      ---
+      duration_ms: 0.877285
+      type: 'test'
+      ...
+    # Subtest: false encoded count
+    ok 6 - false encoded count
+      ---
+      duration_ms: 0.705185
+      type: 'test'
+      ...
+    # Subtest: negative awaiting count
+    ok 7 - negative awaiting count
+      ---
+      duration_ms: 0.683797
+      type: 'test'
+      ...
+    # Subtest: foreign manifest model
+    ok 8 - foreign manifest model
+      ---
+      duration_ms: 0.706493
+      type: 'test'
+      ...
+    # Subtest: foreign node alias
+    ok 9 - foreign node alias
+      ---
+      duration_ms: 0.574803
+      type: 'test'
+      ...
+    1..9
+ok 7 - partial embedding status cannot conceal foreign models, invented vectors, or raw error text
+  ---
+  duration_ms: 9.884648
+  type: 'test'
+  ...
+# Subtest: malformed account metadata cannot change scope, silently drop ownership, or fabricate chronology
+    # Subtest: missing metadata
+    ok 1 - missing metadata
+      ---
+      duration_ms: 0.628619
+      type: 'test'
+      ...
+    # Subtest: foreign metadata owner
+    ok 2 - foreign metadata owner
+      ---
+      duration_ms: 0.501222
+      type: 'test'
+      ...
+    # Subtest: foreign source
+    ok 3 - foreign source
+      ---
+      duration_ms: 0.482355
+      type: 'test'
+      ...
+    # Subtest: missing ownership contract
+    ok 4 - missing ownership contract
+      ---
+      duration_ms: 0.652409
+      type: 'test'
+      ...
+    # Subtest: unknown metadata schema
+    ok 5 - unknown metadata schema
+      ---
+      duration_ms: 0.499739
+      type: 'test'
+      ...
+    # Subtest: negative total
+    ok 6 - negative total
+      ---
+      duration_ms: 0.534605
+      type: 'test'
+      ...
+    # Subtest: silently truncated library
+    ok 7 - silently truncated library
+      ---
+      duration_ms: 0.444827
+      type: 'test'
+      ...
+    # Subtest: duplicate owned IDs
+    ok 8 - duplicate owned IDs
+      ---
+      duration_ms: 0.489697
+      type: 'test'
+      ...
+    # Subtest: foreign owned ID
+    ok 9 - foreign owned ID
+      ---
+      duration_ms: 0.498895
+      type: 'test'
+      ...
+    # Subtest: dated word marked undated
+    ok 10 - dated word marked undated
+      ---
+      duration_ms: 0.632376
+      type: 'test'
+      ...
+    # Subtest: negative missing count
+    ok 11 - negative missing count
+      ---
+      duration_ms: 0.494814
+      type: 'test'
+      ...
+    # Subtest: negative origin
+    ok 12 - negative origin
+      ---
+      duration_ms: 0.53424
+      type: 'test'
+      ...
+    # Subtest: wrong timeline endpoint
+    ok 13 - wrong timeline endpoint
+      ---
+      duration_ms: 0.478457
+      type: 'test'
+      ...
+    # Subtest: false evidence transfer
+    ok 14 - false evidence transfer
+      ---
+      duration_ms: 0.570391
+      type: 'test'
+      ...
+    # Subtest: false mastery update
+    ok 15 - false mastery update
+      ---
+      duration_ms: 0.489964
+      type: 'test'
+      ...
+    # Subtest: omitted event array
+    ok 16 - omitted event array
+      ---
+      duration_ms: 0.22124
+      type: 'test'
+      ...
+    # Subtest: save without timestamp
+    ok 17 - save without timestamp
+      ---
+      duration_ms: 0.61439
+      type: 'test'
+      ...
+    # Subtest: encounter used as saved history
+    ok 18 - encounter used as saved history
+      ---
+      duration_ms: 0.526614
+      type: 'test'
+      ...
+    # Subtest: simulated save
+    ok 19 - simulated save
+      ---
+      duration_ms: 0.502028
+      type: 'test'
+      ...
+    # Subtest: negative saved timestamp
+    ok 20 - negative saved timestamp
+      ---
+      duration_ms: 0.407111
+      type: 'test'
+      ...
+    # Subtest: timestamp disagrees with day
+    ok 21 - timestamp disagrees with day
+      ---
+      duration_ms: 0.486291
+      type: 'test'
+      ...
+    # Subtest: owned word has neither a saved event nor an undated declaration
+    ok 22 - owned word has neither a saved event nor an undated declaration
+      ---
+      duration_ms: 0.594377
+      type: 'test'
+      ...
+    1..22
+ok 8 - malformed account metadata cannot change scope, silently drop ownership, or fabricate chronology
+  ---
+  duration_ms: 15.264893
+  type: 'test'
+  ...
+# Subtest: parser failures do not echo rejected private values
+ok 9 - parser failures do not echo rejected private values
+  ---
+  duration_ms: 10.08843
+  type: 'test'
+  ...
+# Subtest: an overflowing JSON source timestamp is rejected rather than silently exported as null
+ok 10 - an overflowing JSON source timestamp is rejected rather than silently exported as null
+  ---
+  duration_ms: 1.61684
+  type: 'test'
+  ...
+# Subtest: refresh checks the session on both sides of the account response and uses same-origin no-store requests
+ok 11 - refresh checks the session on both sides of the account response and uses same-origin no-store requests
+  ---
+  duration_ms: 2.162333
+  type: 'test'
+  ...
+# Subtest: refresh rejects a response crossing same account with a new CSRF session
+ok 12 - refresh rejects a response crossing same account with a new CSRF session
+  ---
+  duration_ms: 1.593109
+  type: 'test'
+  ...
+# Subtest: refresh rejects a response crossing different account
+ok 13 - refresh rejects a response crossing different account
+  ---
+  duration_ms: 0.988334
+  type: 'test'
+  ...
+# Subtest: a payload belonging to another account rejects even when both session checks agree
+ok 14 - a payload belonging to another account rejects even when both session checks agree
+  ---
+  duration_ms: 0.931731
+  type: 'test'
+  ...
+# Subtest: clear fences a delayed snapshot even when the transport ignores AbortSignal
+ok 15 - clear fences a delayed snapshot even when the transport ignores AbortSignal
+  ---
+  duration_ms: 30.901265
+  type: 'test'
+  ...
+# Subtest: late confirmation from the previous account cannot publish or clear a newer account
+ok 16 - late confirmation from the previous account cannot publish or clear a newer account
+  ---
+  duration_ms: 2.416015
+  type: 'test'
+  ...
+# Subtest: export rechecks the live session and rejects a silent same-user relogin
+ok 17 - export rechecks the live session and rejects a silent same-user relogin
+  ---
+  duration_ms: 1.096088
+  type: 'test'
+  ...
+# Subtest: clear during an export confirmation prevents any old snapshot from escaping
+ok 18 - clear during an export confirmation prevents any old snapshot from escaping
+  ---
+  duration_ms: 1.042976
+  type: 'test'
+  ...
+# Subtest: export preserves raw source metadata and cannot be changed through snapshot callbacks or prior exports
+ok 19 - export preserves raw source metadata and cannot be changed through snapshot callbacks or prior exports
+  ---
+  duration_ms: 1.468845
+  type: 'test'
+  ...
+# Subtest: account loading and export do not access localStorage, sessionStorage, IndexedDB or browser caches
+ok 20 - account loading and export do not access localStorage, sessionStorage, IndexedDB or browser caches
+  ---
+  duration_ms: 1.072466
+  type: 'test'
+  ...
+# Subtest: canonical saving waits for acknowledgement and a session-confirmed library refresh
+ok 21 - canonical saving waits for acknowledgement and a session-confirmed library refresh
+  ---
+  duration_ms: 4.710281
+  type: 'test'
+  ...
+# Subtest: a canonical duplicate acknowledgement may keep the existing server card identity
+ok 22 - a canonical duplicate acknowledgement may keep the existing server card identity
+  ---
+  duration_ms: 1.929018
+  type: 'test'
+  ...
+# Subtest: invalid save acknowledgements leave the client cleared and do not report success
+    # Subtest: missing card
+    ok 1 - missing card
+      ---
+      duration_ms: 0.970346
+      type: 'test'
+      ...
+    # Subtest: not a canonical card
+    ok 2 - not a canonical card
+      ---
+      duration_ms: 0.865663
+      type: 'test'
+      ...
+    # Subtest: empty ID
+    ok 3 - empty ID
+      ---
+      duration_ms: 0.886681
+      type: 'test'
+      ...
+    # Subtest: inconsistent counts
+    ok 4 - inconsistent counts
+      ---
+      duration_ms: 0.957866
+      type: 'test'
+      ...
+    # Subtest: null response
+    ok 5 - null response
+      ---
+      duration_ms: 0.777683
+      type: 'test'
+      ...
+    1..5
+ok 23 - invalid save acknowledgements leave the client cleared and do not report success
+  ---
+  duration_ms: 5.204679
+  type: 'test'
+  ...
+# Subtest: a claimed save absent from the refreshed owner library never publishes the replacement snapshot
+ok 24 - a claimed save absent from the refreshed owner library never publishes the replacement snapshot
+  ---
+  duration_ms: 1.46385
+  type: 'test'
+  ...
+# Subtest: a session change after a save response rejects without refreshing or automatically retrying the write
+ok 25 - a session change after a save response rejects without refreshing or automatically retrying the write
+  ---
+  duration_ms: 1.135503
+  type: 'test'
+  ...
+# Subtest: saving before a confirmed account snapshot makes no network request
+ok 26 - saving before a confirmed account snapshot makes no network request
+  ---
+  duration_ms: 0.226445
+  type: 'test'
+  ...
+# Subtest: a map loaded without a reset binding remains readable but cannot send an unfenced save
+ok 27 - a map loaded without a reset binding remains readable but cannot send an unfenced save
+  ---
+  duration_ms: 0.909684
+  type: 'test'
+  ...
+# Subtest: a rejected pre-clear map save clears stale state and never retries with a fresh generation
+ok 28 - a rejected pre-clear map save clears stale state and never retries with a fresh generation
+  ---
+  duration_ms: 1.256183
+  type: 'test'
+  ...
+# Subtest: HTTP failures use bounded public messages and never reflect server detail
+ok 29 - HTTP failures use bounded public messages and never reflect server detail
+  ---
+  duration_ms: 0.649557
+  type: 'test'
+  ...
+# Subtest: oversize declared responses are cancelled without consuming their body
+ok 30 - oversize declared responses are cancelled without consuming their body
+  ---
+  duration_ms: 0.985362
+  type: 'test'
+  ...
+# Subtest: a hostile oversized streaming chunk rejects before decoding and cancels the reader
+ok 31 - a hostile oversized streaming chunk rejects before decoding and cancels the reader
+  ---
+  duration_ms: 1.669711
+  type: 'test'
+  ...
+# Subtest: valid UTF-8 split across stream chunks preserves multilingual source text exactly
+ok 32 - valid UTF-8 split across stream chunks preserves multilingual source text exactly
+  ---
+  duration_ms: 8.542003
+  type: 'test'
+  ...
+# Subtest: perspective picking selects the nearer overlapping point; orbit dragging does not select
+ok 33 - perspective picking selects the nearer overlapping point; orbit dragging does not select
+  ---
+  duration_ms: 207.991019
+  type: 'test'
+  ...
+# Subtest: right-button and shift drags pan while wheel zoom remains bounded
+ok 34 - right-button and shift drags pan while wheel zoom remains bounded
+  ---
+  duration_ms: 21.683453
+  type: 'test'
+  ...
+# Subtest: two-pointer pinch changes scale and midpoint pan, then resumes one-pointer orbit without a jump
+ok 35 - two-pointer pinch changes scale and midpoint pan, then resumes one-pointer orbit without a jump
+  ---
+  duration_ms: 23.591488
+  type: 'test'
+  ...
+# Subtest: cancelled pointers release their gesture without selecting a word
+ok 36 - cancelled pointers release their gesture without selecting a word
+  ---
+  duration_ms: 31.938288
+  type: 'test'
+  ...
+# Subtest: keyboard selection recovers after empty data and camera controls do not alter word identities
+ok 37 - keyboard selection recovers after empty data and camera controls do not alter word identities
+  ---
+  duration_ms: 36.19898
+  type: 'test'
+  ...
+# Subtest: empty scene clears private canvas, labels, captures and picking synchronously with RAF paused
+ok 38 - empty scene clears private canvas, labels, captures and picking synchronously with RAF paused
+  ---
+  duration_ms: 28.555221
+  type: 'test'
+  ...
+# Subtest: every registered language renders literal labels and accessible names without interpreting markup
+ok 39 - every registered language renders literal labels and accessible names without interpreting markup
+  ---
+  duration_ms: 24.718163
+  type: 'test'
+  ...
+# Subtest: reduced-motion mode disables automatic orbit and disposal cancels queued drawing
+ok 40 - reduced-motion mode disables automatic orbit and disposal cancels queued drawing
+  ---
+  duration_ms: 11.397485
+  type: 'test'
+  ...
+# Subtest: unknown evidence remains unassessed rather than inheriting a supplied total or score
+ok 41 - unknown evidence remains unassessed rather than inheriting a supplied total or score
+  ---
+  duration_ms: 2.092797
+  type: 'test'
+  ...
+# Subtest: selected word gets equal three-way evidence detail without altering world coordinates or language color
+ok 42 - selected word gets equal three-way evidence detail without altering world coordinates or language color
+  ---
+  duration_ms: 1.132252
+  type: 'test'
+  ...
+# Subtest: an unassessed overview stays quiet while selection and zoom reveal empty evidence slots
+ok 43 - an unassessed overview stays quiet while selection and zoom reveal empty evidence slots
+  ---
+  duration_ms: 0.370206
+  type: 'test'
+  ...
+# Subtest: dense 5,000-word views are bounded and reserve space around the selected word
+ok 44 - dense 5,000-word views are bounded and reserve space around the selected word
+  ---
+  duration_ms: 39.661354
+  type: 'test'
+  ...
+# Subtest: offscreen, background and non-finite projections cannot create evidence glyphs
+ok 45 - offscreen, background and non-finite projections cannot create evidence glyphs
+  ---
+  duration_ms: 0.381168
+  type: 'test'
+  ...
+# Subtest: a modality lens emphasizes its evidence while due timing remains a separate clock
+ok 46 - a modality lens emphasizes its evidence while due timing remains a separate clock
+  ---
+  duration_ms: 0.606187
+  type: 'test'
+  ...
+# Subtest: schedule overview draws compact timing only for due words and never derives due from evidence
+ok 47 - schedule overview draws compact timing only for due words and never derives due from evidence
+  ---
+  duration_ms: 0.42078
+  type: 'test'
+  ...
+# Subtest: unassessed display does not convert unknown into a numerical knowledge score
+ok 48 - unassessed display does not convert unknown into a numerical knowledge score
+  ---
+  duration_ms: 11.931438
+  type: 'test'
+  ...
+# Subtest: review timing can be due while every skill remains unassessed
+ok 49 - review timing can be due while every skill remains unassessed
+  ---
+  duration_ms: 42.87576
+  type: 'test'
+  ...
+# Subtest: skill-specific filtering cannot borrow success from another modality
+ok 50 - skill-specific filtering cannot borrow success from another modality
+  ---
+  duration_ms: 1.191793
+  type: 'test'
+  ...
+# Subtest: a compound success remains visible in history without lighting independent evidence
+ok 51 - a compound success remains visible in history without lighting independent evidence
+  ---
+  duration_ms: 5.573589
+  type: 'test'
+  ...
+# Subtest: rendering escapes untrusted learner, task and recommendation text
+ok 52 - rendering escapes untrusted learner, task and recommendation text
+  ---
+  duration_ms: 1.279076
+  type: 'test'
+  ...
+# Subtest: history shows only the requested skill and retains the assistance condition
+ok 53 - history shows only the requested skill and retains the assistance condition
+  ---
+  duration_ms: 0.798495
+  type: 'test'
+  ...
+# Subtest: fictional examples and imported reports receive distinct visible provenance
+ok 54 - fictional examples and imported reports receive distinct visible provenance
+  ---
+  duration_ms: 0.929842
+  type: 'test'
+  ...
+# Subtest: account page mounts learner controls without demo fetch or local storage, then clears hidden private rows
+ok 55 - account page mounts learner controls without demo fetch or local storage, then clears hidden private rows
+  ---
+  duration_ms: 428.774405
+  type: 'test'
+  ...
+# Subtest: encounters, saves, review counts and semantic vectors cannot create ability evidence
+ok 56 - encounters, saves, review counts and semantic vectors cannot create ability evidence
+  ---
+  duration_ms: 2.031295
+  type: 'test'
+  ...
+# Subtest: independent, assisted, unsuccessful, unscored and compound observations stay distinct
+ok 57 - independent, assisted, unsuccessful, unscored and compound observations stay distinct
+  ---
+  duration_ms: 0.718482
+  type: 'test'
+  ...
+# Subtest: compound participation alone and an unscored response leave the component unassessed
+ok 58 - compound participation alone and an unscored response leave the component unassessed
+  ---
+  duration_ms: 0.306319
+  type: 'test'
+  ...
+# Subtest: incorrect independent checks are observed difficulty, not missing evidence
+ok 59 - incorrect independent checks are observed difficulty, not missing evidence
+  ---
+  duration_ms: 0.321523
+  type: 'test'
+  ...
+# Subtest: node, owner, language, direction, context and sense bindings cannot be transferred
+ok 60 - node, owner, language, direction, context and sense bindings cannot be transferred
+  ---
+  duration_ms: 0.846498
+  type: 'test'
+  ...
+# Subtest: duplicate observation IDs reject and cannot inflate the displayed evidence counts
+ok 61 - duplicate observation IDs reject and cannot inflate the displayed evidence counts
+  ---
+  duration_ms: 0.333472
+  type: 'test'
+  ...
+# Subtest: malformed results and non-finite, inconsistent or unbounded timestamps reject
+ok 62 - malformed results and non-finite, inconsistent or unbounded timestamps reject
+  ---
+  duration_ms: 0.360738
+  type: 'test'
+  ...
+# Subtest: historical views exclude future results, attention and snapshot-only schedules
+ok 63 - historical views exclude future results, attention and snapshot-only schedules
+  ---
+  duration_ms: 1.088935
+  type: 'test'
+  ...
+# Subtest: current imports never display an observation dated after the supplied current time
+ok 64 - current imports never display an observation dated after the supplied current time
+  ---
+  duration_ms: 0.253539
+  type: 'test'
+  ...
+# Subtest: retention needs an exact prior independent success and an actual delay of at least a day
+ok 65 - retention needs an exact prior independent success and an actual delay of at least a day
+  ---
+  duration_ms: 0.471305
+  type: 'test'
+  ...
+# Subtest: new-context counters require an explicit isolated unaided scored observation
+ok 66 - new-context counters require an explicit isolated unaided scored observation
+  ---
+  duration_ms: 0.326678
+  type: 'test'
+  ...
+# Subtest: schedule validation does not invent defaults or accept impossible review values
+ok 67 - schedule validation does not invent defaults or accept impossible review values
+  ---
+  duration_ms: 0.399333
+  type: 'test'
+  ...
+# Subtest: legacy production scheduling is Recall a form and is never broad production evidence
+ok 68 - legacy production scheduling is Recall a form and is never broad production evidence
+  ---
+  duration_ms: 0.32407
+  type: 'test'
+  ...
+# Subtest: reference cards and never-reviewed cards are not assigned overdue failure
+ok 69 - reference cards and never-reviewed cards are not assigned overdue failure
+  ---
+  duration_ms: 0.299342
+  type: 'test'
+  ...
+# Subtest: a missing learning/reference mode does not silently enroll a legacy schedule
+ok 70 - a missing learning/reference mode does not silently enroll a legacy schedule
+  ---
+  duration_ms: 0.254009
+  type: 'test'
+  ...
+# Subtest: Nabu backup scheduling survives import without turning review totals into outcomes
+ok 71 - Nabu backup scheduling survives import without turning review totals into outcomes
+  ---
+  duration_ms: 2.181069
+  type: 'test'
+  ...
+# Subtest: explicit evidence imports rebind only to a new local profile and remain unverified
+ok 72 - explicit evidence imports rebind only to a new local profile and remain unverified
+  ---
+  duration_ms: 1.257641
+  type: 'test'
+  ...
+# Subtest: an explicit local save preserves its real timestamp when exported with a relative-day evidence example
+ok 73 - an explicit local save preserves its real timestamp when exported with a relative-day evidence example
+  ---
+  duration_ms: 0.392861
+  type: 'test'
+  ...
+# Subtest: account scheduling extension validates exact binding and remains optional for older snapshots
+ok 74 - account scheduling extension validates exact binding and remains optional for older snapshots
+  ---
+  duration_ms: 0.861528
+  type: 'test'
+  ...
+# Subtest: offline account exports retain schedules across all 12 languages without importing account authority
+ok 75 - offline account exports retain schedules across all 12 languages without importing account authority
+  ---
+  duration_ms: 10.552573
+  type: 'test'
+  ...
+# Subtest: offline account-export metadata cannot override conflicting schedules or target bindings
+ok 76 - offline account-export metadata cannot override conflicting schedules or target bindings
+  ---
+  duration_ms: 3.361474
+  type: 'test'
+  ...
+# Subtest: all 12 registry languages and all 3 demo profiles receive bounded explicitly fictional scenarios
+ok 77 - all 12 registry languages and all 3 demo profiles receive bounded explicitly fictional scenarios
+  ---
+  duration_ms: 481.283711
+  type: 'test'
+  ...
+# Subtest: fictional records cannot leak before their evidence day or into another sample learner
+ok 78 - fictional records cannot leak before their evidence day or into another sample learner
+  ---
+  duration_ms: 344.199846
+  type: 'test'
+  ...
+# Subtest: perspective gives nearer words greater screen separation and size
+ok 79 - perspective gives nearer words greater screen separation and size
+  ---
+  duration_ms: 1.283874
+  type: 'test'
+  ...
+# Subtest: quarter orbit reveals depth as a lateral dimension
+ok 80 - quarter orbit reveals depth as a lateral dimension
+  ---
+  duration_ms: 0.262548
+  type: 'test'
+  ...
+# Subtest: pan translates screen positions without changing depth or scale
+ok 81 - pan translates screen positions without changing depth or scale
+  ---
+  duration_ms: 0.292372
+  type: 'test'
+  ...
+# Subtest: projection marks points behind the camera invisible without infinite coordinates
+ok 82 - projection marks points behind the camera invisible without infinite coordinates
+  ---
+  duration_ms: 0.301185
+  type: 'test'
+  ...
+# Subtest: a camera orbit preserves source world coordinates
+ok 83 - a camera orbit preserves source world coordinates
+  ---
+  duration_ms: 1.017617
+  type: 'test'
+  ...
+# Subtest: Canvas learner glyphs clear immediately when an account scene is emptied
+ok 84 - Canvas learner glyphs clear immediately when an account scene is emptied
+  ---
+  duration_ms: 7.098152
+  type: 'test'
+  ...
+# Subtest: WebGL learner glyphs clear immediately when an account scene is emptied
+ok 85 - WebGL learner glyphs clear immediately when an account scene is emptied
+  ---
+  duration_ms: 3.623695
+  type: 'test'
+  ...
+# Subtest: standalone boot renders the complete catalog without Nabu core or account requests
+ok 86 - standalone boot renders the complete catalog without Nabu core or account requests
+  ---
+  duration_ms: 846.94304
+  type: 'test'
+  ...
+1..86
+# tests 122
+# suites 0
+# pass 122
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1672.646685

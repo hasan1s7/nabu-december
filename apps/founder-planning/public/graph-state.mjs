@@ -2,6 +2,7 @@
  * Imported profile labels and payload owner fields never grant identity.
  * No embeddings, encounters, proficiency or authentication are inferred.
  */
+import {normalizeLearnerSchedule,normalizeLearnerEvidence,parseAccountLearnerMetadata} from './learner-profile.mjs';
 export const VOCABULARY_LIMITS = Object.freeze({
   maxNodes: 5000, maxBytes: 64 * 1024 * 1024, maxDepth: 24,
   maxValues: 2_200_000, maxDimensions: 4096, maxEvents: 100000,
@@ -123,6 +124,16 @@ function ensureUnique(nodes) {
   }
 }
 
+function learnerSchedule(input,asOf=null){
+  if(input.learnerSchedule!=null){
+    const raw=record(input.learnerSchedule,'learnerSchedule');
+    if(raw.schemaVersion!==1 || raw.snapshotOnly!==true)fail('INVALID_IMPORT','Unsupported learner scheduling snapshot.');
+    if(raw.asOf!=null)integer(raw.asOf,'learnerSchedule.asOf',0,8_640_000_000_000_000);
+    return normalizeLearnerSchedule(raw,{asOf:raw.asOf??asOf,provenance:'imported-scheduling'});
+  }
+  return normalizeLearnerSchedule(input,{asOf,provenance:'imported-scheduling'});
+}
+
 function boundedProfile(profile) {
   const bytes = value => new TextEncoder().encode(JSON.stringify(value)).length;
   // Budget the complete normalized catalog, even though the UI exports only
@@ -140,6 +151,9 @@ function boundedProfile(profile) {
       firstSeenKind: 'reported-encounter', provenance: 'imported-vocabulary'})),
     events: profile.events.map(event => ({...event, profileId: destinationId,
       masteryUpdated: false, automaticEvidenceTransfer: false})),
+    ...(profile.learnerEvidence?{learnerEvidence:{...profile.learnerEvidence,profileId:destinationId,
+      records:profile.learnerEvidence.records.map(event=>({...event,profileId:destinationId,
+        binding:{...event.binding,profileId:destinationId}}))}}:{}),
     masteryUpdated: false, automaticEvidenceTransfer: false,
   };
   let requiredBytes = bytes(canonical) + 1; // The export's trailing newline.
@@ -188,6 +202,7 @@ export function parseVocabularyImport(text, {profileId, supportedLanguages, maxN
     if (data.version !== 1 || !Array.isArray(data.cards)) fail('INVALID_IMPORT', 'This is not a supported Nabu backup.');
     if (data.cards.length > maxNodes) fail('IMPORT_LIMIT', `Import no more than ${maxNodes} cards.`);
     let firstDay = Infinity;
+    const exportedAt=typeof data.exportedAt==='string'?Date.parse(data.exportedAt):null;
     const nodes = data.cards.map(card => {
       record(card, 'card');
       const createdAt = integer(card.createdAt, 'card.createdAt', 0, 8_640_000_000_000_000);
@@ -196,12 +211,14 @@ export function parseVocabularyImport(text, {profileId, supportedLanguages, maxN
       const targetLang = language(card.targetLang, supported);
       if (sourceLang === targetLang) fail('INVALID_IMPORT', 'A Nabu card must retain distinct source and target languages.');
       if (card.archived != null && typeof card.archived !== 'boolean') fail('INVALID_IMPORT', 'Invalid card archive status.');
+      const scheduling=learnerSchedule(card,Number.isSafeInteger(exportedAt)?exportedAt:null);
       return {id: id(card.id, 'card.id'), label: string(card.front, 'card.front', 10000),
         language: sourceLang, gloss: string(card.back, 'card.back', 10000), glossLanguage: targetLang,
         context: string(card.context, 'card.context', 1500, true),
         conceptId: card.conceptId ? id(card.conceptId, 'card.conceptId') : null,
         vector: null, modelId: null, sourceTimestamp: createdAt,
         archived: card.archived === true, provenance: 'imported-nabu-card',
+        ...(scheduling?{learnerSchedule:scheduling}:{}),
         firstSeenKind: 'saved'};
     });
     ensureUnique(nodes);
@@ -231,18 +248,36 @@ export function parseVocabularyImport(text, {profileId, supportedLanguages, maxN
     if (node.archived != null && typeof node.archived !== 'boolean') fail('INVALID_IMPORT', 'Invalid node archive status.');
     const sourceTimestamp = node.sourceTimestamp == null ? null
       : integer(node.sourceTimestamp, 'node.sourceTimestamp', 0, 8_640_000_000_000_000);
+    const scheduling=learnerSchedule(node);
     return {id: id(node.id, 'node.id'), label: string(node.label, 'node.label', 10000),
       language: language(node.language, supported), gloss: string(node.gloss, 'node.gloss', 10000, true),
       ...(node.glossLanguage != null ? {glossLanguage: language(node.glossLanguage, supported)} : {}),
       context: string(node.context, 'node.context', 1500, true),
+      ...(node.sense!=null?{sense:string(node.sense,'node.sense',1500,true)}:{}),
       conceptId: node.conceptId == null ? null : id(node.conceptId, 'node.conceptId'),
       vector: embedding, modelId: embedding ? model.id : null, firstSeenDay,
       firstSeenKind: node.firstSeenDay == null ? 'import-snapshot' : 'reported-encounter',
-      provenance: 'imported-vocabulary', sourceTimestamp, archived: node.archived === true};
+      provenance: 'imported-vocabulary', sourceTimestamp, archived: node.archived === true,
+      ...(scheduling?{learnerSchedule:scheduling}:{})};
   });
   ensureUnique(nodes);
   if (data.profile != null) record(data.profile, 'profile');
   const label = data.profile?.name ? string(data.profile.name, 'profile.name', 200) : 'Imported vocabulary';
+  if(data.metadata?.learnerProfiles!=null){
+    // An account export is still an untrusted, browser-local import here. The
+    // server-shaped envelope is checked for internal target consistency only;
+    // neither its original owner ID nor provenance grants authentication.
+    record(data.metadata,'metadata');
+    const sourceId=id(data.profile?.id,'profile.id',128);
+    const schedules=parseAccountLearnerMetadata(data.metadata.learnerProfiles,{profileId:sourceId,nodes});
+    for(const node of nodes){
+      const raw=schedules.get(node.id);
+      const incoming=raw?normalizeLearnerSchedule(raw,{asOf:raw.asOf,provenance:'imported-scheduling'}):null;
+      if(node.learnerSchedule && JSON.stringify(node.learnerSchedule)!==JSON.stringify(incoming))
+        fail('INVALID_IMPORT','The per-word and account-export scheduling snapshots disagree.');
+      if(incoming)node.learnerSchedule=incoming;
+    }
+  }
   let events, importedSourceProfileId = null, growthBasis;
   if (Object.hasOwn(data, 'events')) {
     // Event-bearing exports declare their old local profile solely to validate
@@ -281,8 +316,16 @@ export function parseVocabularyImport(text, {profileId, supportedLanguages, maxN
       provenance: node.firstSeenKind === 'reported-encounter' ? 'user-supplied-unverified' : 'import-snapshot-placement'}));
     growthBasis = 'declared-firstSeenDay-or-import-day-one';
   }
-  return boundedProfile({id: localId, label, isDemo: false, model, nodes, events,
-    maxDay: events.reduce((maximum, event) => Math.max(maximum, event.day), 1),
+  if(data.learnerEvidence!=null && !data.profile?.id)fail('INVALID_IMPORT','Learner observations require a declared source profile.id.');
+  const learnerEvidence=normalizeLearnerEvidence(data.learnerEvidence,{nodes,
+    sourceProfileId:data.profile?.id,profileId:localId,provenance:'imported-unverified'});
+  const maxDay=Math.max(events.reduce((maximum,event)=>Math.max(maximum,event.day),1),
+    learnerEvidence?.records.reduce((maximum,event)=>Math.max(maximum,event.day),1)||1);
+  // Vocabulary growth may use relative days (including explicit browser saves)
+  // while observations declare their own checked UTC origin. Never rewrite a
+  // real save timestamp to force it onto a fictional or relative chronology.
+  return boundedProfile({id: localId, label, isDemo: false, model, nodes, events,maxDay,
+    ...(learnerEvidence?{learnerEvidence}:{}),
     source: {kind: 'vocabulary-vector-import', schemaVersion: 1, authenticated: false,
       ownership: 'explicit-browser-local-profile', growthBasis,
       importedSourceProfileId,

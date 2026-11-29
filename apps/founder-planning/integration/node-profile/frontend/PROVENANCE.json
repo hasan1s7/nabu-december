@@ -1,0 +1,233 @@
+{
+  "schemaVersion": 1,
+  "status": "prepared-integration-reference",
+  "baseline": {
+    "artifact": "Nabu-Connected-Backend.zip",
+    "sha256": "34caf68bd70c74ea8f45fe8711a4c13a3058c063a7f40e7eddad6d6ed27eaec6",
+    "sourceFingerprint": "b5807262726a9649490543074754f5517b6784bae79a0d43ae6443ef69e6f406",
+    "gitAncestry": "reconstructed connected candidate; no GitHub main ancestry claim"
+  },
+  "sourceInputs": [
+    {
+      "path": "public/account-client.mjs",
+      "sha256": "2d272e6ac8c48158c2db2f1cf0aec1ebf3188df1d3a0af2b1026340b06109302"
+    },
+    {
+      "path": "public/app.mjs",
+      "sha256": "efb3b8c5f381be1270838973f1d41ad1c1dd3adf6c9ea77b372c829109cd74cf"
+    },
+    {
+      "path": "public/demo-learner-profile.mjs",
+      "sha256": "6fedcb6d862c6d40e51c4fbef48fbe0e2cce86182446cb2621123195f4a31bed"
+    },
+    {
+      "path": "public/graph-state.mjs",
+      "sha256": "d13148e4b0b09ad9836b1eb0ee371ff5b8ef120e3f2ec31919b47e38f688149f"
+    },
+    {
+      "path": "public/learner-overlay.mjs",
+      "sha256": "c19591d081532dd080dd5428182d843eb1ef9add1d986164f8d750f73707fd16"
+    },
+    {
+      "path": "public/learner-profile-view.mjs",
+      "sha256": "50f27a5ca0444e92fad4497c96373656b76d64769276f4d1ea301d1034fe1cb1"
+    },
+    {
+      "path": "public/learner-profile.css",
+      "sha256": "ef1cd8f60f4e084bfee144ae8d49a17ea01960a610952f8e93b375010d6996cd"
+    },
+    {
+      "path": "public/learner-profile.mjs",
+      "sha256": "6111742b2d900f8b9e7d38869d6255f989b92b0af09addf98352c9b8962d07b4"
+    },
+    {
+      "path": "public/map-renderer-3d.mjs",
+      "sha256": "cb6e8e3931a89715aab609180014282bdbadb36a844c5c8be37748ea9da24f2d"
+    },
+    {
+      "path": "public/demo.html",
+      "sha256": "e3d359a45c90366f62c21e388db14dffe54dd8915ad2fdbb627ff4e692ba05e6"
+    },
+    {
+      "path": "tests/learner-profile.test.mjs",
+      "sha256": "97e36f1b64057b493a4e8190abd65a317b4872e2ec7d14ef3f545949860b96f4"
+    },
+    {
+      "path": "tests/learner-profile-view.test.mjs",
+      "sha256": "1c048f899d2d845c4499457a80fad796aa34981f7d9070e464a55d09a948c16e"
+    },
+    {
+      "path": "tests/learner-overlay.test.mjs",
+      "sha256": "6ffcd795d3c34f079a1efdc1bb4c659b23616b5f556cc0ef0acb16a6c957ad4a"
+    },
+    {
+      "path": "tests/renderer-3d.test.mjs",
+      "sha256": "daea6a937d1849bb20c07325f9f26a463b68977a36b2399dcb20bbb9284d6f4d"
+    }
+  ],
+  "files": [
+    {
+      "path": "public/vocabulary-map/account-client.mjs",
+      "change": "modify",
+      "beforeSha256": "6e5997b35de042a7e957fe647cd7493221b047711301f0142fa81b3dadcbc4a5",
+      "afterSha256": "2d272e6ac8c48158c2db2f1cf0aec1ebf3188df1d3a0af2b1026340b06109302",
+      "beforeBytes": 14660,
+      "afterBytes": 15503
+    },
+    {
+      "path": "public/vocabulary-map/app.mjs",
+      "change": "modify",
+      "beforeSha256": "25f409b63dc158468322340d42472355cda2a86cf539dc586cb2f9af7cf80b3a",
+      "afterSha256": "efb3b8c5f381be1270838973f1d41ad1c1dd3adf6c9ea77b372c829109cd74cf",
+      "beforeBytes": 38361,
+      "afterBytes": 46283
+    },
+    {
+      "path": "public/vocabulary-map/demo-learner-profile.mjs",
+      "change": "add",
+      "beforeSha256": null,
+      "afterSha256": "6fedcb6d862c6d40e51c4fbef48fbe0e2cce86182446cb2621123195f4a31bed",
+      "beforeBytes": 0,
+      "afterBytes": 4723
+    },
+    {
+      "path": "public/vocabulary-map/demo.html",
+      "change": "modify",
+      "beforeSha256": "18e7b44b2381a00f843c6d42e1f26057683877e80956b05126bdb315074fa155",
+      "afterSha256": "b1c5ddb17fb4480fb7684c90672d90d6215d1e72fbaa8688fc9a0fe0cc76132e",
+      "beforeBytes": 11343,
+      "afterBytes": 14505
+    },
+    {
+      "path": "public/vocabulary-map/graph-state.mjs",
+      "change": "modify",
+      "beforeSha256": "570f28ffd41fe61d29e1034a0e2a2fc899607c56b0b8a07a2d2edd14e1ec5e2c",
+      "afterSha256": "d13148e4b0b09ad9836b1eb0ee371ff5b8ef120e3f2ec31919b47e38f688149f",
+      "beforeBytes": 19395,
+      "afterBytes": 22343
+    },
+    {
+      "path": "public/vocabulary-map/index.html",
+      "change": "modify",
+      "beforeSha256": "ae95b25b671901e64af3d1e6b027ce06a6e88bd98f0aa6fd0d54221d02b69180",
+      "afterSha256": "797c61afafb69ecc3a86fe45e12abec201e96892ce8651e5c81fd6fed657bdc8",
+      "beforeBytes": 11791,
+      "afterBytes": 15062
+    },
+    {
+      "path": "public/vocabulary-map/learner-overlay.mjs",
+      "change": "add",
+      "beforeSha256": null,
+      "afterSha256": "c19591d081532dd080dd5428182d843eb1ef9add1d986164f8d750f73707fd16",
+      "beforeBytes": 0,
+      "afterBytes": 7118
+    },
+    {
+      "path": "public/vocabulary-map/learner-profile-view.mjs",
+      "change": "add",
+      "beforeSha256": null,
+      "afterSha256": "50f27a5ca0444e92fad4497c96373656b76d64769276f4d1ea301d1034fe1cb1",
+      "beforeBytes": 0,
+      "afterBytes": 13437
+    },
+    {
+      "path": "public/vocabulary-map/learner-profile.css",
+      "change": "add",
+      "beforeSha256": null,
+      "afterSha256": "ef1cd8f60f4e084bfee144ae8d49a17ea01960a610952f8e93b375010d6996cd",
+      "beforeBytes": 0,
+      "afterBytes": 15925
+    },
+    {
+      "path": "public/vocabulary-map/learner-profile.mjs",
+      "change": "add",
+      "beforeSha256": null,
+      "afterSha256": "6111742b2d900f8b9e7d38869d6255f989b92b0af09addf98352c9b8962d07b4",
+      "beforeBytes": 0,
+      "afterBytes": 18565
+    },
+    {
+      "path": "public/vocabulary-map/map-renderer-3d.mjs",
+      "change": "modify",
+      "beforeSha256": "9ec6dd3caf0590ce0e127665dacc88e6af165d3488dc71862a446fea1163b1ab",
+      "afterSha256": "cb6e8e3931a89715aab609180014282bdbadb36a844c5c8be37748ea9da24f2d",
+      "beforeBytes": 15997,
+      "afterBytes": 18585
+    },
+    {
+      "path": "tests/vocabulary-map-learner-overlay.test.mjs",
+      "change": "add",
+      "beforeSha256": null,
+      "afterSha256": "7e86c950a2996d5f23c102d57aeec9e68ae0748d60b80ee4a6cc161c711830f2",
+      "beforeBytes": 0,
+      "afterBytes": 5709
+    },
+    {
+      "path": "tests/vocabulary-map-node-profile-view.test.mjs",
+      "change": "add",
+      "beforeSha256": null,
+      "afterSha256": "ccac64c2e5a61b002344b0996b2ba446abe120a138f75f2d3af4ec3539a49e96",
+      "beforeBytes": 0,
+      "afterBytes": 4502
+    },
+    {
+      "path": "tests/vocabulary-map-node-profile.dom.mjs",
+      "change": "add",
+      "beforeSha256": null,
+      "afterSha256": "5b320d9ab961dd0bb61319b0eada970ba6e42b63288643dff4868cd0fb7a05ef",
+      "beforeBytes": 0,
+      "afterBytes": 8416
+    },
+    {
+      "path": "tests/vocabulary-map-node-profile.test.mjs",
+      "change": "add",
+      "beforeSha256": null,
+      "afterSha256": "b510360ee6065f4342c2a3a7d1f235ac3d154fb41dbd75b9df99df4a3242e842",
+      "beforeBytes": 0,
+      "afterBytes": 20802
+    },
+    {
+      "path": "tests/vocabulary-map-renderer-3d.test.mjs",
+      "change": "modify",
+      "beforeSha256": "0cb2bb09f51e503f1cbf7e274733638646711969feb896ef80f587d532524ab9",
+      "afterSha256": "e820b4813cb8400abba95ab2e5181bb1c7b623a1e40f8deed51b7d5b2eb4d75b",
+      "beforeBytes": 1798,
+      "afterBytes": 7010
+    }
+  ],
+  "sourceTransformations": [
+    "Account HTML preserves account-only entry, notice, no-storage copy, and both disabled profile controls.",
+    "Both host HTML files omit the Sites-only /plan link.",
+    "Account client preserves the connected baseline libraryBinding validation and libraryGeneration save fence.",
+    "Focused tests use the connected public/vocabulary-map paths and the original language registry."
+  ],
+  "patch": {
+    "file": "connected-frontend-node-profile.patch",
+    "sha256": "d51e4a5898634086be57ff6c796a2170d88a4f9576f46aae3a610916635f21e6"
+  },
+  "verification": {
+    "patchApplication": "checked, applied, and all resulting bytes verified against reference files",
+    "html": {
+      "index.html": {
+        "uniqueIds": 82,
+        "appTargetsPresent": true,
+        "localAssetsPresent": true
+      },
+      "demo.html": {
+        "uniqueIds": 81,
+        "appTargetsPresent": true,
+        "localAssetsPresent": true
+      }
+    },
+    "tests": {
+      "exitCode": 0,
+      "tests": 122,
+      "pass": 122,
+      "fail": 0,
+      "skipped": 0,
+      "scope": "Actual patched modules and both HTML entrypoints in controlled DOM; existing account isolation and interaction tests. No GPU or browser visual claim."
+    },
+    "javascriptSyntax": "passed"
+  },
+  "deployment": "Not deployed; this patch preserves the connected Nabu account entrypoint. The hosted Site remains a separate demonstration."
+}

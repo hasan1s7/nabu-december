@@ -325,5 +325,57 @@
         "sha256": "dfe05df8571474cabb041c218b7308c91ca73426a075aab44674535a7d4f4ef7"
       }
     }
+  },
+  "originalReportNotice": "The original geometry, catalog, sourceFiles and test sections describe the earlier 3D map snapshot. The learner-profile upgrade is validated separately below; historical source hashes are not assertions about newly edited UI files.",
+  "learnerProfileUpgrade": {
+    "schemaVersion": 1,
+    "date": "2026-11-29",
+    "scope": "Per-node evidence display, scheduling adapters, fictional fixtures, authenticated host integration patches",
+    "siteTests": {
+      "passed": 129,
+      "failed": 0,
+      "skipped": 0
+    },
+    "typescript": "passed",
+    "fixtureData": {
+      "fictional": true,
+      "learners": 3,
+      "wordsPerLearner": 72,
+      "observationsPerLearner": 180,
+      "languages": 12,
+      "masteryEstimated": false
+    },
+    "backendPatchTests": {
+      "passed": 94,
+      "skipped": 1,
+      "skipReason": "Preexisting actual-trained-encoder test requires separately configured model assets"
+    },
+    "browser": {
+      "localDesktop": true,
+      "profileIsolation": true,
+      "historicalEvidenceCutoff": true,
+      "historicalScheduleSuppression": true,
+      "skillSpecificFiltering": true,
+      "accessibleWordList": true,
+      "mobileIframeWidth": 390,
+      "mobileCssViewportWidth": 375,
+      "horizontalOverflow": false,
+      "observedRenderer": "canvas-perspective",
+      "physicalTouchTested": false,
+      "actualWebGLBrowserTested": false
+    },
+    "limits": [
+      "Hosted assessments remain explicitly fictional interface examples.",
+      "Imported assessment records are unverified.",
+      "Authenticated account bridge attests canonical schedules only; research assessments are not connected.",
+      "Integration patches target exact previously delivered candidate bytes, not arbitrary GitHub main.",
+      "Hosted sharing remains owner-only; Patrick membership issue is unchanged."
+    ],
+    "hostFrontendPatchTests": {
+      "passed": 122,
+      "failed": 0,
+      "skipped": 0,
+      "note": "Overlaps Site tests; do not add as distinct tests. Actual account/demo HTML and reset-generation fences included."
+    }
   }
 }

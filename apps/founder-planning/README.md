@@ -2,7 +2,7 @@
 
 Standalone private demonstration of the Nabu vocabulary map, expanded from 288 to 4,320 entries (15×), with 360 entries for each of 12 languages.
 
-The current app combines the vocabulary map with a private shared planning page at `/plan`. It runs as a Vinext/Cloudflare Worker with a D1 database. Map source assets live in `public/`; `npm run build` emits the Worker and browser assets under `dist/`. The complete automated suite contains 90 tests: 68 map checks and 22 planner checks.
+The current app combines the vocabulary map with a private shared planning page at `/plan`. It runs as a Vinext/Cloudflare Worker with a D1 database. Map source assets live in `public/`; `npm run build` emits the Worker and browser assets under `dist/`. The complete automated suite contains 129 tests, including the map, learner-profile, renderer, and planner checks.
 
 ## Run and verify
 
@@ -18,6 +18,12 @@ npm run build
 Local development uses `npm run dev`; local D1 migrations and the Sites-managed preview workflow are documented in `docs/SITES-RUNTIME.md`. The protected planner requires authenticated identity headers supplied by Sites and the server-side `NABU_PLANNING_MEMBERS` setting. Without that configuration it fails closed. Do not add real members, credentials, or database files to source control.
 
 Publishing this GitHub directory does not itself deploy the Worker or grant anyone access. The hosting manifest retains the existing Site identity for an intentional Sites update.
+
+## Per-word learner profiles
+
+Every vocabulary node now has separate recognition, recall, and production evidence. Use learning lenses and filters, inspect Evidence and History, or open Connections for exact cosine comparisons. Review clocks use saved schedules; unassessed words remain unknown. All sample assessment records are explicitly fictional.
+
+See [LEARNER-NODE-PROFILES.md](docs/LEARNER-NODE-PROFILES.md) for the visual meaning, data contract, integration patches, and verification limits.
 
 ## Controls
 

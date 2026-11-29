@@ -1,6 +1,9 @@
 import {LANGUAGES, DEMO_MODEL, DEMO_NODES, DEMO_PROFILES, DEMO_TOPICS, profileEvents, loadDemoCatalog} from './demo-data.mjs';
 import {parseVocabularyImport, projectVocabulary, VOCABULARY_LIMITS} from './graph-state.mjs';
 import {createMapRenderer3D} from './map-renderer-3d.mjs';
+import {projectLearnerProfiles} from './learner-profile.mjs';
+import {enrichDemoProfile} from './demo-learner-profile.mjs';
+import {renderLearnerPanel, learningBadge, matchesLearningFilter, learnerSummaryText, PROFILE_MODALITIES} from './learner-profile-view.mjs';
 
 const $ = id => document.getElementById(id);
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -34,7 +37,7 @@ try {
   }
 } catch { /* Browser-local storage is optional; the live status reports save errors. */ }
 
-const profiles = accountMode ? [emptyAccount()] : DEMO_PROFILES.map(p => ({...p, nodes: DEMO_NODES, model: DEMO_MODEL, events: profileEvents(p.id), maxDay: 30, source: {kind: 'authored-catalog-trained-vectors'}}));
+const profiles = accountMode ? [emptyAccount()] : DEMO_PROFILES.map(p => ({...p, nodes: DEMO_NODES, model: DEMO_MODEL, events: profileEvents(p.id), maxDay: 30, source: {kind: 'authored-catalog-trained-vectors'}})).map(enrichDemoProfile);
 const goodImports = [];
 for (const item of stored.imports.slice(0, 8)) {
   try {
@@ -61,10 +64,12 @@ const state = {
   profileId: profiles.some(p => p.id === stored.activeProfile) ? stored.activeProfile : profiles[0].id,
   day: 30, languages: new Set(languageCodes), selectedId: null, minCosine: 0.84,
   neighbors: 6, savedOnly: false, showNearby: false, allCatalog: false, listView: false, listPage: 0, query: '', geometry: null, layoutError: null,
+  learningLens: 'overview', learningFilter: 'all', profileTab: 'evidence', profileModality: 'recognition',
   playing: false, timer: null, box: {x: 0, y: 0, width: 1200, height: 790},
 };
 let requestId = 0, worker = null, timeout = null, toastTimer, frame = null;
 const geometryCache = new Map();
+let currentLearningProjection = null, learnerProjectionCache = null;
 let currentProjection = null, workerKey = null, neighborQuery = 0, pendingNeighborId = null;
 const exactNeighborCache = new Map();
 const profile = () => profiles.find(p => p.id === state.profileId);
@@ -93,6 +98,29 @@ function projection(p = profile(), day = state.day) {
   if (p.account) return projectAccountVocabulary(p, day);
   return projectVocabulary({profileId: p.id, nodes: p.nodes, events: eventsFor(p), day});
 }
+function learnerProjection() {
+  const p=profile(),now=Date.now(),key=`${p.id}:${state.day}:${maxDay(p)}:${stored.extras.length}:${Math.floor(now/60000)}`;
+  if(learnerProjectionCache?.profile===p && learnerProjectionCache.key===key)return learnerProjectionCache.value;
+  const value=projectLearnerProfiles({...p,events:eventsFor(p)},{day:state.day,currentDay:maxDay(p),now});
+  learnerProjectionCache={profile:p,key,value};return value;
+}
+function learnerFor(id){return currentLearningProjection?.byNode.get(id);}
+function setLearningFilter(value){
+  state.learningFilter=value;$('learningFilter').value=value;state.listPage=0;render();
+}
+function renderLearningOverview(owned){
+  const nodes=owned.filter(n=>state.languages.has(n.language)),records=nodes.map(n=>learnerFor(n.id));
+  const assessed=records.filter(p=>learningBadge(p).hasEvidence).length;
+  $('summaryAssessed').textContent=assessed.toLocaleString();
+  $('summaryIndependentCount').textContent=records.filter(p=>matchesLearningFilter(p,'independent')).length.toLocaleString();
+  $('summaryDueCount').textContent=records.filter(p=>matchesLearningFilter(p,'due')).length.toLocaleString();
+  $('summaryUnassessedCount').textContent=(nodes.length-assessed).toLocaleString();
+  $('learningAsOf').textContent=`${currentLearningProjection.asOf.label} · selected languages`;
+  $('learningDataStatus').textContent=({fictional:'Fictional example records','imported-unverified':'Imported records · unverified','account-records':'Account records',unconnected:'Assessment not connected'})[currentLearningProjection.dataStatus];
+  for(const button of document.querySelectorAll('.learning-summary [data-learning-filter]'))button.setAttribute('aria-pressed',String(button.dataset.learningFilter===state.learningFilter));
+  const labels={overview:'Three equal segments: recognition, recall, production. Center color = language.',recognition:'Recognition: identifying meaning. The other two skill segments stay visible but quieter.',recall:'Recall: retrieving the answer without seeing it. Help used stays attached to each result.',production:'Production: using a word in a response. Unscored responses do not establish a result.',schedule:'Amber clock = a due review. Review timing does not measure how well a word is known.'};
+  $('learningLensNote').textContent=labels[state.learningLens]+(currentLearningProjection.asOf.historical?' Evidence stops at this day; current review schedules are hidden.':'');
+}
 function queueRender() {
   if (frame) return;
   frame = requestAnimationFrame(() => { frame = null; render(); });
@@ -103,6 +131,7 @@ function stopPlayback() {
 }
 function setProfile(id) {
   stopPlayback(); state.profileId = id; state.day = maxDay(profile()); state.selectedId = null;
+  learnerProjectionCache=null;currentLearningProjection=null;state.learningFilter='all';$('learningFilter').value='all';state.profileTab='evidence';
   state.query = ''; $('searchInput').value = ''; $('searchResults').hidden = true;
   mapRenderer.reset(); state.listPage = 0;
   persist(); refreshProfileControl(); loadGeometry();
@@ -110,15 +139,16 @@ function setProfile(id) {
 function refreshProfileControl() {
   $('profileSelect').innerHTML = profiles.map(p => `<option value="${esc(p.id)}">${esc(p.label || p.name)}</option>`).join('');
   $('profileSelect').value = state.profileId;
+  $('mobileProfileSelect').innerHTML=$('profileSelect').innerHTML;$('mobileProfileSelect').value=state.profileId;
   const p = profile(); $('avatar').textContent = (p.name || p.label || 'V').trim().slice(0,1).toUpperCase();
-  $('profileNote').textContent = p.isDemo ? 'Sample learner · local' : 'Imported profile · local';
+  $('profileNote').textContent = p.isDemo ? 'Fictional learner · demo' : 'Imported profile · local';
   $('sourceBadge').textContent = modelIsDemo(p) ? 'Illustrative vectors' : p.isDemo ? 'Trained multilingual vectors' : p.model ? 'Imported vectors' : 'Awaiting embeddings';
   $('catalogCount').textContent = p.nodes.length.toLocaleString();
   $('viewScope').hidden = !p.isDemo;
   $('viewScope').value = state.allCatalog ? 'catalog' : 'vocabulary';
   $('timelineNote').textContent = p.isDemo ? 'Replay an illustrative learning history.' : p.source?.kind === 'nabu-backup' ? 'Growth from your saved-card dates.' : 'Growth from the imported chronology.';
   $('dataExplanation').textContent = p.isDemo
-    ? `${p.nodes.length.toLocaleString()} vocabulary entries across all 12 languages use trained multilingual E5 embeddings. Labels come from Nabu’s existing authored catalog and await linguistic review. The three learner histories are fictional simulations; saves remain separate for each profile.`
+    ? `${p.nodes.length.toLocaleString()} vocabulary entries across all 12 languages use trained multilingual E5 embeddings. Labels come from Nabu’s existing authored catalog and await linguistic review. The three learner histories and assessment examples are fictional simulations; saves and evidence remain separate for each profile.`
     : modelIsDemo(p)
     ? 'This view uses authored illustrative vectors, not pretrained embeddings. Sample histories are fictional; vocabulary labels reuse Nabu’s existing catalog and still need linguistic review.'
     : p.model ? `The vectors were supplied with model ${p.model.id}. Their cosine scores are computed exactly. Model quality, cross-language alignment and imported history have not been independently verified.`
@@ -188,14 +218,14 @@ function loadGeometry() {
 function filteredView() {
   const p = profile(), byId = nodeMap(), proj = currentProjection;
   const owned = new Set(proj.ownedIds), saved = new Set(proj.savedIds);
-  const nodes = p.nodes.filter(n => (owned.has(n.id) || state.allCatalog && p.isDemo) && !n.archived && state.languages.has(n.language) && (!state.savedOnly || saved.has(n.id)));
+  const nodes = p.nodes.filter(n => (owned.has(n.id) || state.allCatalog && p.isDemo) && !n.archived && state.languages.has(n.language) && (!state.savedOnly || saved.has(n.id)) && matchesLearningFilter(learnerFor(n.id),state.learningFilter,state.learningLens));
   const catalogGhostIds = new Set(nodes.filter(n=>!owned.has(n.id)).map(n=>n.id));
   const visible = new Set(nodes.map(n => n.id));
   const ghosts = [];
   if (state.showNearby && !state.allCatalog && state.geometry && state.selectedId && byId.has(state.selectedId)
       && state.languages.has(byId.get(state.selectedId).language)) {
-    if (!owned.has(state.selectedId)) { ghosts.push(byId.get(state.selectedId)); visible.add(state.selectedId); }
-    const candidates = neighborsFor(state.selectedId).filter(x => !owned.has(x.id) && state.languages.has(byId.get(x.id)?.language));
+    if (!owned.has(state.selectedId) && matchesLearningFilter(learnerFor(state.selectedId),state.learningFilter,state.learningLens)) { ghosts.push(byId.get(state.selectedId)); visible.add(state.selectedId); }
+    const candidates = neighborsFor(state.selectedId).filter(x => !owned.has(x.id) && state.languages.has(byId.get(x.id)?.language) && matchesLearningFilter(learnerFor(x.id),state.learningFilter,state.learningLens));
     const senseCount = new Map();
     for (const entry of candidates) {
       const n = byId.get(entry.id), sense = n.conceptId || n.id;
@@ -211,15 +241,15 @@ function render() {
   const p = profile();
   try { currentProjection = projection(); }
   catch { stored.extras = stored.extras.filter(e => e.profileId !== p.id); state.day = p.maxDay; currentProjection = projection(); toast('Invalid local additions were ignored. The original profile is intact.'); }
+  currentLearningProjection=learnerProjection();
   const ownedSet=new Set(currentProjection.ownedIds);
   const visibleOwned = p.nodes.filter(n => ownedSet.has(n.id) && !n.archived);
   $('totalVocabulary').textContent = visibleOwned.length.toLocaleString();
   $('totalLanguages').textContent = new Set(visibleOwned.map(n => n.language)).size;
-  renderLanguages(visibleOwned);
+  renderLanguages(visibleOwned);renderLearningOverview(visibleOwned);
   let view = filteredView();
-  if (!state.selectedId || !view.byId.has(state.selectedId)
-      || (!view.visible.has(state.selectedId) && view.byId.get(state.selectedId)?.vector)) {
-    state.selectedId = view.nodes.find(n=>n.vector)?.id || view.nodes[0]?.id || visibleOwned[0]?.id || null;
+  if (!state.selectedId || !view.byId.has(state.selectedId) || !view.visible.has(state.selectedId)) {
+    state.selectedId = view.nodes.find(n=>n.vector)?.id || view.nodes[0]?.id || null;
     view = filteredView();
   }
   ensureSelectedNeighbors();renderMap(view);renderInspector(view);renderTimeline();renderSearch();renderWordList(view);
@@ -242,7 +272,7 @@ const mapRenderer=createMapRenderer3D({canvas:graphCanvas,labels:$('spatialLabel
   if(!node){$('hoverTip').hidden=true;return;}
   $('hoverTip').textContent='';
   const name=document.createElement('strong');name.textContent=node.label;
-  const detail=document.createElement('small');detail.textContent=`${node.languageName} · ${node.gloss||''}`;
+  const detail=document.createElement('small');detail.textContent=`${node.languageName} · ${learnerSummaryText(learnerFor(node.id),state.learningLens)}`;
   $('hoverTip').append(name,detail);
   const r=$('mapCard').getBoundingClientRect();
   $('hoverTip').style.left=`${Math.min(r.width-230,Math.max(10,point.x+13))}px`;
@@ -263,15 +293,15 @@ function renderMap(view) {
   const selectedNeighbors=new Set(selectedList.map(e=>e.id));
   const shownEdges=[...edges.values()].sort((a,b)=>Number(b.a===state.selectedId||b.b===state.selectedId)-Number(a.a===state.selectedId||a.b===state.selectedId)||b.similarity-a.similarity).slice(0,12000);
   mapRenderer.setScene({nodes:mapped.map(n=>({...n,position:positions[n.id],color:color(n.language),languageName:languageName(n.language),
-    ghost:view.ghostIds.has(n.id),saved:view.saved.has(n.id),dimmed:!!state.query&&!matches(n,state.query)&&n.id!==state.selectedId})),
-    edges:shownEdges,selectedId:state.selectedId,neighbors:selectedNeighbors,query:state.query});
+    ghost:view.ghostIds.has(n.id),saved:view.saved.has(n.id),learningBadge:learningBadge(learnerFor(n.id)),dimmed:!!state.query&&!matches(n,state.query)&&n.id!==state.selectedId})),
+    edges:shownEdges,selectedId:state.selectedId,neighbors:selectedNeighbors,query:state.query,learningLens:state.learningLens});
   $('visibleCount').textContent=`${mapped.length.toLocaleString()} words`;
   $('edgeCount').textContent=`${shownEdges.length.toLocaleString()} candidate links`;
   $('edgeCount').title='Overview neighbors are approximate candidates with exact cosine scores. At most 12,000 strongest qualifying links are drawn.';
   $('emptyState').hidden=mapped.length>0||!$('loadingState').hidden;
   const waiting=view.nodes.filter(n=>!n.vector).length;
   $('emptyTitle').textContent=state.layoutError?'Map unavailable':'No words in this view';
-  $('emptyMessage').textContent=state.layoutError||(waiting?`${waiting} saved words are awaiting embeddings. Their labels and recorded history are retained.`:state.languages.size===0?'Choose at least one language to reveal its vocabulary.':'Select another language or move forward on the timeline.');
+  $('emptyMessage').textContent=state.layoutError||(waiting?`${waiting} saved words are awaiting embeddings. Their labels and recorded history are retained.`:state.languages.size===0?'Choose at least one language to reveal its vocabulary.':state.learningFilter!=='all'?'No words match this learning filter. Choose All words or another skill.':'Select another language or move forward on the timeline.');
   if(geometry){
     const ms=Number(geometry.stats?.elapsedMs||0);
     const mode=geometry.stats?.projectionMode==='pca-structure-preserving-fallback'?'The map uses a 3D PCA projection. Sparse refinement was rejected because it weakened measured neighbor structure.':'The map uses a regularized 3D approximation of cosine chord distance.';
@@ -284,21 +314,26 @@ function renderWordList(view){
   const words=view.nodes.filter(n=>matches(n,state.query)).sort((a,b)=>a.label.localeCompare(b.label)||a.id.localeCompare(b.id));
   const pages=Math.max(1,Math.ceil(words.length/60));state.listPage=Math.min(state.listPage,pages-1);
   $('wordListCount').textContent=`${words.length.toLocaleString()} matching words · page ${state.listPage+1} of ${pages}`;
-  $('wordListRows').innerHTML=words.slice(state.listPage*60,(state.listPage+1)*60).map(n=>`<button class="word-list-row ${n.id===state.selectedId?'selected':''}" data-select="${esc(n.id)}"><span class="color-dot" style="--language-color:${color(n.language)}"></span><strong dir="auto">${esc(n.label)}</strong><span>${esc(languageName(n.language))}</span><small>${esc(n.gloss||n.sense||'')}</small><span>${view.owned.has(n.id)?view.saved.has(n.id)?'Saved':'In vocabulary':'Nearby'}</span></button>`).join('')||'<p>No matching words. Try another search or language.</p>';
+  $('wordListRows').innerHTML=words.slice(state.listPage*60,(state.listPage+1)*60).map(n=>`<button class="word-list-row ${n.id===state.selectedId?'selected':''}" data-select="${esc(n.id)}"><span class="color-dot" style="--language-color:${color(n.language)}"></span><strong dir="auto">${esc(n.label)}</strong><span>${esc(languageName(n.language))}</span><small>${esc(n.gloss||n.sense||'')}</small><span class="list-evidence" aria-label="${esc(learnerSummaryText(learnerFor(n.id),state.learningLens))}">${PROFILE_MODALITIES.map(key=>`<span class="list-state-chip is-${esc(learnerFor(n.id)?.modalities[key]?.state||'unassessed')}"><i aria-hidden="true"></i>${esc(key.slice(0,1).toUpperCase()+key.slice(1))}: ${esc(({independent:'unaided',assisted:'with help',attempted:'checked',unassessed:'unassessed'})[learnerFor(n.id)?.modalities[key]?.state||'unassessed'])}</span>`).join('')}${learnerFor(n.id)?.schedule.status==='due'?'<span> · Review due</span>':''}</span></button>`).join('')||'<p>No matching words. Try another search or language.</p>';
   $('listPrevious').disabled=state.listPage===0;$('listNext').disabled=state.listPage>=pages-1;
 }
 
 function renderInspector(view) {
   const p=profile(),n=view.byId.get(state.selectedId),proj=currentProjection;
-  if(!n){$('selectedContent').innerHTML='<div class="inspector-empty">Choose a word on the map to explore its closest connections.</div>';$('selectedStatus').textContent='Select a word';return;}
+  if(!n){$('selectedContent').innerHTML='<div class="inspector-empty">Choose a word to explore its learning profile and closest connections.</div>';$('selectedStatus').textContent='Select a word';$('unmappedBox').hidden=true;return;}
   const owned=view.owned.has(n.id),saved=view.saved.has(n.id)||(p.account&&p.accountMetadata.ownedNodeIds.includes(n.id)),encounters=proj.encounterCounts[n.id]||0;
   $('selectedStatus').textContent=saved?'Saved':owned?'Encountered':'Nearby';
   const all=exactNeighborCache.get(n.id)||[];
   const closest=all.filter(e=>view.owned.has(e.id)&&state.languages.has(view.byId.get(e.id)?.language)&&!view.byId.get(e.id)?.archived).slice(0,7);
   const suggestionSenses=new Set();
   const suggestions=all.filter(e=>!view.owned.has(e.id)&&state.languages.has(view.byId.get(e.id)?.language)).filter(e=>{const other=view.byId.get(e.id),key=other.conceptId||other.id;if(suggestionSenses.has(key))return false;suggestionSenses.add(key);return true;}).slice(0,3);
-  const day=proj.firstSeenDay[n.id];
-  $('selectedContent').innerHTML=`<section class="selected-word"><div class="word-language"><span class="color-dot" style="--language-color:${color(n.language)}"></span>${esc(languageName(n.language))}${n.topicLabel?' · '+esc(n.topicLabel):''}</div><h2 dir="${n.language==='ar'?'rtl':'auto'}">${esc(n.label)}</h2><p class="gloss">${esc(n.gloss||n.sense||'Vocabulary item')}</p>${n.sense&&n.sense!==n.gloss?`<p class="sense">${esc(n.sense)}</p>`:''}<div class="word-meta">${day?`<span>Added day ${day}</span>`:p.account&&saved?'<span>Saved; date unavailable</span>':'<span>Not in this vocabulary</span>'}${encounters?`<span>${encounters} encounter${encounters===1?'':'s'}</span>`:''}${n.vector?'':`<span>${esc(embeddingNote(n))}</span>`}</div><button class="save-word ${saved?'saved':''}" data-save="${esc(n.id)}" ${saved?'disabled':''}>${saved?'Saved to this vocabulary':'Save word'}</button></section><section class="neighbors-section"><div class="section-label"><span>Closest in vocabulary</span><span class="sub-label">COSINE</span></div>${closest.length?closest.map(e=>neighborRow(view.byId.get(e.id),e.similarity)).join(''):`<p class="inspector-empty">${n.vector?(pendingNeighborId===n.id?'Comparing this word with the full catalog…':'No other visible vocabulary yet.'):'This word needs an embedding before similarities can be computed.'}</p>`}</section>${suggestions.length?`<section class="suggestions-section"><div class="section-label"><span>Grow from here</span><span class="sub-label">NEARBY WORDS</span></div>${suggestions.map(e=>{const other=view.byId.get(e.id);return `<div class="suggestion-row"><button data-select="${esc(other.id)}"><span dir="auto">${esc(other.label)}</span><small>${esc(languageName(other.language))} · ${e.similarity.toFixed(3)}</small></button><button class="add-button" data-save="${esc(other.id)}" aria-label="Save ${esc(other.label)}">+</button></div>`;}).join('')}</section>`:''}`;
+  const day=proj.firstSeenDay[n.id],lp=learnerFor(n.id),learnerName=p.name||p.label||'This learner';
+  const header=`<section class="selected-word"><div class="word-language"><span class="color-dot" style="--language-color:${color(n.language)}"></span>${esc(languageName(n.language))}${n.topicLabel?' · '+esc(n.topicLabel):''}</div><h2 dir="${n.language==='ar'?'rtl':'auto'}">${esc(n.label)}</h2><p class="gloss" dir="auto">${esc(n.gloss||n.sense||'Vocabulary item')}</p>${n.sense&&n.sense!==n.gloss?`<p class="sense" dir="auto">${esc(n.sense)}</p>`:''}${n.context?`<details class="profile-details"><summary>Saved context</summary><p dir="auto">${esc(n.context)}</p></details>`:''}<div class="word-meta">${day?`<span>Added day ${day}</span>`:p.account&&saved?'<span>Saved; date unavailable</span>':'<span>Not in this vocabulary</span>'}${encounters?`<span>${encounters} encounter${encounters===1?'':'s'}</span>`:''}${n.vector?'':`<span>${esc(embeddingNote(n))}</span>`}</div><button class="save-word ${saved?'saved':''}" data-save="${esc(n.id)}" ${saved?'disabled':''}>${saved?'Saved to this vocabulary':'Save word'}</button></section>`;
+  const connections=`<section class="neighbors-section"><div class="section-label"><span>Closest in vocabulary</span><span class="sub-label">COSINE</span></div><p class="history-explainer">Semantic closeness connects meanings. Learning evidence stays with the exact word and task.</p>${closest.length?closest.map(e=>neighborRow(view.byId.get(e.id),e.similarity)).join(''):`<p class="inspector-empty">${n.vector?(pendingNeighborId===n.id?'Comparing this word with the full catalog…':'No other visible vocabulary yet.'):'This word needs an embedding before similarities can be computed.'}</p>`}</section>${suggestions.length?`<section class="suggestions-section"><div class="section-label"><span>Grow from here</span><span class="sub-label">NEARBY WORDS</span></div>${suggestions.map(e=>{const other=view.byId.get(e.id);return `<div class="suggestion-row"><button data-select="${esc(other.id)}"><span dir="auto">${esc(other.label)}</span><small>${esc(languageName(other.language))} · ${e.similarity.toFixed(3)}</small></button><button class="add-button" data-save="${esc(other.id)}" aria-label="Save ${esc(other.label)}">+</button></div>`;}).join('')}</section>`:''}`;
+  const focused=document.activeElement,focusTab=focused?.dataset?.profileTab,focusMode=focused?.dataset?.profileModality;
+  $('selectedContent').innerHTML=header+renderLearnerPanel(lp,{tab:state.profileTab,modality:state.profileModality,learnerName})+(state.profileTab==='connections'?connections:'');
+  if(focusTab)$('selectedContent').querySelector(`[data-profile-tab="${focusTab}"]`)?.focus({preventScroll:true});
+  if(focusMode)$('selectedContent').querySelector(`[data-profile-modality="${focusMode}"]`)?.focus({preventScroll:true});
   const unmapped=p.nodes.filter(node=>view.owned.has(node.id)&&!node.vector&&!node.archived);
   $('unmappedBox').hidden=unmapped.length===0;
   $('unmappedBox').innerHTML=unmapped.length?`<strong>${unmapped.length} words awaiting embeddings</strong>${unmapped.slice(0,8).map(node=>`<button data-select="${esc(node.id)}">${esc(node.label)} · ${esc(languageName(node.language))}</button>`).join('')}`:'';
@@ -326,6 +361,7 @@ function renderSearch(){
 function chooseNode(id){
   const node=nodeMap().get(id);if(!node)return;
   state.selectedId=id;state.languages.add(node.language);
+  if(!matchesLearningFilter(learnerFor(id),state.learningFilter,state.learningLens)){state.learningFilter='all';$('learningFilter').value='all';}
   const future=projection(profile(),maxDay(profile()));
   if(future.firstSeenDay[id]>state.day){stopPlayback();state.day=future.firstSeenDay[id];}
   if(!currentProjection.ownedIds.includes(id)){state.showNearby=true;$('nearbyToggle').checked=true;}
@@ -342,15 +378,20 @@ function saveWord(id){
   catch{toast('This local history has reached the map’s limit. Export it before starting a new profile.');return;}
   stored.extras.push(addition);
   stopPlayback();state.day=day;state.selectedId=id;state.languages.add(node.language);
+  if(!matchesLearningFilter(learnerFor(id),state.learningFilter,state.learningLens)){state.learningFilter='all';$('learningFilter').value='all';}
   if(persist())toast(`Saved ${node.label} to ${p.name||p.label}.`);
   render();
 }
 
 $('profileSelect').addEventListener('change',e=>setProfile(e.target.value));
+$('mobileProfileSelect').addEventListener('change',e=>setProfile(e.target.value));
 $('languageList').addEventListener('change',e=>{if(e.target.type!=='checkbox')return;if(e.target.checked)state.languages.add(e.target.value);else state.languages.delete(e.target.value);render();});
 $('allLanguages').onclick=()=>{state.languages=new Set(languageCodes);render();};
 $('clearLanguages').onclick=()=>{state.languages.clear();render();};
-$('resetFilters').onclick=()=>{state.languages=new Set(languageCodes);state.savedOnly=false;$('savedOnly').checked=false;state.day=maxDay(profile());render();};
+$('resetFilters').onclick=()=>{state.languages=new Set(languageCodes);state.savedOnly=false;$('savedOnly').checked=false;state.learningFilter='all';$('learningFilter').value='all';state.day=maxDay(profile());render();};
+$('learningLens').onchange=e=>{state.learningLens=e.target.value;if(PROFILE_MODALITIES.includes(state.learningLens))state.profileModality=state.learningLens;state.listPage=0;render();};
+$('learningFilter').onchange=e=>setLearningFilter(e.target.value);
+$('inspectWord').onclick=()=>{$('wordInspector').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'});$('wordInspector').focus({preventScroll:true});};
 $('similarityInput').oninput=e=>{state.minCosine=Number(e.target.value);queueRender();};
 $('neighborCount').onchange=e=>{state.neighbors=Number(e.target.value);render();};
 $('savedOnly').onchange=e=>{state.savedOnly=e.target.checked;render();};
@@ -370,7 +411,17 @@ $('viewScope').onchange=e=>{state.allCatalog=e.target.value==='catalog';state.li
 $('listToggle').onclick=()=>{state.listView=!state.listView;render();};
 $('listPrevious').onclick=()=>{state.listPage=Math.max(0,state.listPage-1);render();};
 $('listNext').onclick=()=>{state.listPage++;render();};
-document.addEventListener('click',event=>{const save=event.target.closest('[data-save]');if(save&&!save.disabled)saveWord(save.dataset.save);const select=event.target.closest('[data-select]');if(select)chooseNode(select.dataset.select);});
+document.addEventListener('click',event=>{
+  const filter=event.target.closest('[data-learning-filter]');if(filter){state.learningLens='overview';$('learningLens').value='overview';setLearningFilter(filter.dataset.learningFilter);return;}
+  const tab=event.target.closest('[data-profile-tab]');if(tab){state.profileTab=tab.dataset.profileTab;renderInspector(filteredView());return;}
+  const modality=event.target.closest('[data-profile-modality]');if(modality){state.profileModality=modality.dataset.profileModality;renderInspector(filteredView());return;}
+  if(event.target.closest('[data-next-profile]')){
+    const visible=filteredView().nodes.filter(n=>currentProjection.ownedIds.includes(n.id));
+    const queue=visible.filter(n=>learnerFor(n.id)?.attention || learningBadge(learnerFor(n.id)).hasEvidence);
+    const candidates=queue.length?queue:visible,index=candidates.findIndex(n=>n.id===state.selectedId);
+    const next=candidates[(index+1)%candidates.length];if(next){chooseNode(next.id);mapRenderer.focus(next.id);}return;
+  }
+  const save=event.target.closest('[data-save]');if(save&&!save.disabled)saveWord(save.dataset.save);const select=event.target.closest('[data-select]');if(select)chooseNode(select.dataset.select);});
 document.addEventListener('keydown',event=>{if(event.key==='/'&&!['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName)){event.preventDefault();$('searchInput').focus();}if(event.key==='Escape'){$('searchResults').hidden=true;$('hoverTip').hidden=true;}});
 const showAbout=()=>$('aboutDialog').showModal();$('aboutButton').onclick=showAbout;$('mobileAbout').onclick=showAbout;$('closeAbout').onclick=()=>$('aboutDialog').close();
 $('aboutDialog').addEventListener('click',e=>{if(e.target===$('aboutDialog')){const r=e.target.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)e.target.close();}});
@@ -385,7 +436,7 @@ $('exportButton').onclick=async()=>{
   const p=profile(),proj=projection(p,maxDay(p)),owned=new Set(proj.ownedIds);
   const nodes=p.nodes.filter(n=>owned.has(n.id)).map(n=>({...n,firstSeenDay:proj.firstSeenDay[n.id]}));
   const embeddingModel=p.model?{...p.model,id:p.model.id,dimension:p.model.dimension||p.model.dimensions,provenance:p.model.provenance||(p.isDemo?'pinned-local-trained-multilingual-e5':'user-supplied')}:null;
-  download('nabu-vocabulary-'+p.id+'.json',{schemaVersion:1,profile:{id:p.id,name:p.name||p.label,scope:'browser-local',isDemo:p.isDemo},embeddingModel,nodes,events:eventsFor(p),masteryUpdated:false,automaticEvidenceTransfer:false});
+  download('nabu-vocabulary-'+p.id+'.json',{schemaVersion:1,profile:{id:p.id,name:p.name||p.label,scope:'browser-local',isDemo:p.isDemo},embeddingModel,nodes,events:eventsFor(p),...(p.learnerEvidence?{learnerEvidence:{...p.learnerEvidence,records:p.learnerEvidence.records.filter(e=>owned.has(e.nodeId))}}:{}),masteryUpdated:false,automaticEvidenceTransfer:false});
   toast('Vocabulary exported with its vector provenance.');
 };
 $('downloadExample').onclick=()=>{const subset=DEMO_NODES.filter(n=>['en','ar','zh-CN'].includes(n.language)&&['work.book','actions.read','food.water'].includes(n.conceptId));download('nabu-vocabulary-embedding-example.json',{schemaVersion:1,profile:{id:'nabu-trained-example-v1',name:'Trained embedding example · fictional history'},embeddingModel:{id:DEMO_MODEL.id,dimension:DEMO_MODEL.dimension||DEMO_MODEL.dimensions,provenance:DEMO_MODEL.provenance},nodes:subset.map(n=>({...n})),events:subset.map((n,i)=>({id:`example:${n.id}`,profileId:'nabu-trained-example-v1',nodeId:n.id,day:Math.floor(i/3)+1,type:'encounter',simulation:true,provenance:'authored-example-history',masteryUpdated:false,automaticEvidenceTransfer:false}))});};
@@ -406,22 +457,24 @@ $('fileInput').onchange=async event=>{
 if(matchMedia('(max-width:680px)').matches)$('languageDetails').open=false;
 new ResizeObserver(()=>queueRender()).observe($('mapCard'));
 if(accountMode){
-  $('profileSelect').disabled=true;
+  $('profileSelect').disabled=true;$('mobileProfileSelect').disabled=true;
   $('importButton').querySelector('span').textContent='Refresh vocabulary';
   $('importButton').setAttribute('aria-label','Refresh account vocabulary');
   $('downloadExample').hidden=true;
   $('fileInput').disabled=true;
   const clearAccount = message => {
     stopPlayback(); requestId++; worker?.terminate(); worker=null; clearTimeout(timeout);
-    geometryCache.clear();exactNeighborCache.clear();pendingNeighborId=null;workerKey=null; profiles.splice(0,profiles.length,emptyAccount());
+    geometryCache.clear();exactNeighborCache.clear();learnerProjectionCache=null;currentLearningProjection=null;pendingNeighborId=null;workerKey=null; profiles.splice(0,profiles.length,emptyAccount());
     stored={imports:[],extras:[],activeProfile:'account-pending'};
     state.profileId='account-pending';state.day=1;state.geometry=null;state.layoutError=null;
-    state.selectedId=null;state.query='';state.showNearby=false;state.savedOnly=false;
+    state.selectedId=null;state.query='';state.showNearby=false;state.savedOnly=false;state.learningFilter='all';state.profileTab='evidence';$('learningFilter').value='all';
     state.languages=new Set(languageCodes);state.allCatalog=false;state.listPage=0;mapRenderer.setSpinning(false);mapRenderer.reset();
     $('rotateToggle').setAttribute('aria-pressed','false');$('rotateToggle').textContent='Rotate slowly';
     $('searchInput').value='';$('searchResults').replaceChildren();$('searchResults').hidden=true;
     $('hoverTip').textContent='';$('hoverTip').hidden=true;$('toast').textContent='';$('toast').hidden=true;
     $('unmappedBox').replaceChildren();$('unmappedBox').hidden=true;
+    // Closed list views still contain prior account text. Clear before any RAF.
+    $('wordListRows').replaceChildren();$('wordListCount').textContent='';
     $('nearbyToggle').checked=false;$('savedOnly').checked=false;
     $('exportButton').disabled=true;$('playButton').disabled=true;
     $('accountStatus').textContent=message;refreshProfileControl();render();
@@ -447,6 +500,7 @@ if(accountMode){
   window.addEventListener('pageshow',event=>{if(event.persisted)refreshAccount();});
   refreshAccount();
 }else{refreshProfileControl();state.day=maxDay(profile());loadGeometry();}
+$('learningFilter').value=state.learningFilter;$('learningLens').value=state.learningLens;
 if (ignoredCachedAdditions) toast('Invalid local additions were ignored. The original profiles are intact.');
 
 // Read-only diagnostics for verification; no user text or vectors are exposed.
@@ -456,4 +510,5 @@ Object.defineProperty(window,'nabuGraphDiagnostics',{get:()=>({profileId:state.p
   quality:state.geometry?.quality||null,mappedCount:state.geometry?.mappedIds.length||0,
   unmappedCount:state.geometry?.unmappedIds.length||0,playing:state.playing,catalogCount:profile().nodes.length,
   dimensions:state.geometry?.dimensions||0,layoutStats:state.geometry?.stats||null,selectedPosition:state.geometry?.positions[state.selectedId]||null,
+  learningLens:state.learningLens,learningFilter:state.learningFilter,learnerProfile:learnerFor(state.selectedId)?{dataStatus:learnerFor(state.selectedId).dataStatus,badge:learningBadge(learnerFor(state.selectedId)),historyCount:learnerFor(state.selectedId).historyTotal,scheduleStatus:learnerFor(state.selectedId).schedule.status}:null,
   exactNeighborCount:exactNeighborCache.get(state.selectedId)?.length||0,rendering:mapRenderer.diagnostics()}),configurable:false});

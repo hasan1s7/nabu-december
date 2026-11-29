@@ -1,4 +1,5 @@
 /** Perspective 3D renderer. No external dependencies, data storage or network calls. */
+import {planLearningOverlay, drawLearningOverlay, learningBadgeDescription, normalizeLearningLens} from './learner-overlay.mjs';
 const TAU = Math.PI * 2;
 const clamp = (x, lo, hi) => Math.max(lo, Math.min(hi, x));
 const parseColor = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255);
@@ -17,7 +18,7 @@ export function projectPoint3D(point, camera, width, height) {
 export function createMapRenderer3D({canvas, labels, onSelect, onHover, onCameraChange}) {
   const camera = {yaw: -.42, pitch: .24, distance: 3.15, panX: 0, panY: 0};
   let width = 1, height = 1, dpr = 1, pending = null, spinning = false, lastFrame = 0;
-  let nodes = [], edges = [], selectedId = null, neighbors = new Set(), query = '';
+  let nodes = [], edges = [], selectedId = null, neighbors = new Set(), query = '', learningLens = 'overview';
   let projected = [], renderCount = 0, elapsed = 0, sceneVersion = 0, keyboardIndex = -1;
   let gpu = null, ctx = null, disposed = false;
   const pointers = new Map();
@@ -62,10 +63,37 @@ export function createMapRenderer3D({canvas, labels, onSelect, onHover, onCamera
     ctx = canvas.getContext('2d');
   }
 
+  // One non-interactive canvas renders exactly the same evidence glyphs on top
+  // of the WebGL and Canvas paths. The later labels remain above this layer.
+  const learningCanvas = document.createElement('canvas');
+  learningCanvas.className = 'learner-evidence-overlay';
+  learningCanvas.setAttribute('aria-hidden', 'true');
+  learningCanvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none;';
+  labels.before(learningCanvas);
+  const learningContext = learningCanvas.getContext('2d');
+  let learningPlan = {rings: [], compact: [], lens: learningLens}, learningRadii = new Map();
+
+  function clearLearningOverlay() {
+    learningPlan = {rings: [], compact: [], lens: learningLens}; learningRadii.clear();
+    learningCanvas.dataset.rings = '0'; learningCanvas.dataset.compact = '0';
+    if (learningContext) {
+      learningContext.setTransform(1, 0, 0, 1, 0, 0);
+      learningContext.clearRect(0, 0, learningCanvas.width, learningCanvas.height);
+    }
+  }
+
   function requestDraw() {if (!disposed && !pending) pending=requestAnimationFrame(draw);}
   function resize() {
     const rect=canvas.getBoundingClientRect(); width=Math.max(1,rect.width);height=Math.max(1,rect.height);
-    dpr=Math.min(2,devicePixelRatio||1);canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);
+    dpr=Math.min(2,devicePixelRatio||1);
+    const pixelWidth=Math.round(width*dpr),pixelHeight=Math.round(height*dpr);
+    // Assigning even an unchanged intrinsic dimension clears a Canvas bitmap.
+    // ResizeObserver can redeliver a fractional CSS size after a frame, so only
+    // reallocate when the pixel dimensions genuinely changed.
+    if(canvas.width!==pixelWidth)canvas.width=pixelWidth;
+    if(canvas.height!==pixelHeight)canvas.height=pixelHeight;
+    if(learningCanvas.width!==pixelWidth)learningCanvas.width=pixelWidth;
+    if(learningCanvas.height!==pixelHeight)learningCanvas.height=pixelHeight;
     gpu?.gl.viewport(0,0,canvas.width,canvas.height);requestDraw();
   }
   const observer=new ResizeObserver(resize);observer.observe(canvas);
@@ -123,6 +151,11 @@ export function createMapRenderer3D({canvas, labels, onSelect, onHover, onCamera
       }
     }
     if(gpu)gpuDraw(points,gpu.gl.POINTS);
+    clearLearningOverlay();
+    learningPlan=planLearningOverlay(projected,{width,height,selectedId,neighbors,cameraDistance:camera.distance,lens:learningLens});
+    learningRadii=new Map(learningPlan.rings.map(entry=>[entry.id,entry.radius]));
+    if(learningContext){learningContext.setTransform(dpr,0,0,dpr,0,0);drawLearningOverlay(learningContext,learningPlan);}
+    learningCanvas.dataset.rings=String(learningPlan.rings.length);learningCanvas.dataset.compact=String(learningPlan.compact.length);
     drawLabels();drawCompass();
     renderCount++;elapsed=performance.now()-started;
     canvas.dataset.renderedNodes=String(projected.length);canvas.dataset.renderer=gpu?'webgl':'canvas-perspective';
@@ -137,12 +170,13 @@ export function createMapRenderer3D({canvas, labels, onSelect, onHover, onCamera
       if(used.size>=maximum)break;if(query&&p.node.dimmed&&p.node.id!==selectedId)continue;
       const label=p.node.label;const font=p.node.id===selectedId?16:14;
       const w=Math.min(175,Math.max(28,[...label].reduce((n,c)=>n+(/[^\u0000-\u024f]/u.test(c)?font:font*.57),0)+25));
-      const box={x:clamp(p.x-w/2,8,width-w-8),y:p.y-(p.radius||4)-28,w,h:24};
+      const badgeRadius=learningRadii.get(p.node.id)||0;
+      const box={x:clamp(p.x-w/2,8,width-w-8),y:p.y-Math.max(p.radius||4,badgeRadius)-28,w,h:24};
       if(boxes.some(b=>box.x<b.x+b.w+5&&box.x+box.w+5>b.x&&box.y<b.y+b.h+3&&box.y+box.h+3>b.y)&&p.node.id!==selectedId)continue;
       boxes.push(box);used.add(p.node.id);
       let el=labelElements.get(p.node.id);
       if(!el){el=document.createElement('button');el.className='spatial-label';el.dataset.select=p.node.id;el.dir='auto';labels.append(el);labelElements.set(p.node.id,el);}
-      el.textContent=label;el.setAttribute('aria-label',`${label}, ${p.node.languageName}`);
+      el.textContent=label;el.setAttribute('aria-label',`${label}, ${p.node.languageName}${p.node.learningBadge ? '. '+learningBadgeDescription(p.node.learningBadge) : ''}`);
       el.style.transform=`translate(${box.x}px,${box.y}px)`;el.style.maxWidth=`${w}px`;
       el.classList.toggle('selected',p.node.id===selectedId);el.classList.toggle('related',neighbors.has(p.node.id));
       el.style.setProperty('--word-color',p.node.color);
@@ -205,13 +239,14 @@ export function createMapRenderer3D({canvas, labels, onSelect, onHover, onCamera
   resize();
   return {
     setScene(scene){
-      nodes=scene.nodes;edges=scene.edges;selectedId=scene.selectedId;neighbors=scene.neighbors||new Set();query=scene.query||'';sceneVersion++;
+      nodes=scene.nodes;edges=scene.edges;selectedId=scene.selectedId;neighbors=scene.neighbors||new Set();query=scene.query||'';learningLens=normalizeLearningLens(scene.learningLens);sceneVersion++;
       if(!nodes.length){
         // Privacy clearing cannot wait for a frame: background tabs suspend RAF.
         projected=[];labels.replaceChildren();labelElements.clear();keyboardIndex=-1;
         for(const id of [...pointers.keys()])if(canvas.hasPointerCapture?.(id))canvas.releasePointerCapture(id);
         pointers.clear();gesture=null;canvas.classList.remove('panning');onHover?.(null);
         canvas.dataset.renderedNodes='0';
+        clearLearningOverlay();
         if(gpu){gpu.gl.clearColor(0,0,0,0);gpu.gl.clear(gpu.gl.COLOR_BUFFER_BIT|gpu.gl.DEPTH_BUFFER_BIT);}
         else if(ctx){ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,canvas.width,canvas.height);}
       }else if(!Number.isInteger(keyboardIndex)||keyboardIndex>=nodes.length)keyboardIndex=-1;
@@ -221,7 +256,8 @@ export function createMapRenderer3D({canvas, labels, onSelect, onHover, onCamera
     setSpinning(value){spinning=!!value&&!reducedMotion.matches;lastFrame=0;requestDraw();return spinning;},
     focus(id){const p=nodes.find(n=>n.id===id)?.position;if(!p)return;const screen=projectPoint3D(p,camera,width,height);camera.panX+=width/2-screen.x;camera.panY+=height/2-screen.y;changed();},
     diagnostics(){return{dimensions:3,renderer:gpu?'webgl':'canvas-perspective',camera:{...camera},renderedNodes:nodes.length,renderedEdges:edges.length,sceneVersion,frames:renderCount,lastFrameMs:elapsed,spinning,
+      learningLens,learningRings:learningPlan.rings.length,learningCompact:learningPlan.compact.length,
       selectedScreen:projected.find(p=>p.node.id===selectedId)?(()=>{const p=projected.find(p=>p.node.id===selectedId);return{x:p.x,y:p.y,depth:p.depth};})():null};},
-    dispose(){disposed=true;observer.disconnect();if(pending)cancelAnimationFrame(pending);labels.replaceChildren();gpu?.gl.deleteBuffer(gpu.buffer);gpu?.gl.deleteProgram(gpu.program);}
+    dispose(){disposed=true;observer.disconnect();if(pending)cancelAnimationFrame(pending);labels.replaceChildren();labelElements.clear();clearLearningOverlay();learningCanvas.remove();gpu?.gl.deleteBuffer(gpu.buffer);gpu?.gl.deleteProgram(gpu.program);}
   };
 }

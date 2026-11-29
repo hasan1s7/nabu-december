@@ -3,6 +3,7 @@
  */
 import {parseVocabularyImport, projectVocabulary, VOCABULARY_LIMITS} from './graph-state.mjs';
 import {LANGUAGES} from '../nabu-core.js';
+import {parseAccountLearnerMetadata} from './learner-profile.mjs';
 
 const codes = LANGUAGES.map(([code]) => code);
 const MAX_RESPONSE_BYTES = VOCABULARY_LIMITS.maxBytes;
@@ -25,6 +26,9 @@ function checkedSession(value) {
 export function parseAccountSnapshot(raw, ownerId) {
   if (raw?.profile?.id !== ownerId) throw stale();
   if (!Array.isArray(raw.events)) throw invalidSnapshot();
+  // The authenticated bridge currently attests scheduling only. A future
+  // assessment feed requires its own versioned server-side target binding.
+  if (raw.learnerEvidence != null) throw invalidSnapshot();
   let parsed;
   try {
     const text = JSON.stringify(raw, (_key, value) => {
@@ -42,6 +46,10 @@ export function parseAccountSnapshot(raw, ownerId) {
   }
   const ids = new Set(parsed.nodes.map(node => node.id));
   const metadata = raw.metadata;
+  const binding = metadata?.libraryBinding;
+  if (binding !== undefined && (!binding || binding.accountId !== ownerId
+      || !Number.isSafeInteger(binding.libraryGeneration) || binding.libraryGeneration < 0
+      || !Number.isSafeInteger(binding.libraryRevision) || binding.libraryRevision < 0)) throw invalidSnapshot();
   if (!metadata || metadata.schemaVersion !== 1 || metadata.profileId !== ownerId
       || metadata.source !== 'nabu-authenticated-library-and-content-progress'
       || metadata.ownership !== 'authenticated-account-library'
@@ -68,7 +76,14 @@ export function parseAccountSnapshot(raw, ownerId) {
       || metadata.timeOrigin !== origin
       || parsed.events.some(event => event.day !== Math.floor((event.at - origin) / DAY_MS) + 1))
     throw invalidSnapshot();
+  let learnerSchedules;
+  try{learnerSchedules=parseAccountLearnerMetadata(metadata.learnerProfiles,{profileId:ownerId,nodes:parsed.nodes});}
+  catch{throw invalidSnapshot();}
   const nodes = Object.freeze(parsed.nodes.map((node, index) => {
+    // Only the versioned, exactly bound account extension may add scheduling.
+    // Arbitrary node fields accepted for local imports grant no account authority.
+    const {learnerSchedule:_importedScheduling,...original}=node;
+    node=Object.freeze({...original,...(learnerSchedules.get(node.id)?{learnerSchedule:learnerSchedules.get(node.id)}:{})});
     const {embeddingStatus: status, embeddingUnavailableReason: reason} = raw.nodes[index];
     if (status === undefined && reason === undefined) return node;
     if (status === 'encoded') {
@@ -92,6 +107,7 @@ export function parseAccountSnapshot(raw, ownerId) {
         : embedding.manifest !== null)) throw invalidSnapshot();
   return Object.freeze({...parsed, nodes, account: true, accountMetadata: Object.freeze({
     ownedNodeIds: Object.freeze([...owned]), missingSavedTimestampNodeIds: Object.freeze([...missing]),
+    timeOrigin:metadata.timeOrigin,
     embedding: Object.freeze({status: embeddingStatus, encodedNodeCount: encoded, awaitingNodeCount: awaiting}),
   })});
 }
@@ -190,11 +206,17 @@ export function createAccountMapClient({fetcher = globalThis.fetch, onClear = ()
   async function saveCard(card) {
     if (!session) throw fail('Sign in and load your vocabulary before saving.', 'SIGN_IN_REQUIRED', 401);
     const expected = session, run = epoch, signal = controller?.signal;
+    const binding = current?.metadata?.libraryBinding;
+    if (!binding || binding.accountId !== expected.user.id || !Number.isSafeInteger(binding.libraryGeneration))
+      throw fail('Refresh this map from the current Nabu server before saving.', 'LIBRARY_GENERATION_REQUIRED', 428);
+    // Keep the original epoch across preflight and transport. A library clear
+    // must reject this prepared save, even when the login did not change.
+    const libraryGeneration = binding.libraryGeneration;
     try {
       await confirm(expected, run, signal);
       const result = await json('/api/library/cards', {method: 'POST', signal,
         headers: {'X-Nabu-Account': expected.user.id, 'X-CSRF-Token': expected.csrf, 'Content-Type': 'application/json'},
-        body: JSON.stringify({cards: [card]})});
+        body: JSON.stringify({cards: [card], libraryGeneration})});
       await confirm(expected, run, signal);
       const saved = result?.cards?.[0];
       if (!Array.isArray(result?.cards) || result.cards.length !== 1
