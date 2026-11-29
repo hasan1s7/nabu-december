@@ -1,0 +1,329 @@
+{
+  "schemaVersion": 1,
+  "title": "Nabu3D vocabulary upgrade",
+  "baseCommit": "d267a1a91e268bdd3eff533573edaea7e64e9763",
+  "catalog": {
+    "entries": 4320,
+    "previousEntries": 288,
+    "expansionFactor": 15,
+    "concepts": 360,
+    "languages": 12,
+    "entriesPerLanguage": 360,
+    "distinctLanguageLabels": 4295,
+    "trainedDimensions": 384,
+    "fictionalLearners": 3,
+    "ownedPerLearnerAtDay30": 3600,
+    "candidatePerLearner": 720,
+    "humanReviewed": false
+  },
+  "tests": {
+    "javascriptDistinctPassed": 143,
+    "pythonDistinctPassed": 93,
+    "breakdown": {
+      "catalog": 13,
+      "parserAndAccountClient": 85,
+      "geometryAndLegacy2D": 31,
+      "perspectiveAndDOM": 14,
+      "pythonMain": 92,
+      "pythonExplicitOptInFollowup": 1
+    },
+    "allListedSuitesPassed": true,
+    "deduplication": "The Python opt-in was skipped in the main run, then executed explicitly; overlapping Site test copies are not additional distinct tests."
+  },
+  "geometry": {
+    "result": "actual-catalog-results.json",
+    "log": "actual-catalog.log",
+    "sourceHashesStillMatch": true,
+    "nodes": 4320,
+    "modelId": "intfloat/multilingual-e5-small@614241f622f53c4eeff9890bdc4f31cfecc418b3:qint8-avx512-vnni:query-mean-l2-v1",
+    "layoutElapsedMs": 3613.342699,
+    "selectedSample": 48,
+    "candidateTop16RecallMean": 0.9192708333333334,
+    "projectionMode": "pca-structure-preserving-fallback",
+    "quality": {
+      "pairCount": 8192,
+      "totalPossiblePairCount": 9329040,
+      "sampled": true,
+      "sampleMethod": "deterministic-uniform-index-pair-sample",
+      "weightedNormalizedStress": 0.46861161301622883,
+      "initialPcaWeightedNormalizedStress": 0.4686116130162289,
+      "initialPcaChordDistanceCorrelation": 0.600284529815267,
+      "approximateTop6ToSampledPairDistanceRatio": 0.4847884013654073,
+      "initialPcaApproximateTop6ToSampledPairDistanceRatio": 0.48478840136540446,
+      "cosineDistanceCorrelation": -0.6065009550250865,
+      "chordDistanceCorrelation": 0.6002845298152713,
+      "pcaExplainedVarianceRatio": 0.09150909912264353,
+      "pcaSampleSize": 768,
+      "pcaSubspaceDimensions": 8,
+      "pcaMethod": "sampled-matrix-free-block-power-with-rayleigh-ritz",
+      "interpretation": "3D approximation with PCA structure preservation; sampled fit is measured before tiny duplicate display offsets. Candidate neighborhoods are approximate; selected-node cosine rankings are exhaustive.",
+      "projectionMode": "pca-structure-preserving-fallback"
+    },
+    "localGeometry": {
+      "sampledSelectedNodes": 48,
+      "localPairs": 288,
+      "randomPairs": 3072,
+      "meanPerNodeProjectedLocalRandomRatio": 0.4846936911323805,
+      "meanPerNodeChordLocalRandomRatio": 0.6793569653092256,
+      "fractionExactTop6CloserThanTheirNodeRandomMean": 0.8923611111111112
+    }
+  },
+  "browser": {
+    "method": "CUA managed Sites preview; normal web security",
+    "origin": "http://127.0.0.1:4173/",
+    "status": "passed",
+    "observations": [
+      {
+        "check": "Full catalog scope",
+        "observed": "4320 visible words"
+      },
+      {
+        "check": "Each registered language filter",
+        "observed": {
+          "en": 360,
+          "ar": 360,
+          "zh-CN": 360,
+          "fr": 360,
+          "ru": 360,
+          "es": 360,
+          "de": 360,
+          "it": 360,
+          "ja": 360,
+          "ko": 360,
+          "pt": 360,
+          "tr": 360
+        }
+      },
+      {
+        "check": "Native Arabic search and exhaustive selected score display",
+        "observed": {
+          "label": "كتاب",
+          "scores": [
+            0.933,
+            0.92,
+            0.919,
+            0.914,
+            0.911,
+            0.908,
+            0.907
+          ]
+        }
+      },
+      {
+        "check": "Orbit and full-catalog keyboard controls",
+        "observed": "Projected point positions and labels changed after arrow-key orbit; full catalog retained4320 entries"
+      },
+      {
+        "check": "Word list pagination",
+        "observed": "60rows/page; full catalog72pages; second page inspected"
+      },
+      {
+        "check": "Fictional growth playback",
+        "observed": "Playback advanced toDay2 and paused"
+      },
+      {
+        "check": "Candidate save and profile separation",
+        "observed": "Elena grew3600→3601; Maya remained3600; returning toElena retained3601"
+      },
+      {
+        "check": "Phone responsive layout",
+        "observed": {
+          "iframeWidth": 393,
+          "innerViewportWidth": 378,
+          "contentWidth": 378,
+          "horizontalOverflow": false
+        }
+      },
+      {
+        "check": "Phone list/zoom/rotation controls",
+        "observed": "Page1→2; rotation aria-pressed false→true→false; zoom visually changed projection"
+      },
+      {
+        "check": "Final 3D geometry",
+        "observed": {
+          "projection": "3D PCA; degraded sparse candidate rejected",
+          "layoutSecondsReportedByBrowser": 4.36,
+          "visibleCatalogWords": 4320
+        }
+      },
+      {
+        "check": "Renderer actually exercised",
+        "observed": "canvas-perspective fallback; WebGL path not exercised in this browser"
+      }
+    ],
+    "limitations": [
+      "No physical-phone multi-touch or screen-reader run.",
+      "Current real-account browser harness was adapted but not executed; prior2D browser evidence remains historical.",
+      "Standalone preview used fictional histories and existing local demonstration/import records; no real learner account data."
+    ],
+    "repairsVerified": [
+      "Standalone account adapter imports only in account mode, avoiding missing parent Nabu core dependency.",
+      "Selected word labels no longer clip short words.",
+      "Empty scenes synchronously clear private labels and hit records; verified separately with suspended-RAF controlled DOM test."
+    ]
+  },
+  "limits": {
+    "maxNodes": 5000,
+    "maxBytes": 67108864,
+    "maxValues": 2200000,
+    "maxDepth": 24,
+    "maxDimensions": 4096,
+    "maxEvents": 100000
+  },
+  "sourceFiles": {
+    "public/vocabulary-map/account-client.mjs": {
+      "bytes": 13822,
+      "sha256": "dc117ff1e7b7b7b6dc42955bba1baee9b1ae415e4ab2587b71f923fb0b513acd"
+    },
+    "public/vocabulary-map/account.css": {
+      "bytes": 387,
+      "sha256": "b403dd977d033f284f4024d1eaf55cb2ff71a75be1cce21cd3b9345670fa7dc8"
+    },
+    "public/vocabulary-map/app.mjs": {
+      "bytes": 38361,
+      "sha256": "25f409b63dc158468322340d42472355cda2a86cf539dc586cb2f9af7cf80b3a"
+    },
+    "public/vocabulary-map/boot.mjs": {
+      "bytes": 554,
+      "sha256": "42be78f93f18a989a37241033672b50095814abdf653f2732d4d194f8bdad70c"
+    },
+    "public/vocabulary-map/catalog-manifest.json": {
+      "bytes": 894,
+      "sha256": "79ea508e3df1c73817fd067e33cc1852c20f45f36064670f3606819a37c15c38"
+    },
+    "public/vocabulary-map/catalog-metadata.json": {
+      "bytes": 274657,
+      "sha256": "7252653c4080bce1c7533ddba944e70be8390dfae018ffa15c811ebcb6c13b7c"
+    },
+    "public/vocabulary-map/catalog-vectors.f32.bin": {
+      "bytes": 6635520,
+      "sha256": "5f7a4293cf65e464937199873df59f86080d50b3e07cfc2cbc45f9ea0af02841"
+    },
+    "public/vocabulary-map/demo-data.mjs": {
+      "bytes": 18683,
+      "sha256": "51f292dffec065438f82b65136b405822f7fbf71ccaa3dd3edbd5147966a443a"
+    },
+    "public/vocabulary-map/demo.html": {
+      "bytes": 11343,
+      "sha256": "18e7b44b2381a00f843c6d42e1f26057683877e80956b05126bdb315074fa155"
+    },
+    "public/vocabulary-map/graph-engine-3d.mjs": {
+      "bytes": 35519,
+      "sha256": "6a7063d56ca940b002e94729cd4810007640d377d8f613982faba02741afe311"
+    },
+    "public/vocabulary-map/graph-engine.mjs": {
+      "bytes": 21786,
+      "sha256": "f26016518cbe01398073d6c1f619022527fe9cec8242f5fd22c4895cce241a20"
+    },
+    "public/vocabulary-map/graph-state.mjs": {
+      "bytes": 19395,
+      "sha256": "570f28ffd41fe61d29e1034a0e2a2fc899607c56b0b8a07a2d2edd14e1ec5e2c"
+    },
+    "public/vocabulary-map/index.html": {
+      "bytes": 11791,
+      "sha256": "ae95b25b671901e64af3d1e6b027ce06a6e88bd98f0aa6fd0d54221d02b69180"
+    },
+    "public/vocabulary-map/layout-worker.mjs": {
+      "bytes": 1565,
+      "sha256": "fbaa3d09bff974b38925ab7dd113144cddbb1affa1678227b0c190485d2c1a82"
+    },
+    "public/vocabulary-map/map-renderer-3d.mjs": {
+      "bytes": 15997,
+      "sha256": "9ec6dd3caf0590ce0e127665dacc88e6af165d3488dc71862a446fea1163b1ab"
+    },
+    "public/vocabulary-map/spatial.css": {
+      "bytes": 9299,
+      "sha256": "a1d15a53d69d6517bfa3e5dc440eed258891d789e57831a69f8d25b3e5f36ab5"
+    },
+    "public/vocabulary-map/styles.css": {
+      "bytes": 24380,
+      "sha256": "dfe05df8571474cabb041c218b7308c91ca73426a075aab44674535a7d4f4ef7"
+    }
+  },
+  "scope": [
+    "Separate3D component and private fictional companion Site.",
+    "No production Nabu backend rollout, database migration, account creation or outgoing person-directed messages.",
+    "Existing source dependency/lockfiles unchanged.",
+    "Browser screenshots remain inspection-only and are omitted from deliverables."
+  ],
+  "integrationSourceCommit": "9c8a13a1ce2a75ba83720341016006b5bfaf5580",
+  "siteArtifact": {
+    "entryPoint": "dist/index.html",
+    "mode": "standalone-fictional-demo",
+    "audience": "unchanged-owner-private",
+    "buildStep": null,
+    "sourcePathMapping": "public/vocabulary-map/* -> dist/*; dist/index.html is copied from demo.html",
+    "siteTestCount": 68,
+    "siteTestsOverlapIntegrationTotal": true,
+    "files": {
+      "dist/account-client.mjs": {
+        "bytes": 13822,
+        "sha256": "dc117ff1e7b7b7b6dc42955bba1baee9b1ae415e4ab2587b71f923fb0b513acd"
+      },
+      "dist/account.css": {
+        "bytes": 387,
+        "sha256": "b403dd977d033f284f4024d1eaf55cb2ff71a75be1cce21cd3b9345670fa7dc8"
+      },
+      "dist/app.mjs": {
+        "bytes": 38361,
+        "sha256": "25f409b63dc158468322340d42472355cda2a86cf539dc586cb2f9af7cf80b3a"
+      },
+      "dist/boot.mjs": {
+        "bytes": 554,
+        "sha256": "42be78f93f18a989a37241033672b50095814abdf653f2732d4d194f8bdad70c"
+      },
+      "dist/catalog-manifest.json": {
+        "bytes": 894,
+        "sha256": "79ea508e3df1c73817fd067e33cc1852c20f45f36064670f3606819a37c15c38"
+      },
+      "dist/catalog-metadata.json": {
+        "bytes": 274657,
+        "sha256": "7252653c4080bce1c7533ddba944e70be8390dfae018ffa15c811ebcb6c13b7c"
+      },
+      "dist/catalog-vectors.f32.bin": {
+        "bytes": 6635520,
+        "sha256": "5f7a4293cf65e464937199873df59f86080d50b3e07cfc2cbc45f9ea0af02841"
+      },
+      "dist/demo-data.mjs": {
+        "bytes": 18683,
+        "sha256": "51f292dffec065438f82b65136b405822f7fbf71ccaa3dd3edbd5147966a443a"
+      },
+      "dist/demo.html": {
+        "bytes": 11343,
+        "sha256": "18e7b44b2381a00f843c6d42e1f26057683877e80956b05126bdb315074fa155"
+      },
+      "dist/graph-engine-3d.mjs": {
+        "bytes": 35519,
+        "sha256": "6a7063d56ca940b002e94729cd4810007640d377d8f613982faba02741afe311"
+      },
+      "dist/graph-engine.mjs": {
+        "bytes": 21786,
+        "sha256": "f26016518cbe01398073d6c1f619022527fe9cec8242f5fd22c4895cce241a20"
+      },
+      "dist/graph-state.mjs": {
+        "bytes": 19395,
+        "sha256": "570f28ffd41fe61d29e1034a0e2a2fc899607c56b0b8a07a2d2edd14e1ec5e2c"
+      },
+      "dist/index.html": {
+        "bytes": 11343,
+        "sha256": "18e7b44b2381a00f843c6d42e1f26057683877e80956b05126bdb315074fa155"
+      },
+      "dist/layout-worker.mjs": {
+        "bytes": 1565,
+        "sha256": "fbaa3d09bff974b38925ab7dd113144cddbb1affa1678227b0c190485d2c1a82"
+      },
+      "dist/map-renderer-3d.mjs": {
+        "bytes": 15997,
+        "sha256": "9ec6dd3caf0590ce0e127665dacc88e6af165d3488dc71862a446fea1163b1ab"
+      },
+      "dist/spatial.css": {
+        "bytes": 9299,
+        "sha256": "a1d15a53d69d6517bfa3e5dc440eed258891d789e57831a69f8d25b3e5f36ab5"
+      },
+      "dist/styles.css": {
+        "bytes": 24380,
+        "sha256": "dfe05df8571474cabb041c218b7308c91ca73426a075aab44674535a7d4f4ef7"
+      }
+    }
+  }
+}
