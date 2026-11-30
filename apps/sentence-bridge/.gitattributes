@@ -1,0 +1,3 @@
+# Preserve the pinned pilot and reproducible occurrence export on all checkouts.
+pilot/chinese-pilot.html text eol=lf
+fixture.json text eol=lf

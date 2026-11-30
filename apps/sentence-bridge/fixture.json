@@ -1,0 +1,341 @@
+{
+  "schemaVersion": 1,
+  "contract": "patrick-view-intake-2026-11-28-v1",
+  "pack": "9f3d4858743b70874c1e794ee598dee6b4690d61d8c053bd36f4843dbf7580ff",
+  "direction": "zh-CN→en",
+  "bridge": "s4",
+  "indexedTerms": [
+    "谢谢",
+    "老师"
+  ],
+  "targets": {
+    "谢谢": {
+      "nodeId": "prototype:1d88fe492e96acddc7d39e914fec51f8ab105bd3be778d09a3014c93352ec166",
+      "senseId": "谢谢|thank you",
+      "kind": "term",
+      "form": "谢谢",
+      "meaning": "thank you",
+      "language": "zh-CN",
+      "outputLanguage": "en"
+    },
+    "老师": {
+      "nodeId": "prototype:f58fcca7b0b5f2f10febde1fc353ff996a4b9eb0c36c6156066dff02836b436d",
+      "senseId": "老师|teacher",
+      "kind": "term",
+      "form": "老师",
+      "meaning": "teacher",
+      "language": "zh-CN",
+      "outputLanguage": "en"
+    },
+    "面·noodle": {
+      "nodeId": "prototype:a1f825c01345dd42a818e136e7bf4d717e6152af55f8e8bddf35edfdd8d94fad",
+      "senseId": "面·noodle|noodle",
+      "kind": "root",
+      "form": "面",
+      "meaning": "noodle",
+      "language": "zh-CN",
+      "outputLanguage": "en"
+    },
+    "面·face": {
+      "nodeId": "prototype:4768a846156efe80e2a05be0bc0a80ae957f230cda66264dc3a2961a808c93b2",
+      "senseId": "面·face|face",
+      "kind": "root",
+      "form": "面",
+      "meaning": "face",
+      "language": "zh-CN",
+      "outputLanguage": "en"
+    }
+  },
+  "sources": {
+    "s4": {
+      "schemaVersion": 1,
+      "sourceId": "s4",
+      "revisionId": "6be497c929df8d02af9886c0a3129d81675a34826f5a0a5f94e51a7ae754b1e7",
+      "language": "zh-CN",
+      "text": "谢谢老师。",
+      "sourceHash": "2dc5502750c08920953e3a8be20424a929f7ddb4b836c157afaa14e3d7e1bdbf",
+      "provenance": "Patrick · Chinese Pilot 0.8 / SENT.s4"
+    },
+    "new-help": {
+      "schemaVersion": 1,
+      "sourceId": "new-help",
+      "revisionId": "963733f245ba33925cff25aa825a860312ee61d73b0406641822e5abfd04dd81",
+      "language": "zh-CN",
+      "text": "谢谢你的帮助。",
+      "sourceHash": "613de2dd515905655734696d7fa38874245e326f56dc55c6bd49a30b469a77ac",
+      "provenance": "Local authored fresh check v1"
+    },
+    "seed-teacher": {
+      "schemaVersion": 1,
+      "sourceId": "seed-teacher",
+      "revisionId": "7b0190ec4012ecfae8ac17e38c075e19f360abb564183ba334f514d8ec4d1c45",
+      "language": "zh-CN",
+      "text": "她是老师。",
+      "sourceHash": "69c9b25b60d4e94a920de9c6d79ebdd84dda752f7e09864ccef3742df3bdf418",
+      "provenance": "Synthetic baseline item v1"
+    },
+    "seed-thanks": {
+      "schemaVersion": 1,
+      "sourceId": "seed-thanks",
+      "revisionId": "cfa14f43deef7254b0b01cf4ea7afe321fb19dd754d058b1851492dbc7450d57",
+      "language": "zh-CN",
+      "text": "谢谢大家。",
+      "sourceHash": "11b1e9cac390646cb1e069dabf71a1b34befa883dbf08816f4ad5963d16a21cf",
+      "provenance": "Synthetic baseline item v1"
+    },
+    "noodle": {
+      "schemaVersion": 1,
+      "sourceId": "noodle",
+      "revisionId": "ff5c16b6fa0fb1c27242f6ba05f9768df4a3c568c8d97a026f7dcab9fd9d85d2",
+      "language": "zh-CN",
+      "text": "面条",
+      "sourceHash": "0b5480e007c777a726006bab92fdb4a195bad500404f1b2393960ebd1760072e",
+      "provenance": "Pilot 0.8 term 面条 / labelled root"
+    },
+    "noodle-training": {
+      "schemaVersion": 1,
+      "sourceId": "noodle-training",
+      "revisionId": "e3d21cad5209310b762739e28233afc6eed58d92f2146e8ac3b2d8f197896569",
+      "language": "zh-CN",
+      "text": "面条很好吃。",
+      "sourceHash": "ebb415f98d6c461c8494eb8423462a6fb99f15160439f5c71bcf67a94101aa5f",
+      "provenance": "Synthetic root training context v1"
+    },
+    "noodle-check": {
+      "schemaVersion": 1,
+      "sourceId": "noodle-check",
+      "revisionId": "635ef8ea6b201278f3cbbc0054ab0ddd2ce12794bebd0843e8986397bf42e986",
+      "language": "zh-CN",
+      "text": "我爱吃面条。",
+      "sourceHash": "1d78fed32e67b7d66b5ecb025581b4edabf359a246e9d8aff49b9d52af284fe6",
+      "provenance": "Synthetic root-in-word check v1"
+    },
+    "face": {
+      "schemaVersion": 1,
+      "sourceId": "face",
+      "revisionId": "f9286d19254f7f0ceebfad275e1ec3be39ec55e8074e28cf42f3d90a1986b20b",
+      "language": "zh-CN",
+      "text": "见面",
+      "sourceHash": "65a7e6d1d31fc4b91f6a9220f265ed66278a52987b04dc086fcfe89da908db6d",
+      "provenance": "Pilot 0.8 term 见面 / labelled root"
+    }
+  },
+  "occurrences": {
+    "s4|谢谢": {
+      "schemaVersion": 1,
+      "sourceId": "s4",
+      "revisionId": "6be497c929df8d02af9886c0a3129d81675a34826f5a0a5f94e51a7ae754b1e7",
+      "occurrenceId": "9fb00bdcf2886b51f505d923f039a709d7612b3062fbbca4e1b22b05aba99c8f",
+      "language": "zh-CN",
+      "offsetUnit": "utf16",
+      "ranges": [
+        {
+          "start": 0,
+          "end": 2,
+          "text": "谢谢"
+        }
+      ],
+      "target": {
+        "nodeId": "prototype:1d88fe492e96acddc7d39e914fec51f8ab105bd3be778d09a3014c93352ec166",
+        "senseId": "谢谢|thank you",
+        "kind": "term",
+        "form": "谢谢",
+        "meaning": "thank you",
+        "language": "zh-CN",
+        "outputLanguage": "en"
+      }
+    },
+    "s4|老师": {
+      "schemaVersion": 1,
+      "sourceId": "s4",
+      "revisionId": "6be497c929df8d02af9886c0a3129d81675a34826f5a0a5f94e51a7ae754b1e7",
+      "occurrenceId": "43fc7754455d384ee0aa8e6fc2dafd0a4a5c7b4869f07fe36ed79d7a6f2b1b3b",
+      "language": "zh-CN",
+      "offsetUnit": "utf16",
+      "ranges": [
+        {
+          "start": 2,
+          "end": 4,
+          "text": "老师"
+        }
+      ],
+      "target": {
+        "nodeId": "prototype:f58fcca7b0b5f2f10febde1fc353ff996a4b9eb0c36c6156066dff02836b436d",
+        "senseId": "老师|teacher",
+        "kind": "term",
+        "form": "老师",
+        "meaning": "teacher",
+        "language": "zh-CN",
+        "outputLanguage": "en"
+      }
+    },
+    "new-help|谢谢": {
+      "schemaVersion": 1,
+      "sourceId": "new-help",
+      "revisionId": "963733f245ba33925cff25aa825a860312ee61d73b0406641822e5abfd04dd81",
+      "occurrenceId": "da4409c8d80e9a93eb0ca75ad25112f95951592a82d2da02156d428b093d8725",
+      "language": "zh-CN",
+      "offsetUnit": "utf16",
+      "ranges": [
+        {
+          "start": 0,
+          "end": 2,
+          "text": "谢谢"
+        }
+      ],
+      "target": {
+        "nodeId": "prototype:1d88fe492e96acddc7d39e914fec51f8ab105bd3be778d09a3014c93352ec166",
+        "senseId": "谢谢|thank you",
+        "kind": "term",
+        "form": "谢谢",
+        "meaning": "thank you",
+        "language": "zh-CN",
+        "outputLanguage": "en"
+      }
+    },
+    "seed-teacher|老师": {
+      "schemaVersion": 1,
+      "sourceId": "seed-teacher",
+      "revisionId": "7b0190ec4012ecfae8ac17e38c075e19f360abb564183ba334f514d8ec4d1c45",
+      "occurrenceId": "519c705ab900d51dc1e868a19a2ebb2bfccc70ad78d9bfb9b962eb8b79f922e8",
+      "language": "zh-CN",
+      "offsetUnit": "utf16",
+      "ranges": [
+        {
+          "start": 2,
+          "end": 4,
+          "text": "老师"
+        }
+      ],
+      "target": {
+        "nodeId": "prototype:f58fcca7b0b5f2f10febde1fc353ff996a4b9eb0c36c6156066dff02836b436d",
+        "senseId": "老师|teacher",
+        "kind": "term",
+        "form": "老师",
+        "meaning": "teacher",
+        "language": "zh-CN",
+        "outputLanguage": "en"
+      }
+    },
+    "seed-thanks|谢谢": {
+      "schemaVersion": 1,
+      "sourceId": "seed-thanks",
+      "revisionId": "cfa14f43deef7254b0b01cf4ea7afe321fb19dd754d058b1851492dbc7450d57",
+      "occurrenceId": "a7b28357a9a5e86abf1525549ac0a535f92c26227ebb02d260751a7e5fb7af97",
+      "language": "zh-CN",
+      "offsetUnit": "utf16",
+      "ranges": [
+        {
+          "start": 0,
+          "end": 2,
+          "text": "谢谢"
+        }
+      ],
+      "target": {
+        "nodeId": "prototype:1d88fe492e96acddc7d39e914fec51f8ab105bd3be778d09a3014c93352ec166",
+        "senseId": "谢谢|thank you",
+        "kind": "term",
+        "form": "谢谢",
+        "meaning": "thank you",
+        "language": "zh-CN",
+        "outputLanguage": "en"
+      }
+    },
+    "noodle|面·noodle": {
+      "schemaVersion": 1,
+      "sourceId": "noodle",
+      "revisionId": "ff5c16b6fa0fb1c27242f6ba05f9768df4a3c568c8d97a026f7dcab9fd9d85d2",
+      "occurrenceId": "252ccd6d5c25bc2a70a0343ec4fe6bebc54acb1a2389a08829461311d9135a79",
+      "language": "zh-CN",
+      "offsetUnit": "utf16",
+      "ranges": [
+        {
+          "start": 0,
+          "end": 1,
+          "text": "面"
+        }
+      ],
+      "target": {
+        "nodeId": "prototype:a1f825c01345dd42a818e136e7bf4d717e6152af55f8e8bddf35edfdd8d94fad",
+        "senseId": "面·noodle|noodle",
+        "kind": "root",
+        "form": "面",
+        "meaning": "noodle",
+        "language": "zh-CN",
+        "outputLanguage": "en"
+      }
+    },
+    "noodle-training|面·noodle": {
+      "schemaVersion": 1,
+      "sourceId": "noodle-training",
+      "revisionId": "e3d21cad5209310b762739e28233afc6eed58d92f2146e8ac3b2d8f197896569",
+      "occurrenceId": "d353cee0c94f2b7d1d272fc0b5ee7ff8ef33f5cfa38691226528f71b312b53df",
+      "language": "zh-CN",
+      "offsetUnit": "utf16",
+      "ranges": [
+        {
+          "start": 0,
+          "end": 1,
+          "text": "面"
+        }
+      ],
+      "target": {
+        "nodeId": "prototype:a1f825c01345dd42a818e136e7bf4d717e6152af55f8e8bddf35edfdd8d94fad",
+        "senseId": "面·noodle|noodle",
+        "kind": "root",
+        "form": "面",
+        "meaning": "noodle",
+        "language": "zh-CN",
+        "outputLanguage": "en"
+      }
+    },
+    "noodle-check|面·noodle": {
+      "schemaVersion": 1,
+      "sourceId": "noodle-check",
+      "revisionId": "635ef8ea6b201278f3cbbc0054ab0ddd2ce12794bebd0843e8986397bf42e986",
+      "occurrenceId": "ee854ec8c94f98b4b6395b8872b469ca4e77dd010a9f499f5213518804588669",
+      "language": "zh-CN",
+      "offsetUnit": "utf16",
+      "ranges": [
+        {
+          "start": 3,
+          "end": 4,
+          "text": "面"
+        }
+      ],
+      "target": {
+        "nodeId": "prototype:a1f825c01345dd42a818e136e7bf4d717e6152af55f8e8bddf35edfdd8d94fad",
+        "senseId": "面·noodle|noodle",
+        "kind": "root",
+        "form": "面",
+        "meaning": "noodle",
+        "language": "zh-CN",
+        "outputLanguage": "en"
+      }
+    },
+    "face|面·face": {
+      "schemaVersion": 1,
+      "sourceId": "face",
+      "revisionId": "f9286d19254f7f0ceebfad275e1ec3be39ec55e8074e28cf42f3d90a1986b20b",
+      "occurrenceId": "2e357af9143d588309127ea172fb2d0d819f016b4841d33449984ecfee95a296",
+      "language": "zh-CN",
+      "offsetUnit": "utf16",
+      "ranges": [
+        {
+          "start": 1,
+          "end": 2,
+          "text": "面"
+        }
+      ],
+      "target": {
+        "nodeId": "prototype:4768a846156efe80e2a05be0bc0a80ae957f230cda66264dc3a2961a808c93b2",
+        "senseId": "面·face|face",
+        "kind": "root",
+        "form": "面",
+        "meaning": "face",
+        "language": "zh-CN",
+        "outputLanguage": "en"
+      }
+    }
+  }
+}
