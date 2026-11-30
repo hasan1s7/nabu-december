@@ -1,0 +1,37 @@
+name: Installed extension and Lexa
+on:
+  push:
+    branches: [qa/lens-lexa-installed]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  installed:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Restore connected runtime and check distribution
+        run: |
+          tar -xzf review/lens-lexa/runtime-overlay.tar.gz
+          python - <<'PY'
+          from pathlib import Path
+          from zipfile import ZipFile
+          folder = Path('chrome-extension')
+          with ZipFile('review/lens-lexa/Nabu-Chrome.zip') as archive:
+              for name in archive.namelist():
+                  assert archive.read(name) == (folder / name).read_bytes(), name
+          PY
+      - name: Install browser and API dependencies
+        run: |
+          python -m pip install -r requirements.txt playwright
+          python -m playwright install --with-deps chromium
+      - name: Pair an installed extension and return to a saved occurrence
+        run: |
+          CHROMIUM=$(python -c 'from playwright.sync_api import sync_playwright; p=sync_playwright().start(); print(p.chromium.executable_path); p.stop()')
+          PYTHONPATH=. python tests/lens_lexa_chromium.py --chromium "$CHROMIUM" --installed

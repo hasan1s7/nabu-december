@@ -1,0 +1,507 @@
+diff --git a/chrome-extension/background.js b/chrome-extension/background.js
+index a0a2e666872ca2589d6bd916273413d9a8c5b5fe..51fb2e1da942cfbe6dcd7f14334d050efba42a9d 100644
+--- a/chrome-extension/background.js
++++ b/chrome-extension/background.js
+@@ -1,4 +1,4 @@
+-import {requestServer,sourceURL,pageLanguageHint,draftStorageKey,storedDraft,draftStorageValues,connectionIdentity,serverOrigin,v1ConnectionFence,validateV1Request} from './common.js';
++import {selectedExcerpt,requestServer,sourceURL,pageLanguageHint,draftStorageKey,storedDraft,draftStorageValues,connectionIdentity,serverOrigin,v1ConnectionFence,validateV1Request} from './common.js';
+ // Tokens are never available to injected page code, synced to Google, or put in URLs.
+ // Refuse server traffic when trusted-context restriction cannot be established.
+ const protectedStorage=Promise.all([chrome.storage.local.setAccessLevel({accessLevel:'TRUSTED_CONTEXTS'}),chrome.storage.session.setAccessLevel({accessLevel:'TRUSTED_CONTEXTS'})]).then(async()=>{await chrome.storage.local.remove('connection');return true;}).catch(()=>false);
+@@ -64,39 +64,6 @@ chrome.permissions.onRemoved.addListener(()=>{
+  // response application; it does not prove an earlier write was uncommitted.
+  chrome.runtime.sendMessage({type:'connection-permission-changed'}).catch(()=>{});
+ });
+-function selectedExcerpt(){
+- const selection=window.getSelection();
+- const editable=node=>{const el=node?.nodeType===1?node:node?.parentElement;return !!el?.closest('input,textarea,[contenteditable="true"],[role="textbox"]');};
+- if(!selection?.rangeCount||!selection.toString().trim())return {error:'Highlight a word or short passage on the page first.'};
+- if(editable(selection.anchorNode)||editable(selection.focusNode)||editable(document.activeElement))return {error:'Nabu does not capture text from editable fields. Paste a permitted excerpt yourself.'};
+- const raw=selection.toString(),text=raw.trim();if(text.length>2000)return {error:'Select 2,000 characters or fewer.'};
+- const range=selection.getRangeAt(0),node=range.commonAncestorContainer;
+- const el=node.nodeType===1?node:node.parentElement;
+- const parent=el?.closest('p,li,blockquote,figcaption,td,h1,h2,h3')||(['BODY','HTML'].includes(el?.tagName)?null:el);
+- const full=parent?.textContent||text;
+- let offset=-1;
+- try{
+-  const prefix=document.createRange();prefix.selectNodeContents(parent);prefix.setEnd(range.startContainer,range.startOffset);
+-  const start=prefix.toString().length+(raw.length-raw.trimStart().length);
+-  if(full.slice(start,start+text.length)===text)offset=start;
+- }catch{}
+- let context='',contextSelectionStart,contextSelectionEnd;
+- if(text.length<=1500){
+-  if(offset>=0){
+-   let start=Math.max(0,offset-Math.min(400,1500-text.length));
+-   if(start<offset&&/[\uDC00-\uDFFF]/.test(full[start]))start++;
+-   let end=Math.min(full.length,Math.max(start+1500,offset+text.length));
+-   if(end<full.length&&/[\uDC00-\uDFFF]/.test(full[end]))end--;
+-   // Trim only surrounding whitespace, retaining the actual selected range.
+-   const excerpt=full.slice(start,end),lead=excerpt.length-excerpt.trimStart().length;
+-   context=excerpt.trim();contextSelectionStart=offset-start-lead;contextSelectionEnd=contextSelectionStart+text.length;
+-  }else{context=text;contextSelectionStart=0;contextSelectionEnd=text.length;}
+- }
+- const u=new URL(location.href);if(!['http:','https:'].includes(u.protocol))return {error:'Capture a normal HTTP(S) page, not a browser settings page.'};
+- const playing=[...document.querySelectorAll('video,audio')].find(x=>!x.paused&&Number.isFinite(x.currentTime));
+- const pageLanguage=String(el?.closest('[lang]')?.lang||document.documentElement.lang||'').slice(0,80);
+- return {text,context,...(contextSelectionStart===undefined?{}:{contextSelectionStart,contextSelectionEnd}),sourceUrl:u.href,sourceTitle:document.title.slice(0,300),offsetSeconds:playing?Math.round(playing.currentTime):null,pageLanguage};
+-}
+ async function captureTab(tabId,replace=false,circuitOnly=false,operation=++captureOperation,expectedConnection){
+  await requireProtectedStorage();
+  if(!Number.isInteger(tabId))throw new Error('Choose a browser tab first.');
+diff --git a/chrome-extension/common.js b/chrome-extension/common.js
+index 40e859c56bc7c1a30e703de5cb17a26affc0de15..aff7ec452067c4c9256ddae75ace4b56f01b5e5f 100644
+--- a/chrome-extension/common.js
++++ b/chrome-extension/common.js
+@@ -136,3 +136,45 @@ export async function requestServer(config,path,{method='GET',body,signal,histor
+  catch(error){if(error.name==='AbortError')throw new Error('Request timed out or was cancelled. Your draft remains here; retry manually.');throw error;}
+  finally{clearTimeout(timer);signal?.removeEventListener('abort',abort);}
+ }
++
++// Chrome injects this standalone function into the active tab on a user gesture.
++export function selectedExcerpt(){
++ const selection=window.getSelection();
++ const protectedFields = 'input, textarea, [role="textbox"], [data-nabu-lens-private], [data-nabu-lens-ignore], [inert], [hidden], [aria-hidden="true" i], script, style, [contenteditable=""], [contenteditable="true" i], [contenteditable="plaintext-only" i]';
++ const editable=node=>{const el=node?.nodeType===1?node:node?.parentElement;return el?.isContentEditable||el?.closest(protectedFields);};
++ if(selection?.rangeCount!==1||selection.isCollapsed)return {error:'Highlight one word or short passage on the page first.'};
++ const range=selection.getRangeAt(0),node=range.commonAncestorContainer;
++ const el=node.nodeType===1?node:node.parentElement;
++ const crossesField=()=>Array.from(el?.querySelectorAll(protectedFields) || []).some(field=>range.intersectsNode(field));
++ if(document.designMode==='on'||editable(document.activeElement)||editable(selection.anchorNode)||editable(selection.focusNode)||crossesField())
++  return {error:'Nabu does not capture text from editable fields or private page regions. Paste a permitted excerpt yourself.'};
++ const raw=range.toString(),text=raw.trim();
++ if(!text)return {error:'Highlight a word or short passage on the page first.'};
++ if(text.length>2000)return {error:'Select 2,000 characters or fewer.'};
++ const parent=el?.closest('p,li,blockquote,figcaption,td,h1,h2,h3')||(['BODY','HTML'].includes(el?.tagName)?null:el);
++ // When a nearby field shares this block, keep only the deliberate selection.
++ const contextRoot=parent&&!parent.querySelector(protectedFields)?parent:null;
++ const full=contextRoot?.textContent||text;
++ let offset=-1;
++ try{
++  const prefix=document.createRange();prefix.selectNodeContents(contextRoot);prefix.setEnd(range.startContainer,range.startOffset);
++  const start=prefix.toString().length+(raw.length-raw.trimStart().length);
++  if(full.slice(start,start+text.length)===text)offset=start;
++ }catch{}
++ let context='',contextSelectionStart,contextSelectionEnd;
++ if(text.length<=1500){
++  if(offset>=0){
++   let start=Math.max(0,offset-Math.min(400,1500-text.length));
++   if(start<offset&&/[\uDC00-\uDFFF]/.test(full[start]))start++;
++   let end=Math.min(full.length,Math.max(start+1500,offset+text.length));
++   if(end<full.length&&/[\uDC00-\uDFFF]/.test(full[end]))end--;
++   // Trim only surrounding whitespace, retaining the actual selected range.
++   const excerpt=full.slice(start,end),lead=excerpt.length-excerpt.trimStart().length;
++   context=excerpt.trim();contextSelectionStart=offset-start-lead;contextSelectionEnd=contextSelectionStart+text.length;
++  }else{context=text;contextSelectionStart=0;contextSelectionEnd=text.length;}
++ }
++ const u=new URL(location.href);if(!['http:','https:'].includes(u.protocol))return {error:'Capture a normal HTTP(S) page, not a browser settings page.'};
++ const playing=[...document.querySelectorAll('video,audio')].find(x=>!x.paused&&Number.isFinite(x.currentTime));
++ const pageLanguage=String(el?.closest('[lang]')?.lang||document.documentElement.lang||'').slice(0,80);
++ return {text,context,...(contextSelectionStart===undefined?{}:{contextSelectionStart,contextSelectionEnd}),sourceUrl:u.href,sourceTitle:document.title.slice(0,300),offsetSeconds:playing?Math.round(playing.currentTime):null,pageLanguage};
++}
+diff --git a/chrome-extension/fenced-assistant.js b/chrome-extension/fenced-assistant.js
+index 5d3f206092eccc7198ec929a6a88d6aff8898dfa..7b0084707e736fd1a4fe22f49f11ef6a6e10aa3d 100644
+--- a/chrome-extension/fenced-assistant.js
++++ b/chrome-extension/fenced-assistant.js
+@@ -13,8 +13,7 @@ export function makeAssistantRequest({text,context='',source=null,language,targe
+  if(typeof text!=='string'||!text.trim()||text.length>LIMIT||!codes.has(language)||!codes.has(targetLanguage))fail('Choose a short exact selection and supported languages.','LENS_INPUT',422);
+  if(typeof context!=='string'||context.length>20000)fail('Invalid source excerpt.','LENS_INPUT',422);
+  let start=0,end=text.length,exact=text;
+- if(context===text){exact=context;}
+- else if(source?.selectedText!==undefined||source?.offset!==undefined||source?.endOffset!==undefined){
++ if(source?.selectedText!==undefined||source?.offset!==undefined||source?.endOffset!==undefined){
+   if(source?.selectedText!==text||!validSpan(context,source.offset,source.endOffset)||context.slice(source.offset,source.endOffset)!==text)fail('The selected occurrence changed. Select it again.');
+   start=source.offset;end=source.endOffset;exact=context;
+  }
+diff --git a/public/lexa-occurrences.js b/public/lexa-occurrences.js
+index f21100c7b9388aeeec7d32491a1234b2856ec8fc..27d91059362b88c759ecfc3dc30fd7ad15259e10 100644
+--- a/public/lexa-occurrences.js
++++ b/public/lexa-occurrences.js
+@@ -81,12 +81,16 @@ async function restore(id) {
+   const selector = '#sheet .t[data-start="' + Number(anchor.span.start) + '"][data-end="' + Number(anchor.span.end) + '"]';
+   const term = document.querySelector(selector);
+   if (!term) throw Error('The reader cannot select this saved range in the current revision.');
+-  term.click();
++  // A second tap intentionally opens the full card in Patrick's reader.
++  // A restored occurrence may already be selected from its saved position.
++  if (!term.classList.contains('hit')) term.click();
++  // Acknowledging the saved position can repaint the passage. Focus the
++  // committed word after that repaint, using the verified occurrence again.
++  const run = await capture();
+   const selected = document.querySelector(selector);
+-  if (!selected) throw Error('The selected occurrence is no longer on this page.');
++  if (!selected || run.source.id !== source.id) throw Error('The selected occurrence is no longer on this page.');
+   selected.focus();
+   selected.scrollIntoView({block:'center'});
+-  const run = await capture();
+   run.occurrence = id;
+   run.cardId = anchor.cardId;
+   return run;
+diff --git a/tests/days23-extension.test.mjs b/tests/days23-extension.test.mjs
+index fddf9d5e5190fa38ea3902491a16e4127caa5f11..78f6aaf5181f00201378546d85b59831386d40b0 100644
+--- a/tests/days23-extension.test.mjs
++++ b/tests/days23-extension.test.mjs
+@@ -1,13 +1,13 @@
+ import test from 'node:test';
+ import assert from 'node:assert/strict';
+-import {readFile} from 'node:fs/promises';
++import {selectedExcerpt} from '../chrome-extension/common.js';
+ import vm from 'node:vm';
++import {readFile} from 'node:fs/promises';
+ import {JSDOM} from 'jsdom';
+ import {LANGUAGES as REGISTRY} from '../public/nabu-core.js';
+ import {capturedCircuitSource,allowsCircuitRequest,requestServer} from '../chrome-extension/common.js';
+ 
+-const source=await readFile(new URL('../chrome-extension/background.js',import.meta.url),'utf8');
+-const selectionFunction=source.slice(source.indexOf('function selectedExcerpt(){'),source.indexOf('async function captureTab('));
++const selectionFunction=selectedExcerpt.toString();
+ const samples={en:'word',es:'palabra',fr:'cafe\u0301',ar:'كَلِمة', 'zh-CN':'词语',ru:'слово',de:'Wort',it:'parola',ja:'言葉',ko:'단어',pt:'palavra',tr:'sözcük'};
+ 
+ function extract({language='en',word='word',prefix='',editable=false}={}) {
+@@ -21,6 +21,24 @@ function extract({language='en',word='word',prefix='',editable=false}={}) {
+  return {value,close:()=>dom.window.close(),text:p.textContent};
+ }
+ 
++test('a field in the middle of a range is excluded and a neighbouring field is never copied into context',()=>{
++ const dom=new JSDOM('<p lang="ru"><b>книги</b> <span contenteditable="plaintext-only">private draft</span> <i>книги</i></p>',{url:'https://example.org/read'});
++ try{
++  const {document}=dom.window, selection=dom.window.getSelection();
++  const capture=()=>vm.runInNewContext(selectionFunction+';selectedExcerpt()',{window:dom.window,document,location:dom.window.location,URL});
++  const p=document.querySelector('p'),range=document.createRange();
++  range.selectNodeContents(p);selection.addRange(range);assert.match(capture().error,/editable/);
++  for(const attribute of ['', 'true','PLAINTEXT-ONLY']){
++   p.querySelector('span').setAttribute('contenteditable',attribute);
++   selection.removeAllRanges();range.selectNodeContents(p.querySelector('span'));selection.addRange(range);
++   assert.match(capture().error,/editable/);
++   selection.removeAllRanges();range.selectNodeContents(p.querySelector('i'));selection.addRange(range);
++   const captured=capture();assert.equal(captured.context,'книги');
++   assert.equal(captured.contextSelectionStart,0);assert.equal(captured.contextSelectionEnd,5);
++  }
++ }finally{dom.window.close();}
++});
++
+ test('every registry language retains the actual repeated occurrence, combining marks and Unicode context',()=>{
+  assert.deepEqual(new Set(Object.keys(samples)),new Set(REGISTRY.map(x=>x[0])));
+  for(const [language] of REGISTRY){
+diff --git a/tests/fenced-assistant.test.mjs b/tests/fenced-assistant.test.mjs
+index be050d95065c368de5e828c67b50d93b196ba4d2..7fee8af7d4e0d465d607725c1b6ee648b9362461 100644
+--- a/tests/fenced-assistant.test.mjs
++++ b/tests/fenced-assistant.test.mjs
+@@ -12,6 +12,11 @@ const input={text:'libros',context:'libros y libros',source:{selectedText:'libro
+ for(const [language] of LANGUAGES)test('exact request: '+language,()=>{const r=makeAssistantRequest({...input,language});assert.equal(r.source.text,input.context);assert.deepEqual(r.fragments,[{start:9,end:15,text:'libros'}]);assert.equal(r.source.origin,null);});
+ test('unanchored repeats never guess context',()=>{const r=makeAssistantRequest({...input,source:null});assert.equal(r.source.text,'libros');assert.equal(r.fragments[0].start,0);});
+ test('incorrect span and split surrogate fail closed',()=>{assert.throws(()=>makeAssistantRequest({...input,source:{...input.source,offset:1}}));assert.throws(()=>makeAssistantRequest({...input,text:'\uD83D',context:'😀',source:{selectedText:'\uD83D',offset:0,endOffset:1}}));});
++test('a whole-excerpt lookup still validates its supplied occurrence',()=>{
++ assert.throws(()=>makeAssistantRequest({...input,context:input.text}),/occurrence changed/);
++ const r=makeAssistantRequest({...input,context:input.text,source:{selectedText:input.text,offset:0,endOffset:input.text.length}});
++ assert.deepEqual(r.fragments,[{text:'libros',start:0,end:6}]);
++});
+ test('preview is bounded and candidates remain proposals',async()=>{const f=fixture(),r=await f.assistant.lookup(input);assert.deepEqual(f.calls.map(c=>[c.method,c.path]),[['GET','/api/lens/capabilities'],['POST','/api/lens/preview'],['GET','/api/lens/capabilities']]);assert.equal(f.calls[1].historyGeneration,G);assert.equal(r.candidates[0].reviewStatus,'draft-unreviewed');assert.equal(r.text,undefined);});
+ for(const field of ['captureHash','ownerUserId','providerCalls','masteryUpdated','displayObserved','senseSelection'])test('reject mismatched '+field,async()=>{const f=fixture(),original=f.bridge.lensTransport;f.bridge.lensTransport=async r=>{const v=await original(r);if(v.card)v.card[field]='invalid';return v;};await assert.rejects(f.assistant.lookup(input));});
+ test('account changed during response',async()=>{const f=fixture(),original=f.bridge.lensTransport;f.bridge.lensTransport=async r=>{const v=await original(r);if(v.card)f.switch();return v;};await assert.rejects(f.assistant.lookup(input));});
+diff --git a/tests/lens_lexa_chromium.py b/tests/lens_lexa_chromium.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..5cca095229ab70faed210551389ac9eeffcb4da7
+--- /dev/null
++++ b/tests/lens_lexa_chromium.py
+@@ -0,0 +1,168 @@
++"""Run the installed unpacked extension and Lexa against a disposable loopback server."""
++import argparse
++import json
++import os
++from pathlib import Path
++import socket
++import sqlite3
++import tempfile
++from threading import Thread
++import time
++from uuid import uuid4
++
++from fastapi.responses import HTMLResponse
++from fastapi.staticfiles import StaticFiles
++from playwright.sync_api import expect, sync_playwright
++import uvicorn
++from server import create_app
++
++
++ROOT = Path(__file__).resolve().parents[1]
++FRAME = 'Эти книги читает студент. Книги лежат на столе.'
++WORD = 'Книги'
++CORPUS = json.loads((ROOT / 'public/contextual-grammar-fixtures.json').read_text(encoding='utf-8'))
++READING = next(r for r in CORPUS['entries'] if r['language'] == 'ru' and r['target'] == WORD and r['frame'] in FRAME)
++
++
++def run(executable, installed):
++    os.environ['NABU_SHARED_CIRCUIT_ENABLED'] = 'true'
++    with tempfile.TemporaryDirectory() as directory, socket.socket() as sock, sync_playwright() as pw:
++        sock.bind(('127.0.0.1', 0))
++        sock.listen(128)
++        base = 'http://127.0.0.1:' + str(sock.getsockname()[1])
++        db = Path(directory) / 'fixture.sqlite3'
++        app = create_app(db, base, invite='', translation_key='')
++        preview_inputs = []
++
++        @app.middleware('http')
++        async def observe_fixture_input(request, call_next):
++            if request.url.path == '/api/extension/lens/preview' and request.method == 'POST':
++                preview_inputs.append(await request.json())
++            return await call_next(request)
++
++        public_files = app.router.routes.pop()
++        assert public_files.name == 'public'
++
++        @app.get('/qa-passage', response_class=HTMLResponse)
++        def passage():
++            return '<html lang="ru"><title>Source fixture</title><p>Эти книги читает студент. <b>Книги</b> лежат на столе.</p></html>'
++
++        app.mount('/qa-extension', StaticFiles(directory=ROOT / 'chrome-extension'))
++        app.router.routes.append(public_files)
++        server = uvicorn.Server(uvicorn.Config(app, log_level='error'))
++        worker = Thread(target=server.run, kwargs={'sockets': [sock]}, daemon=True)
++        worker.start()
++        try:
++            deadline = time.monotonic() + 10
++            while not server.started and time.monotonic() < deadline:
++                time.sleep(.02)
++            assert server.started
++            ext = ROOT / 'chrome-extension'
++            ctx = pw.chromium.launch_persistent_context(str(Path(directory) / 'profile'), channel='chromium',
++                executable_path=executable, headless=True, args=[f'--load-extension={ext}', f'--disable-extensions-except={ext}'])
++            try:
++                check(ctx, base, db, installed, preview_inputs)
++            finally:
++                ctx.close()
++        finally:
++            server.should_exit = True
++            worker.join(6)
++
++
++def check(ctx, base, db, installed, preview_inputs):
++    page = ctx.new_page()
++    page.goto(base + '/qa-passage')
++    account = ctx.request.post(base + '/api/register', headers={'Origin': base},
++        data={'handle': 'readerfixture', 'password': 'Local QA disposable session 47!'})
++    assert account.status == 201, account.status
++    user = account.json()
++    headers = {'Origin': base, 'X-CSRF-Token': user['csrf'], 'X-Nabu-Account': user['user']['id']}
++    if installed:
++        worker = next(iter(ctx.service_workers), None) or ctx.wait_for_event('serviceworker')
++        origin = worker.url.rsplit('/', 1)[0]
++        extension_id = origin.split('://')[1]
++        pair = ctx.request.post(base + '/api/extension-tokens', headers=headers, data={'extensionId': extension_id, 'label': 'QA'})
++        assert pair.ok, pair.status
++        options = ctx.new_page()
++        options.goto(origin + '/options.html')
++        options.locator('#origin').fill(base)
++        options.locator('#token').fill(pair.json()['token'])
++        options.locator('#connect').click()
++        expect(options.locator('#status')).to_contain_text('Connected to @readerfixture')
++        options.close()
++        panel = ctx.new_page()
++        panel.goto(origin + '/sidepanel.html')
++        panel.locator('#capture').wait_for()
++        page.bring_to_front()
++        page.locator('b').evaluate("""node => {const r=document.createRange();r.selectNodeContents(node);
++            const s=getSelection();s.removeAllRanges();s.addRange(r);}""")
++        # The normal side-panel handler queries the active reading tab. Dispatch its
++        # button without activating the separate extension test window.
++        panel.locator('#capture').dispatch_event('click')
++        expect(panel.locator('#selection')).to_have_value(WORD)
++        expect(panel.locator('#context')).to_have_value(FRAME)
++        panel.locator('#read-selection').click()
++        help_button = panel.get_by_role('button', name='Help me understand', exact=True)
++        expect(help_button).to_be_visible(timeout=10000)
++        help_button.click()
++        expect(panel.get_by_text(READING['meaning'], exact=True)).to_be_visible()
++        assert len(preview_inputs) == 1
++        forms = preview_inputs[0]['fragments']
++        assert preview_inputs[0]['source']['text'] == FRAME
++    else:
++        result = page.evaluate("""async ({csrf,account})=>{
++          const {selectedExcerpt}=await import('/qa-extension/common.js');
++          const {makeAssistantRequest}=await import('/qa-extension/fenced-assistant.js');
++          const r=document.createRange();r.selectNodeContents(document.querySelector('b'));
++          getSelection().removeAllRanges();getSelection().addRange(r);
++          const excerpt=selectedExcerpt();
++          const request=makeAssistantRequest({text:excerpt.text,context:excerpt.context,language:'ru',targetLanguage:'en',
++            source:{selectedText:excerpt.text,offset:excerpt.contextSelectionStart,endOffset:excerpt.contextSelectionEnd}});
++          const head=await fetch('/api/lens/capabilities',{headers:{'X-Nabu-Account':account}});
++          if (!head.ok) throw Error('Lens capabilities HTTP '+head.status);
++          const {historyGeneration}=await head.json();
++          const reply=await fetch('/api/lens/preview',{method:'POST',body:JSON.stringify(request),
++            headers:{'Content-Type':'application/json','X-CSRF-Token':csrf,'X-Nabu-Account':account,'X-Nabu-Lens-Generation':historyGeneration}});
++          if (!reply.ok) throw Error('Preview HTTP '+reply.status);
++          return reply.json();
++        }""", {'csrf':user['csrf'], 'account':user['user']['id']})
++        assert result['retained'] is False and result['card']['learningEvidenceCreated'] is False
++        assert result['card']['meanings'][0]['provenance']['id'] == READING['id']
++        forms = result['card']['forms']
++    start = FRAME.index(WORD)
++    assert forms == [{'start': start, 'end': start + len(WORD), 'text': WORD}]
++    print(('Installed extension' if installed else 'Chromium reader') + ' • exact second occurrence • real Lens preview', flush=True)
++    doc = {'id':str(uuid4()), 'title':'Case in context', 'language':'ru','lang':'latin','text':FRAME,
++           'tags':[],'gloss':{},'status':{},'lines':{},'notes':{}}
++    saved = ctx.request.post(base + '/api/lexa/state', headers=headers,
++        data={'requestId':str(uuid4()), 'expectedRevision':0, 'state':{'v':3,'texts':[doc],'sys':'en'}})
++    assert saved.ok, saved.status
++    page.goto(base + '/lexa')
++    page.get_by_text('Case in context', exact=True).first.click(timeout=7000)
++    term = page.locator(f'#sheet .t[data-start="{start}"]')
++    term.click()
++    page.locator('[data-occurrence="help"]').click()
++    expect(page.get_by_text('Source cues', exact=False)).to_be_visible()
++    expect(page.get_by_text('nominative plural', exact=False).first).to_be_visible()
++    with page.expect_response(lambda r: r.url.endswith('/api/lexa/occurrences')) as reply:
++        page.locator('[data-occurrence="save"]').click()
++    occurrence = reply.value.json()['occurrenceId']
++    page.locator('[data-occurrence="return"]').click()
++    expect(term).to_be_focused()
++    page.goto(base + '/lexa?occurrence=' + occurrence + '&action=check')
++    answer = page.locator('#nabu-dialog').get_by_role('button', name='book', exact=True)
++    answer.click()
++    expect(page.locator('#nabu-dialog')).to_contain_text('unscored · no-recorded-assistance')
++    page.locator('[data-occurrence="return"]').click()
++    expect(term).to_be_focused()
++    with sqlite3.connect(db) as conn:
++        assert conn.execute('select count(*) from lens_captures').fetchone()[0] == 0
++    print('Lexa • saved occurrence • reloaded fresh check • unscored unaided response • exact return', flush=True)
++
++
++if __name__ == '__main__':
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument('--chromium', required=True)
++    parser.add_argument('--installed', action='store_true', help='Require an installed MV3 worker and pair via the options form')
++    args = parser.parse_args()
++    run(args.chromium, args.installed)
+diff --git a/tests/milestone-platforms.dom.mjs b/tests/milestone-platforms.dom.mjs
+index 031a36f553a2a28416b07c163d6417af53f39b9b..38c97f352e59f10170770fcf1ae2addce38f597b 100644
+--- a/tests/milestone-platforms.dom.mjs
++++ b/tests/milestone-platforms.dom.mjs
+@@ -15,37 +15,38 @@ const tick=()=>new Promise(resolve=>setImmediate(resolve));
+ async function settings(t,{connection=base,result=next,request=null}={}){
+  const html=(await fs.readFile(new URL('../chrome-extension/options.html',import.meta.url),'utf8')).replace(/<script[^>]*>[\s\S]*?<\/script>/g,'');
+  const dom=new JSDOM(html,{url:'https://fixture.invalid/options'});t.after(()=>dom.window.close());
+- const local={connection:structuredClone(connection)},session={...X.draftStorageValues({text:'cafe\u0301 كَلِمة 🚆',note:'keep original',pendingSave:{requestId:'original-command',payload:{text:'older uncertain save'}}},base),...X.draftStorageValues({text:'other account private draft'},next),draft:{text:'unbound legacy'},captureError:'old transient',circuitSelection:{accountId:owner,source:{text:'old transient'}}};
++ const local={connection:structuredClone(connection)},session={connection:structuredClone(connection),...X.draftStorageValues({text:'cafe\u0301 كَلِمة 🚆',note:'keep original',pendingSave:{requestId:'original-command',payload:{text:'older uncertain save'}}},base),...X.draftStorageValues({text:'other account private draft'},next),draft:{text:'unbound legacy'},captureError:'old transient',circuitSelection:{accountId:owner,source:{text:'old transient'}}};
+  const calls=[];let clearCalls=0;
+- const chrome={runtime:{id:'a'.repeat(32)},storage:{local:{get:async()=>structuredClone(local),set:async value=>Object.assign(local,structuredClone(value)),remove:async key=>delete local[key]},session:{clear:async()=>{clearCalls++;for(const key of Object.keys(session))delete session[key];},remove:async keys=>{for(const key of Array.isArray(keys)?keys:[keys])delete session[key];}}},permissions:{contains:async()=>true,request:async()=>true}};
++ const chrome={runtime:{id:'a'.repeat(32)},storage:{local:{setAccessLevel:async()=>{},get:async()=>structuredClone(local),set:async value=>Object.assign(local,structuredClone(value)),remove:async key=>delete local[key]},session:{setAccessLevel:async()=>{},get:async()=>structuredClone(session),set:async value=>Object.assign(session,structuredClone(value)),clear:async()=>{clearCalls++;for(const key of Object.keys(session))delete session[key];},remove:async keys=>{for(const key of Array.isArray(keys)?keys:[keys])delete session[key];}}},permissions:{contains:async()=>true,request:async()=>true}};
+  const source=(await fs.readFile(new URL('../chrome-extension/options.js',import.meta.url),'utf8')).replace(/^import .*;\n/,'');
+- await vm.runInNewContext('(async()=>{'+source+'})()',{...X,document:dom.window.document,chrome,confirm:()=>true,console,requestServer:async(...args)=>{calls.push(args);return request?request(...args):structuredClone(result);}});
++ await vm.runInNewContext('(async()=>{'+source+'})()',{...X,document:dom.window.document,chrome,crypto,navigator:{locks:{request:async(name,fn)=>fn()}},confirm:()=>true,console,requestServer:async(...args)=>{calls.push(args);return request?request(...args):structuredClone(result);}});
+  const $=id=>dom.window.document.getElementById(id);
+  return {local,session,calls,get clearCalls(){return clearCalls;},$,async connect(){ $('token').value=result.token;$('connection-form').dispatchEvent(new dom.window.Event('submit',{bubbles:true,cancelable:true}));await tick();},async settled(){for(let i=0;i<20&&$('connect').disabled;i++)await tick();assert.equal($('connect').disabled,false);}};
+ }
+ 
+ test('connecting another Chrome account preserves every scoped and unbound draft without importing them',async t=>{
+  const f=await settings(t),before=structuredClone(f.session);await f.connect();await f.settled();
+- assert.equal(f.local.connection.accountId,other);assert.equal(f.clearCalls,0);
++ assert.equal(f.session.connection.accountId,other);assert.equal(f.local.connection,undefined);assert.equal(f.clearCalls,0);
+  for(const key of [X.draftStorageKey(base),X.draftStorageKey(next),'draft'])assert.deepEqual(f.session[key],before[key],key);
+- assert.equal(X.storedDraft(f.session,f.local.connection).text,'other account private draft');
++ assert.equal(X.storedDraft(f.session,f.session.connection).text,'other account private draft');
+  assert.equal(f.session.circuitSelection,undefined);assert.equal(f.session.captureError,undefined);
+ });
+ 
+ test('Chrome token rotation preserves an uncertain command UUID and exact payload',async t=>{
+  const f=await settings(t,{result:rotated}),before=structuredClone(X.storedDraft(f.session,base));await f.connect();await f.settled();
+- assert.equal(f.local.connection.token,rotated.token);assert.deepEqual(X.storedDraft(f.session,rotated),before);
++ assert.equal(f.session.connection.token,rotated.token);assert.deepEqual(X.storedDraft(f.session,rotated),before);
+ });
+ 
+ test('a late Chrome connection check cannot replace a connection changed in another view',async t=>{
+  let release;const f=await settings(t,{result:rotated,request:()=>new Promise(resolve=>release=resolve)});
+- await f.connect();f.local.connection={...next};release({...rotated});await f.settled();
+- assert.equal(f.local.connection.accountId,other);assert.match(f.$('status').textContent,/changed/i);assert.equal(f.clearCalls,0);
++ await f.connect();f.session.connection={...next};release({...rotated});await f.settled();
++ assert.equal(f.session.connection.accountId,other);assert.match(f.$('status').textContent,/changed/i);assert.equal(f.clearCalls,0);
+ });
+ 
+-async function worker({local={connection:{...base}},session={}}={}){
++async function worker({local={},session={}}={}){
++ session.connection ??= {...base};
+  const events={},calls=[],removal=[];let permitted=true,response=async()=>({accountId:owner,handle:'alice'}),permissionReads=0;
+- const chrome={runtime:{id:'a'.repeat(32),getURL:p=>'chrome-extension://'+'a'.repeat(32)+'/'+p,onInstalled:{addListener:f=>events.install=f},onMessage:{addListener:f=>events.message=f},sendMessage:async()=>{}},storage:{local:{setAccessLevel:async()=>{},get:async()=>structuredClone(local)},session:{setAccessLevel:async()=>{},get:async()=>structuredClone(session),set:async value=>Object.assign(session,structuredClone(value))}},permissions:{contains:async()=>{permissionReads++;return permitted;},onRemoved:{addListener:f=>removal.push(f)}},scripting:{executeScript:async()=>[{result:{text:'cafe\u0301',context:'cafe\u0301 first cafe\u0301',contextSelectionStart:12,contextSelectionEnd:17,sourceUrl:'https://fixture.invalid/permitted',pageLanguage:'fr'}}]},sidePanel:{open:async()=>{}},contextMenus:{onClicked:{addListener:f=>events.menu=f},removeAll:f=>f(),create:()=>{}},action:{onClicked:{addListener:f=>events.action=f}},tabs:{query:async()=>[{id:3}]}};
++ const chrome={runtime:{id:'a'.repeat(32),getURL:p=>'chrome-extension://'+'a'.repeat(32)+'/'+p,onInstalled:{addListener:f=>events.install=f},onMessage:{addListener:f=>events.message=f},sendMessage:async()=>{}},storage:{local:{setAccessLevel:async()=>{},get:async()=>structuredClone(local),remove:async key=>delete local[key]},session:{setAccessLevel:async()=>{},get:async()=>structuredClone(session),set:async value=>Object.assign(session,structuredClone(value))}},permissions:{contains:async()=>{permissionReads++;return permitted;},onRemoved:{addListener:f=>removal.push(f)}},scripting:{executeScript:async()=>[{result:{text:'cafe\u0301',context:'cafe\u0301 first cafe\u0301',contextSelectionStart:12,contextSelectionEnd:17,sourceUrl:'https://fixture.invalid/permitted',pageLanguage:'fr'}}]},sidePanel:{open:async()=>{}},contextMenus:{onClicked:{addListener:f=>events.menu=f},removeAll:f=>f(),create:()=>{}},action:{onClicked:{addListener:f=>events.action=f}},tabs:{query:async()=>[{id:3}]}};
+  const source=(await fs.readFile(new URL('../chrome-extension/background.js',import.meta.url),'utf8')).replace(/^import .*;\n/,'');
+  vm.runInNewContext(source,{...X,chrome,console,URL,crypto,AbortController,requestServer:async(...args)=>{calls.push(args);return response(...args);}});
+  const sender={id:chrome.runtime.id,url:chrome.runtime.getURL('sidepanel.html')};
+@@ -54,7 +55,7 @@ async function worker({local={connection:{...base}},session={}}={}){
+ 
+ const request={type:'server-request',path:'circuit/saved',method:'GET',expectedAccount:owner,expectedConnection:X.connectionIdentity(base)};
+ test('revoked Chrome server permission blocks dispatch and preserves the scoped capture',async()=>{
+- const session=X.draftStorageValues({text:'private pending',pendingSave:{requestId:'same-id'}},base),before=structuredClone(session),f=await worker({session});f.setPermission(false);
++ const session=X.draftStorageValues({text:'private pending',pendingSave:{requestId:'same-id'}},base),f=await worker({session}),before=structuredClone(session);f.setPermission(false);
+  const result=await f.send(request);assert.equal(result.ok,false);assert.equal(result.status,403);assert.match(result.error,/permission/i);assert.equal(f.calls.length,0);assert.deepEqual(session,before);
+ });
+ 
+diff --git a/tests/release-platform-closure.test.mjs b/tests/release-platform-closure.test.mjs
+index 3a6b6dbfe2be01d39244f8106531b6fb7d8f4a62..ceacbc24ce94bec4b1e51bb5d63c0a8574378295 100644
+--- a/tests/release-platform-closure.test.mjs
++++ b/tests/release-platform-closure.test.mjs
+@@ -27,15 +27,15 @@ test('shipping web and native policies permit explicit HTTPS media without remot
+ });
+ 
+ async function worker(){
+- const callbacks={},session={},local={connection:{...connection}},pending=[],requests=[];
++ const callbacks={},session={connection:{...connection}},local={},pending=[],requests=[];
+  const chrome={runtime:{id:'a'.repeat(32),getURL:p=>'chrome-extension://'+'a'.repeat(32)+'/'+p,
+   onInstalled:{addListener:f=>callbacks.install=f},onMessage:{addListener:f=>callbacks.message=f},sendMessage:async()=>{}},
+-  storage:{local:{setAccessLevel:async()=>{},get:async()=>structuredClone(local)},session:{setAccessLevel:async()=>{},get:async()=>structuredClone(session),set:async value=>Object.assign(session,structuredClone(value))}},
++  storage:{local:{setAccessLevel:async()=>{},get:async()=>structuredClone(local),remove:async key=>delete local[key]},session:{setAccessLevel:async()=>{},get:async()=>structuredClone(session),set:async value=>Object.assign(session,structuredClone(value))}},
+   permissions:{contains:async()=>true,onRemoved:{addListener:()=>{}}},scripting:{executeScript:()=>new Promise(resolve=>pending.push(resolve))},sidePanel:{open:async()=>{}},
+   contextMenus:{onClicked:{addListener:f=>callbacks.menu=f},removeAll:f=>f(),create:()=>{}},
+   action:{onClicked:{addListener:f=>callbacks.action=f}},tabs:{query:async()=>[{id:3}]}};
+  const source=(await fs.readFile(new URL('chrome-extension/background.js',root),'utf8')).replace(/^import .*;\n/,'');
+- vm.runInNewContext(source,{...X,chrome,console,URL,crypto,requestServer:async(...args)=>{requests.push(args);return {};}});
++ vm.runInNewContext(source,{...X,chrome,console,URL,crypto,navigator:{locks:{request:async(name,fn)=>fn()}},requestServer:async(...args)=>{requests.push(args);return {};}});
+  const send=message=>new Promise(resolve=>{callbacks.message(message,{id:chrome.runtime.id,url:chrome.runtime.getURL('sidepanel.html')},resolve);});
+  const finish=(index,text,language='en')=>pending[index]([{result:{text,context:text+' in context',sourceUrl:'https://example.org/read',pageLanguage:language}}]);
+  return {session,local,pending,send,finish,requests};
+@@ -44,36 +44,36 @@ async function worker(){
+ test('pending capture cannot overwrite a subsequently edited draft in any registered language',async()=>{
+  assert.deepEqual(new Set(Object.keys(samples)),new Set(LANGUAGES.map(x=>x[0])));
+  for(const [language] of LANGUAGES){
+-  const w=await worker();Object.assign(w.session,X.draftStorageValues({text:'old',note:'before',acknowledged:true},w.local.connection));
+-  const pending=w.send({type:'capture-selection',replace:true});await tick();
++  const w=await worker();Object.assign(w.session,X.draftStorageValues({text:'old',note:'before',acknowledged:true},w.session.connection));
++  const pending=w.send({type:'capture-selection',expectedConnection:X.connectionIdentity(connection),replace:true});await tick();
+   const changed={text:samples[language],note:'new private note',sourceLang:language,acknowledged:false};
+-  const changedValues=X.draftStorageValues(changed,w.local.connection);Object.assign(w.session,changedValues);
++  const changedValues=X.draftStorageValues(changed,w.session.connection);Object.assign(w.session,changedValues);
+   w.finish(0,samples[language],language);
+   const response=await pending;assert.equal(response.ok,false,language);
+-  assert.match(response.error,/draft.*changed|changed.*draft/i);assert.deepEqual(X.storedDraft(w.session,w.local.connection),X.storedDraft(changedValues,w.local.connection));
++  assert.match(response.error,/draft.*changed|changed.*draft/i);assert.deepEqual(X.storedDraft(w.session,w.session.connection),X.storedDraft(changedValues,w.session.connection));
+  }
+ });
+ 
+ test('a slow earlier capture cannot overwrite a later explicit capture',async()=>{
+- const w=await worker();const first=w.send({type:'capture-selection',replace:true});await tick();
+- const second=w.send({type:'capture-selection',replace:true});await tick();
++ const w=await worker();const first=w.send({type:'capture-selection',expectedConnection:X.connectionIdentity(connection),replace:true});await tick();
++ const second=w.send({type:'capture-selection',expectedConnection:X.connectionIdentity(connection),replace:true});await tick();
+  w.finish(1,'newer');assert.equal((await second).ok,true);
+  w.finish(0,'older');assert.equal((await first).ok,false);
+- assert.equal(X.storedDraft(w.session,w.local.connection).text,'newer');
++ assert.equal(X.storedDraft(w.session,w.session.connection).text,'newer');
+ });
+ 
+ test('token rotation during a capture discards its result before private draft storage',async()=>{
+- const w=await worker();const pending=w.send({type:'capture-selection'});await tick();
+- w.local.connection={...connection,token:'nabu_ext_'+'b'.repeat(43)};
++ const w=await worker();const pending=w.send({type:'capture-selection',expectedConnection:X.connectionIdentity(connection)});await tick();
++ w.session.connection={...connection,token:'nabu_ext_'+'b'.repeat(43)};
+  w.finish(0,'selected');const response=await pending;
+  assert.equal(response.ok,false);assert.match(response.error,/connection changed/i);assert.equal(w.session.draft,undefined);
+ });
+ 
+ test('worker rejects a same-account request if its expected origin or token changed before dispatch',async()=>{
+  for(const change of [{origin:'https://another.example'},{token:'nabu_ext_'+'b'.repeat(43)}]){
+-  const w=await worker();Object.assign(w.local.connection,change);
++  const w=await worker();Object.assign(w.session.connection,change);
+   const response=await w.send({type:'server-request',path:'translate',method:'POST',body:{text:'PRIVATE'},expectedAccount:owner,
+-   expectedConnection:JSON.stringify([connection.origin,connection.accountId,connection.token])});
++   expectedConnection:X.connectionIdentity(connection)});
+   assert.equal(response.ok,false);assert.equal(w.requests.length,0);
+  }
+ });
