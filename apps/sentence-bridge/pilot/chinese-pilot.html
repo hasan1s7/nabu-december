@@ -1,0 +1,1815 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nabu Chinese Pilot</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* Layout 0.2: header (name, views, connect-by, tutorial) · one stats line ·
+     then lookup column (bar, filters, card) beside the work area (graph, table or workshop).
+     Colour carries category only; everything else is ink on paper. */
+  color-scheme: light;
+  --bg:#f3f3f0; --panel:#fcfcfb; --sunk:#eae9e4; --line:#d8d7d0;
+  --ink:#0b0b0b; --ink-2:#52514e; --ink-3:#85847e;
+  --flag:#a35c00; --good:#0a7a0a; --bad:#c03434;
+  --c1:#2a78d6; --c2:#eb6834; --c3:#1baf7a; --c4:#eda100;
+  --c5:#e87ba4; --c6:#008300; --c7:#6250d6; --c8:#e34948; --c0:#85847e;
+  --shadow:0 10px 30px rgba(20,20,15,.16);
+  --font:"IBM Plex Sans","PingFang SC","Hiragino Sans GB","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif;
+  --han:"PingFang SC","Hiragino Sans GB","Noto Sans SC","Microsoft YaHei","IBM Plex Sans",sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme: dark;
+    --bg:#121211; --panel:#1a1a19; --sunk:#272725; --line:#3b3b37;
+    --ink:#f0efec; --ink-2:#c3c2b7; --ink-3:#8d8c84;
+    --flag:#fab219; --good:#3fbf3f; --bad:#e66767;
+    --c1:#3987e5; --c2:#d95926; --c3:#199e70; --c4:#c98500;
+    --c5:#d55181; --c6:#0ca30c; --c7:#9085e9; --c8:#e66767; --c0:#8d8c84;
+    --shadow:0 10px 30px rgba(0,0,0,.5);
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme: dark;
+  --bg:#121211; --panel:#1a1a19; --sunk:#272725; --line:#3b3b37;
+  --ink:#f0efec; --ink-2:#c3c2b7; --ink-3:#8d8c84;
+  --flag:#fab219; --good:#3fbf3f; --bad:#e66767;
+  --c1:#3987e5; --c2:#d95926; --c3:#199e70; --c4:#c98500;
+  --c5:#d55181; --c6:#0ca30c; --c7:#9085e9; --c8:#e66767; --c0:#8d8c84;
+  --shadow:0 10px 30px rgba(0,0,0,.5);
+}
+*{box-sizing:border-box}
+[hidden]{display:none !important}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:14px/1.45 var(--font);display:flex;flex-direction:column;min-height:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.han{font-family:var(--han)}
+.num{font-variant-numeric:tabular-nums}
+
+/* header */
+.top{flex:none;display:flex;align-items:center;gap:10px 18px;flex-wrap:wrap;padding:10px 16px;background:var(--panel);border-bottom:1px solid var(--line)}
+.brand{display:flex;gap:10px;align-items:baseline}
+.brand h1{font-size:16px;font-weight:600;margin:0}
+.draft{font-size:11px;color:var(--ink-3);border:1px solid var(--line);border-radius:99px;padding:0 8px;white-space:nowrap}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--panel)}
+.seg button{border:0;background:transparent;padding:6px 12px;color:var(--ink-2);border-right:1px solid var(--line)}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--panel)}
+.layers{display:flex;align-items:center;gap:4px 12px;flex-wrap:wrap}
+.layers .lg{color:var(--ink-3);font-size:12px}
+.layers label{display:inline-flex;align-items:center;gap:5px;color:var(--ink-2);font-size:13px}
+.layers input{accent-color:var(--ink);margin:0}
+.spacer{flex:1}
+.icon{width:30px;height:30px;border:1px solid var(--line);border-radius:8px;background:var(--panel);font-weight:600;padding:0}
+.icon[aria-expanded="true"]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+.dropwrap{flex:none;position:relative;height:0}
+.more{position:absolute;z-index:20;right:16px;top:4px;width:360px;max-width:calc(100vw - 32px);max-height:74vh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow);padding:14px 16px}
+.more h2{font-size:14px;font-weight:600;margin:0 0 8px}
+.more ol{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:7px;color:var(--ink-2)}
+.more b{color:var(--ink);font-weight:600}
+.stats{flex:none;margin:0;padding:5px 16px;font-size:12px;color:var(--ink-3);border-bottom:1px solid var(--line);background:var(--panel);display:flex;gap:4px 18px;flex-wrap:wrap}
+.stats b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+
+/* work area */
+.work{flex:1;min-height:0;display:flex}
+.look{width:340px;flex:none;border-right:1px solid var(--line);background:var(--panel);display:flex;flex-direction:column;min-height:0}
+.lookbar{flex:none;padding:12px 14px 10px;border-bottom:1px solid var(--line);position:relative}
+#q{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.results{position:absolute;left:14px;right:14px;top:50px;z-index:10;background:var(--panel);border:1px solid var(--line);border-radius:8px;box-shadow:var(--shadow);max-height:320px;overflow:auto;padding:4px}
+.results button{display:grid;grid-template-columns:62px 1fr;gap:8px;align-items:baseline;width:100%;text-align:left;border:0;background:none;padding:6px 8px;border-radius:6px}
+.results button:hover,.results button:focus-visible{background:var(--bg)}
+.results .k{font-size:11px;color:var(--ink-3)}
+.results .none{padding:8px;color:var(--ink-3)}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:9px}
+.chips .lab{flex-basis:100%;font-size:11px;color:var(--ink-3);margin-top:2px}
+.chipb{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);background:var(--panel);border-radius:99px;padding:1px 9px;font-size:12px;color:var(--ink-2)}
+.chipb[aria-pressed="true"]{border-color:var(--ink);color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.sw{width:10px;height:10px;border-radius:3px;display:inline-block;flex:none}
+.card{flex:1;min-height:0;overflow:auto;padding:14px}
+.main{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column}
+.view{flex:1;min-height:0;display:none;flex-direction:column}
+.view.on{display:flex}
+@media (max-width:900px){
+  body{height:auto}
+  .work{flex-direction:column}
+  .look{width:auto;border-right:0;border-bottom:1px solid var(--line);max-height:none}
+  .card{max-height:52vh}
+  .view{min-height:460px}
+}
+
+/* card */
+.c-top{display:grid;grid-template-columns:minmax(0,max-content) minmax(30%,1fr);gap:2px 16px;align-items:start;margin-bottom:12px}
+.c-line{display:flex;align-items:center;gap:8px}
+.c-form{font-family:var(--han);font-size:36px;line-height:1.15}
+.c-py{color:var(--ink-2);font-size:15px}
+.c-en{font-size:15px;padding-top:8px;text-align:right}
+.c-kind{font-size:11px;color:var(--ink-3);border:1px solid var(--line);border-radius:99px;padding:0 8px;white-space:nowrap}
+.say{width:28px;height:28px;border-radius:99px;border:1px solid var(--line);background:var(--panel);padding:0;display:inline-grid;place-items:center}
+.say svg{width:14px;height:14px;fill:currentColor}
+.card h2{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);margin:14px 0 6px}
+.kv{display:grid;grid-template-columns:86px 1fr;gap:4px 10px;margin:0}
+.kv dt{color:var(--ink-3)}
+.kv dd{margin:0}
+.catdot{display:inline-flex;align-items:center;gap:6px}
+table.mini{border-collapse:collapse;width:100%}
+table.mini th{font-size:11px;font-weight:500;color:var(--ink-3);text-align:left;padding:2px 6px 3px 0;border-bottom:1px solid var(--line)}
+table.mini td{padding:5px 6px 5px 0;border-bottom:1px solid var(--line);vertical-align:middle}
+table.mini th.num,table.mini td.num{text-align:right;padding-right:0}
+table.mini select{background:var(--panel);border:1px solid var(--line);border-radius:5px;padding:1px 2px;font-size:12px}
+.ubtn{font-family:var(--han);font-size:18px;border:1px solid var(--line);background:var(--bg);border-radius:6px;padding:0 6px;min-width:30px}
+.ubtn.sq{border-radius:3px;border-style:dashed}
+.flagdot{color:var(--flag);font-weight:600}
+.step{display:inline-flex;align-items:center;gap:6px}
+.step button{width:22px;height:22px;border:1px solid var(--line);background:var(--panel);border-radius:5px;padding:0;line-height:1}
+.tierline{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:var(--panel);border-radius:6px;padding:5px 10px}
+.btn.dark{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+.btn.sm{padding:2px 8px;font-size:12px}
+.dirs{display:block;margin:6px auto 0;max-width:250px;width:100%;height:auto;color:var(--ink)}
+.dirs text{font:500 11px var(--font);fill:var(--ink-2)}
+details.lad{margin-top:8px}
+details.lad summary{color:var(--ink-2);font-size:13px;cursor:pointer}
+.lad ol{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column-reverse}
+.lad li{display:grid;grid-template-columns:14px 22px 1fr 14px;gap:6px;align-items:center;padding:2px 0;font-size:13px;color:var(--ink-2)}
+.lad li .dot{width:9px;height:9px;border-radius:99px;border:1px solid var(--line)}
+.lad li.done .dot{background:var(--ink-3);border-color:var(--ink-3)}
+.lad li.at .dot{background:var(--ink);border-color:var(--ink);box-shadow:0 0 0 3px var(--sunk)}
+.lad li.at{color:var(--ink);font-weight:500}
+.lad li .n,.lad li .d{font-size:11px;color:var(--ink-3);font-variant-numeric:tabular-nums}
+.list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:1px}
+.list button{display:grid;grid-template-columns:minmax(52px,max-content) 1fr auto;gap:8px;align-items:baseline;width:100%;text-align:left;border:0;background:none;padding:5px 6px;border-radius:6px}
+.list button:hover{background:var(--bg)}
+.list .w{font-family:var(--han);font-size:16px}
+.list .m{color:var(--ink-2);font-size:13px}
+.list .c{color:var(--ink-3);font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.note-a{width:100%;min-height:52px;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:6px 8px;resize:vertical}
+.muted{color:var(--ink-3);font-size:13px}
+.path{font-family:var(--han)}
+
+/* exercise */
+.ex-head{display:flex;align-items:center;gap:10px;margin-bottom:12px;font-size:12px;color:var(--ink-3)}
+.ex-prompt{border:1px solid var(--line);border-radius:10px;padding:14px;text-align:center;background:var(--bg);margin-bottom:10px;display:flex;flex-direction:column;gap:6px;align-items:center}
+.ex-prompt .hz{font-family:var(--han);font-size:30px;line-height:1.2}
+.ex-prompt .pic{font-size:44px;line-height:1.1}
+.ex-prompt .sent{font-family:var(--han);font-size:22px}
+.ex-prompt .gap{display:inline-block;min-width:44px;border-bottom:2px solid var(--ink);margin:0 4px}
+.ex-prompt .hi{box-shadow:inset 0 -3px 0 var(--ink)}
+.ex-ask{margin:0 0 8px;font-weight:500}
+.opts{display:flex;flex-direction:column;gap:6px}
+.opts.grid{display:grid;grid-template-columns:1fr 1fr}
+.opt{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:9px 10px;text-align:left;font-family:var(--han);font-size:16px}
+.opt.big{font-size:34px;text-align:center;padding:10px}
+.opt:hover:not([disabled]){border-color:var(--ink)}
+.opt[disabled]{cursor:default;opacity:.75}
+.opt.right{border-color:var(--good);box-shadow:inset 0 0 0 1px var(--good);opacity:1}
+.opt.wrong{border-color:var(--bad);box-shadow:inset 0 0 0 1px var(--bad);opacity:1}
+.optrow{display:flex;gap:6px;align-items:stretch}
+.optrow .opt{flex:1}
+.tiles{display:flex;flex-wrap:wrap;gap:6px;min-height:42px;align-items:center}
+.tiles.ans{border:1px dashed var(--line);border-radius:8px;padding:6px;margin-bottom:8px}
+.tile{font-family:var(--han);font-size:20px;border:1px solid var(--line);background:var(--panel);border-radius:6px;padding:3px 10px;min-width:38px}
+.tile[disabled]{opacity:.25;cursor:default}
+#ex-in{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-family:var(--han);font-size:18px;margin-bottom:8px}
+.ex-res{border-radius:8px;padding:10px 12px;margin-top:12px;border:1px solid var(--line)}
+.ex-res.ok{border-color:var(--good)}
+.ex-res.no{border-color:var(--bad)}
+.ex-res b{display:block;margin-bottom:2px}
+.ex-actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+
+/* graph */
+.gwrap{flex:1;min-height:0;position:relative;background:var(--panel)}
+#svg{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+#svg.panning{cursor:grabbing}
+.zoom{position:absolute;right:12px;top:12px;display:flex;flex-direction:column;gap:4px}
+.zoom button{width:30px;height:30px;border:1px solid var(--line);background:var(--panel);border-radius:6px;font-size:16px;line-height:1;padding:0}
+.zoom button.fit{font-size:11px}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--panel);padding:5px 8px;border-radius:6px;font-size:12px;max-width:260px;display:none;z-index:3}
+.key{position:absolute;left:12px;bottom:12px;display:grid;grid-template-columns:auto auto;gap:3px 8px;align-items:center;font-size:11px;color:var(--ink-3);background:color-mix(in srgb,var(--panel) 86%,transparent);border:1px solid var(--line);border-radius:6px;padding:7px 9px;pointer-events:none}
+.key svg{display:block}
+
+.edge{fill:none}
+.e-root{stroke:var(--ink-2);stroke-width:1.5;opacity:.75}
+.e-faded{stroke:var(--ink-3);stroke-width:1;opacity:.75}
+.e-script{stroke:var(--ink-3);stroke-width:1.5;stroke-dasharray:1.5 4.5;stroke-linecap:round}
+.e-p{stroke:var(--ink);stroke-width:1;opacity:.3}
+.e-c{stroke-width:1.3;opacity:.5}
+.e-hub{stroke:var(--ink-3);stroke-width:1;opacity:.5}
+.node{cursor:pointer}
+.node text{font-family:var(--han);fill:var(--ink);text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.n-w rect.body{stroke-width:1.5}
+.n-w.t0 rect.body{fill:var(--panel);stroke-dasharray:4 3}
+.n-w text{font-size:15px}
+.n-w .bar{fill:var(--ink);opacity:.7}
+.n-w .pilot{fill:var(--ink)}
+.n-w .badge circle{fill:var(--ink);stroke:var(--panel);stroke-width:2}
+.n-w .badge text{fill:var(--panel);font:600 10px var(--font)}
+.n-r circle{fill:var(--sunk);stroke:var(--ink-2);stroke-width:1.5}
+.n-r.t0 circle{fill:var(--panel);stroke:var(--ink-3);stroke-dasharray:3 3}
+.n-r text{font-size:15px}
+.n-r text.cap{font:10px var(--font);fill:var(--ink-3);paint-order:stroke;stroke:var(--panel);stroke-width:3px;stroke-linejoin:round}
+.n-h rect{fill:var(--panel);stroke:var(--ink-3);stroke-width:1}
+.n-h text{font-size:13px;fill:var(--ink-2)}
+.n-p rect{fill:var(--ink);stroke:var(--panel);stroke-width:2}
+.n-p text{fill:var(--panel);font-size:12px}
+.n-c circle,.n-u circle{stroke:var(--panel);stroke-width:2}
+.n-u circle{fill:var(--ink-2)}
+.n-c text,.n-u text{font:600 13px var(--font);paint-order:stroke;stroke:var(--panel);stroke-width:4px;stroke-linejoin:round}
+.n-u.x text{font:500 13px var(--han)}
+.dim{opacity:.12}
+.sel rect.body,.sel>circle,.n-p.sel>rect,.n-h.sel>rect{stroke:var(--ink) !important;stroke-width:3 !important;stroke-dasharray:none !important}
+
+/* table */
+.tools{flex:none;display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 14px;border-bottom:1px solid var(--line);background:var(--bg)}
+.tools label{color:var(--ink-2);font-size:13px}
+.tools input[type=text],.tools select{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:5px 8px;min-width:0;width:120px}
+.msg{color:var(--flag);font-size:13px}
+.twrap{flex:1;min-height:0;overflow:auto;background:var(--panel)}
+table.big{border-collapse:collapse;width:100%;min-width:1240px}
+table.big th,table.big td{padding:6px 10px;text-align:left;border-bottom:1px solid var(--line);vertical-align:middle;white-space:nowrap}
+table.big thead th{position:sticky;background:var(--sunk);font-weight:500;font-size:12px;color:var(--ink-2);z-index:1}
+table.big thead tr.h1 th{top:0;height:30px}
+table.big thead tr.h2 th{top:30px;padding-top:0;padding-bottom:6px}
+table.big th button{border:0;background:none;padding:0;font-weight:500;color:inherit}
+table.big th button[aria-sort="ascending"]::after{content:" ↑"}
+table.big th button[aria-sort="descending"]::after{content:" ↓"}
+table.big thead input,table.big thead select{width:100%;min-width:56px;max-width:130px;background:var(--panel);border:1px solid var(--line);border-radius:5px;padding:2px 5px;font-size:12px}
+table.big td.num,table.big th.num{text-align:right}
+tr.row{cursor:pointer}
+tr.row:hover td{background:var(--bg)}
+tr.row.sel td{background:var(--sunk)}
+td.word{font-family:var(--han);font-size:17px}
+td.mean{white-space:normal;min-width:130px}
+.chip{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:5px;padding:0 5px;margin-right:3px;font-family:var(--han);font-size:14px;background:var(--panel)}
+.chip i{font:normal 10px var(--font);color:var(--ink-3)}
+.chip.S{border-style:dotted;border-width:2px;border-color:var(--ink-3)}
+.chip.F{opacity:.7}
+td input.note{width:150px;background:transparent;border:1px solid transparent;border-radius:5px;padding:3px 6px}
+td input.note:hover,td input.note:focus{border-color:var(--line);background:var(--panel)}
+
+/* workshop */
+.wk{overflow:auto;padding:22px 20px 48px;background:var(--panel);flex:1}
+.wk .col{max-width:74ch}
+.wk h2{font-size:19px;font-weight:600;margin:0 0 6px;text-wrap:balance}
+.wk h3{font-size:15px;font-weight:600;margin:28px 0 6px;padding-top:14px;border-top:1px solid var(--line)}
+.wk p,.wk li{color:var(--ink-2)}
+.wk p{margin:0 0 8px}
+.wk ol,.wk ul{margin:0 0 8px;padding-left:20px}
+.wk li{margin-bottom:5px}
+.wk b{color:var(--ink);font-weight:600}
+.wk nav{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;margin:8px 0 0}
+.wk nav button{border:0;background:none;padding:0;color:var(--ink-2);text-decoration:underline;text-underline-offset:3px}
+.wk .scroll{overflow-x:auto;margin:8px 0 12px}
+.wk table{border-collapse:collapse;min-width:520px}
+.wk th,.wk td{padding:6px 12px 6px 0;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+.wk th{font-size:12px;font-weight:500;color:var(--ink-3)}
+.wk td{color:var(--ink-2)}
+.wk td:first-child{color:var(--ink);font-weight:500}
+.wk figure{margin:10px 0 12px}
+.wk figure svg{max-width:100%;height:auto;color:var(--ink)}
+.wk figcaption{font-size:12px;color:var(--ink-3);margin-top:4px}
+.wk textarea{width:100%;height:160px;font:12px/1.4 ui-monospace,Menlo,monospace;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px;display:none}
+
+/* ---- 0.3: one page. Map on top, lookup under it, card under the lookup, workshop below. ---- */
+body{display:block;overflow-y:auto}
+.screen{height:100%;min-height:540px;display:flex;flex-direction:column}
+.stage{flex:1;min-height:220px;display:flex;flex-direction:column}
+.tablewrap{flex:1;min-height:0;display:flex;flex-direction:column}
+.icon{display:inline-grid;place-items:center;flex:none}
+.icon svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.icon[aria-pressed="true"]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+.icon.x{position:absolute;right:0;top:0;width:26px;height:26px;font-size:16px;line-height:1}
+.mapbar{position:absolute;left:12px;top:12px;display:flex;gap:6px;align-items:center;z-index:4}
+.mapbar .btn{background:var(--panel);height:30px}
+.setpop{position:absolute;left:12px;top:50px;z-index:6;width:340px;max-width:calc(100% - 24px);max-height:calc(100% - 62px);overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow);padding:12px 14px}
+.setpop h2{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);margin:14px 0 6px}
+.setpop h2:first-child{margin-top:0}
+.setpop .chips{margin-top:0}
+.setpop select{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:4px 8px}
+.setpop .muted{margin:12px 0 0}
+.panel{flex:none;display:flex;flex-direction:column;max-height:54%;border-top:1px solid var(--line);background:var(--panel)}
+.lookrow{flex:none;display:flex;gap:8px;align-items:center;padding:10px 16px}
+.lookrow #q{flex:1;max-width:520px;width:auto}
+.tog[aria-pressed="true"]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+.pbody{flex:0 1 auto;min-height:0;overflow:auto;padding:2px 16px 16px}
+.pbody:empty{display:none}
+.res{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:6px}
+.rescard{display:grid;grid-template-columns:62px 1fr;gap:8px;align-items:baseline;text-align:left;border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:8px 10px}
+.rescard:hover,.rescard:focus-visible{border-color:var(--ink)}
+.rescard .k{font-size:11px;color:var(--ink-3)}
+.sugs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.sug{display:flex;flex-direction:column;gap:1px;text-align:left;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:10px 12px}
+.sug:hover,.sug:focus-visible{border-color:var(--ink)}
+.s-hz{font-family:var(--han);font-size:24px;line-height:1.2}
+.s-py{color:var(--ink-2);font-size:13px}
+.s-en{font-size:13px}
+.s-meta{display:flex;gap:10px;margin-top:6px;font-size:11px;color:var(--ink-3)}
+.s-meta b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+.cardwrap{position:relative;padding-right:34px}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px 32px;align-items:start}
+.cs>h2:first-child{margin-top:0}
+.cnarrow{max-width:560px}
+.exwrap{max-width:460px}
+.wk{overflow:visible;flex:none;border-top:1px solid var(--line)}
+.tour{position:fixed;left:50%;transform:translateX(-50%);top:64px;z-index:40;width:min(380px,calc(100vw - 32px));background:var(--ink);color:var(--panel);border-radius:10px;box-shadow:var(--shadow);padding:14px 16px}
+.tour.low{top:auto;bottom:20px}
+.tour .n{font-size:11px;opacity:.7}
+.tour h2{font-size:15px;font-weight:600;margin:2px 0 4px}
+.tour p{margin:0 0 12px;opacity:.92}
+.tour .row{display:flex;gap:8px;align-items:center}
+.tour button{border:1px solid color-mix(in srgb,var(--panel) 45%,transparent);background:transparent;color:var(--panel);border-radius:6px;padding:4px 10px}
+.tour button.go{background:var(--panel);color:var(--ink);border-color:var(--panel)}
+.tour button[disabled]{opacity:.4;cursor:default}
+.tour-target{outline:3px solid var(--flag);outline-offset:3px;border-radius:8px}
+#gwrap.tour-target,#pbody.tour-target{outline-offset:-4px}
+@media (max-width:900px){body{height:100%}.card{max-height:none}.lookrow{flex-wrap:wrap}.lookrow #q{flex-basis:100%;max-width:none}}
+
+/* ---- 0.4: tutorial as one view in the light bulb, general settings box, preview card with a loupe,
+        table toggle beside the search, workshop on its own page. Patterns follow Lexa for the merge. ---- */
+.screen{position:relative}
+.icons{display:flex;gap:8px}
+.txtbtn{border:0;background:none;color:var(--ink-3);font:500 13px/1 var(--font);padding:6px 8px;border-radius:6px}
+.txtbtn:hover{color:var(--ink);background:var(--sunk)}
+.modal{position:absolute;inset:0;z-index:30;background:color-mix(in srgb,var(--ink) 30%,transparent);display:grid;place-items:center;padding:16px}
+.mbox{background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);width:min(560px,100%);max-height:100%;display:flex;flex-direction:column;min-height:0}
+.mbox.tipbox{width:min(760px,100%)}
+.mbox.cardbox{width:min(840px,100%)}
+.mh{flex:none;display:flex;align-items:center;gap:10px;justify-content:space-between;padding:10px 12px 10px 16px;border-bottom:1px solid var(--line)}
+.mh h2{font-size:15px;font-weight:600;margin:0;font-family:var(--han)}
+.mb{flex:0 1 auto;min-height:0;overflow:auto;padding:14px 16px}
+.tipgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:14px 16px 6px;min-height:0;overflow:auto}
+.tipc{display:flex;gap:10px;align-items:flex-start;text-align:left;border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:9px 11px}
+.tipc:hover,.tipc:focus-visible{border-color:var(--ink)}
+.tipc .num{flex:none;width:20px;height:20px;border-radius:99px;background:var(--ink);color:var(--panel);font-size:11px;font-weight:600;display:grid;place-items:center;margin-top:1px}
+.tipt{display:flex;flex-direction:column;gap:2px;min-width:0}
+.tipt b{font-size:14px;font-weight:600}
+.tipt span{font-size:12.5px;color:var(--ink-2);line-height:1.35;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.tipf{padding:8px 16px 14px;font-size:12px;color:var(--ink-3)}
+.fgroup{display:grid;grid-template-columns:104px minmax(0,1fr);gap:8px;align-items:start;padding:7px 0}
+.fgroup>b{font:600 11px/1 var(--font);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);padding-top:7px}
+.fvals{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;min-height:26px}
+.fvals select{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:4px 8px}
+.fend{display:flex;justify-content:flex-end;gap:6px;margin-top:8px}
+.mapbar .icon{background:var(--panel)}
+.lookrow .icon{width:34px;height:34px}
+.kc{display:grid;grid-template-columns:minmax(0,max-content) minmax(0,1fr) auto;gap:6px 18px;align-items:center}
+.kc .c-form{font-size:32px}
+.kc-en{font-size:15px;min-width:0}
+.kc-act{display:flex;gap:6px;align-items:center}
+.kc-b{grid-column:1/-1;display:flex;gap:6px 12px;align-items:center;flex-wrap:wrap;color:var(--ink-2);font-size:13px}
+.pill{border:1px solid var(--line);border-radius:99px;padding:0 8px;font-size:12px;white-space:nowrap;color:var(--ink-2)}
+.tools{position:relative}
+.fbtn::after{content:" ▾";font-size:10px;color:var(--ink-3)}
+.fbtn[aria-expanded="true"]{border-color:var(--ink)}
+.fbtn[aria-expanded="true"]::after{content:" ▴"}
+.fpanel{position:absolute;top:calc(100% + 4px);left:14px;z-index:8;width:min(520px,calc(100% - 28px));background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow);padding:10px 12px}
+.colp{display:inline-flex;gap:5px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:2px 8px;font-size:12px;color:var(--ink)}
+.colp.off{opacity:.55}
+.colp input{accent-color:var(--ink);margin:0}
+.wkpage .top{position:sticky;top:0;z-index:5}
+.wkpage .wk{border-top:0}
+html.as-phone body{background:var(--sunk)}
+html.as-phone .screen,html.as-phone .wkpage{max-width:390px;margin:0 auto;background:var(--bg);box-shadow:0 0 0 1px var(--line)}
+html.as-phone .tipgrid{grid-template-columns:1fr;gap:6px;padding:10px 12px 4px}
+html.as-phone .tipc{padding:6px 10px}
+html.as-phone .tipt span{-webkit-line-clamp:2;font-size:11.5px}
+html.as-phone .fgroup{grid-template-columns:1fr;gap:4px}
+html.as-phone .fgroup>b{padding-top:0}
+html.as-phone .kc{grid-template-columns:minmax(0,1fr) auto}
+html.as-phone .kc-en{grid-column:1/-1;grid-row:2}
+html.as-phone .modal{padding:8px}
+@media (max-width:640px){
+  .tipgrid{grid-template-columns:1fr;gap:6px;padding:10px 12px 4px}
+  .tipc{padding:6px 10px}
+  .tipt span{-webkit-line-clamp:2;font-size:11.5px}
+  .fgroup{grid-template-columns:1fr;gap:4px}
+  .fgroup>b{padding-top:0}
+  .kc{grid-template-columns:minmax(0,1fr) auto}
+  .kc-en{grid-column:1/-1;grid-row:2}
+}
+
+/* ---- 0.5: key and filters together, top right of the map; tutorial as a click-through in the light bulb; image placeholder on the term card ---- */
+.zoom{flex-direction:row;align-items:center}
+.zoom .icon{background:var(--panel)}
+.side{position:absolute;right:12px;top:50px;z-index:5;width:286px;max-width:calc(100% - 24px);max-height:calc(100% - 62px);overflow:auto;display:flex;flex-direction:column;gap:8px}
+.fbox{background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow);padding:2px 12px}
+.fg{border-bottom:1px solid var(--line)}
+.fg:last-child{border-bottom:0}
+.fgh{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;border:0;background:none;padding:9px 0;text-align:left}
+.fgh b{font:600 11px/1 var(--font);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2)}
+.fgh span{font-size:12px;color:var(--ink-3)}
+.fgh span::after{content:"  ▾";font-size:10px}
+.fgh[aria-expanded="true"] span::after{content:"  ▴"}
+.fgb{padding:0 0 10px}
+.fgan{display:flex;gap:6px;margin-bottom:8px}
+.fbox .fvals{gap:5px 10px}
+.fbox .muted{margin:9px 0 0;font-size:12px}
+.side .key{position:static;pointer-events:auto;background:var(--panel);box-shadow:var(--shadow);border-radius:10px;padding:9px 12px;color:var(--ink-2)}
+.tutpop{position:absolute;right:16px;top:52px;z-index:28;width:min(340px,calc(100% - 32px));background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow)}
+.tutpop.left{right:auto;left:16px}
+.tutpop .tb{padding:10px 16px 14px}
+.tutpop .n{font-size:11px;color:var(--ink-3)}
+.tutpop h3{font-size:15px;font-weight:600;margin:2px 0 4px}
+.tutpop p{margin:0 0 12px;color:var(--ink-2)}
+.tutpop .row{display:flex;gap:8px}
+.kc-id{display:flex;gap:12px;align-items:center}
+.thumb{flex:none;width:60px;height:60px;border:1px dashed var(--line);border-radius:10px;background:var(--bg);display:grid;place-items:center;font-size:30px;line-height:1;color:var(--ink-3)}
+.thumb svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.thumb.lg{width:104px;height:104px;font-size:52px;margin-bottom:12px}
+.thumb.lg svg{width:30px;height:30px}
+
+/* ---- 0.6: no suggestions; New toggle in the key; term count top left; tier shown on every term ---- */
+.count{position:absolute;left:14px;top:12px;font-size:13px;color:var(--ink-2);pointer-events:none}
+.count b{font-size:20px;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}
+
+/* ---- 0.7: the key and filters button sits left of the search; the table button sits left of the term count, in the map and in the table ---- */
+.countrow{position:absolute;left:12px;top:10px;z-index:4;display:flex;gap:8px;align-items:center}
+.countrow .count{position:static}
+.countrow .icon{width:30px;height:30px}
+.countrow .icon:not([aria-pressed="true"]){background:var(--panel)}
+.tools .countrow{position:static}
+@media (max-width:900px){.lookrow{flex-wrap:nowrap}.lookrow #q{flex-basis:auto;flex:1;min-width:0}}
+
+/* ---- 0.8: the key is back by the zoom and holds the key only; the filters (connect by, category, source) open from a filter button right of the search ---- */
+.panel{position:relative}
+.fpop{position:absolute;bottom:100%;right:12px;z-index:6;width:300px;max-width:calc(100% - 24px);max-height:52vh;overflow:auto;margin-bottom:8px}
+.zoom .icon[aria-pressed="true"]{background:var(--ink)}
+.n-w .badge.tierb circle{fill:var(--panel);stroke:var(--ink-3);stroke-width:1}
+.n-w .badge.tierb text{fill:var(--ink-2);font:600 9.5px var(--font)}
+.side .key{grid-template-columns:auto 1fr;gap:5px 8px}
+.side .key .chipb{padding:0 8px;font-size:11px}
+</style>
+</head>
+<body>
+
+<style id="colstyle"></style>
+<div class="screen" id="screen">
+<header class="top">
+  <div class="brand"><h1>Nabu Chinese Pilot</h1><span class="draft">draft 0.8</span></div>
+  <button class="txtbtn" id="b-wk">Workshop</button>
+  <div class="spacer"></div>
+  <div class="icons">
+    <button class="icon" id="b-help" aria-label="Tutorial" title="Tutorial" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.7 10.7c.7.6 1.1 1.4 1.2 2.3h5c.1-.9.5-1.7 1.2-2.3A6 6 0 0 0 12 3z"/></svg></button>
+    <button class="icon" id="b-set" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7.2" stroke-width="3.4" stroke-dasharray="2.83 2.83" stroke-linecap="butt"/><circle cx="12" cy="12" r="5.4"/><circle cx="12" cy="12" r="1.8"/></svg></button>
+  </div>
+</header>
+
+<div class="stage" id="stage">
+  <div class="gwrap" id="gwrap">
+    <svg id="svg" role="img" aria-label="Map of terms, roots, hanzi and patterns. The table holds the same data."><g id="g-edges"></g><g id="g-nodes"></g></svg>
+    <div class="countrow" id="countrow"><button class="icon" id="b-table" aria-label="Table view" title="Table view" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><div class="count" id="count"></div></div>
+    <div class="zoom">
+      <button class="icon" id="b-key" aria-label="Key" title="Key" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="M11 12l8-8M16 7l3 3M13.5 9.5l2 2"/></svg></button>
+      <button id="z-in" aria-label="Zoom in">+</button>
+      <button id="z-out" aria-label="Zoom out">−</button>
+      <button id="z-fit" class="fit" aria-label="Fit the map to view">Fit</button>
+    </div>
+    <div class="side" id="side" hidden><div class="key" id="key"></div></div>
+    <div class="tip" id="tip"></div>
+  </div>
+  <div class="tablewrap" id="tablewrap" hidden>
+    <div class="tools">
+      <button class="btn fbtn" id="b-cols" aria-expanded="false" aria-controls="colpanel">Columns</button>
+      <span class="lsep"></span>
+      <label for="a-hz">Add a term</label>
+      <input type="text" id="a-hz" class="han" placeholder="汉字" style="width:84px">
+      <input type="text" id="a-py" placeholder="pinyin">
+      <input type="text" id="a-en" placeholder="meaning" style="width:150px">
+      <select id="a-cat" aria-label="Category for the new term"></select>
+      <select id="a-type" aria-label="Type for the new term" style="width:96px"></select>
+      <button class="btn dark" id="a-add">Add</button>
+      <span class="msg" id="a-msg" role="status"></span>
+      <div class="fpanel" id="colpanel" hidden></div>
+    </div>
+    <div class="twrap"><table class="big" id="tbl"><thead id="thead"></thead><tbody id="tbody"></tbody></table></div>
+  </div>
+</div>
+
+<div class="panel" id="panel">
+  <div class="fpop" id="fpop" hidden><div class="fbox" id="fbox"></div></div>
+  <div class="lookrow">
+    <input type="search" id="q" placeholder="Look up a term, hanzi, root, pattern" aria-label="Look up a term, hanzi, root or pattern" autocomplete="off">
+    <button class="icon" id="b-filt" aria-label="Filters" title="Filters" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h9M18 7h3M3 17h3M12 17h9"/><circle cx="15" cy="7" r="2.6"/><circle cx="9" cy="17" r="2.6"/></svg></button>
+  </div>
+  <div class="pbody card" id="pbody"></div>
+</div>
+
+<div class="tutpop" id="tut" hidden role="dialog" aria-label="Tutorial"></div>
+<div class="modal" id="modal" hidden><div class="mbox" id="mbox" role="dialog" aria-modal="true"></div></div>
+</div>
+
+<section class="wkpage" id="wkpage" hidden>
+  <header class="top">
+    <button class="btn" id="b-back">← Back to the pilot</button>
+    <div class="brand"><h1>Workshop</h1><span class="draft">draft 0.8 · internal</span></div>
+  </header>
+  <div class="wk"><div class="col" id="wk"></div></div>
+</section>
+
+<script>
+/* ============================== DATA ============================== */
+const CATS=[
+  {id:"family",name:"Family"},{id:"food",name:"Food & drink"},{id:"people",name:"People"},
+  {id:"greet",name:"Greetings & social"},{id:"country",name:"Countries"},{id:"lang",name:"Language & places"},
+  {id:"time",name:"Time"},{id:"core",name:"Core words"}
+];
+const CAT={}; CATS.forEach((c,i)=>{c.slot=i+1;CAT[c.id]=c;});
+CAT[""]={id:"",name:"Uncategorised",slot:0};
+const TYPES={n:"Noun",name:"Name",v:"Verb",pron:"Pronoun",adv:"Adverb",phr:"Phrase"};
+const PATTERNS=[
+  {id:"p-ren",label:"＋人",name:"Country + 人 (person from)"},
+  {id:"p-guo",label:"＋国",name:"Name + 国 (country)"},
+  {id:"p-kin",label:"AA",name:"Doubled kin term"},
+  {id:"p-hao",label:"＋好",name:"X + 好 (greeting)"},
+  {id:"p-lao",label:"老＋",name:"老 + X (familiar or respectful prefix)"}
+];
+const PAT={}; PATTERNS.forEach(p=>PAT[p.id]=p);
+const SRC={A:"AirLearn",D:"Duolingo",T:"Test 20",U:"Added here"};
+const ROLE={M:"root",F:"faded",S:"script",L:"loan root"};
+const DIR={R:"Reading",L:"Listening",W:"Writing",S:"Speaking"};
+const LADDER=[null,
+  ["R","Match word to picture"],["L","Match audio to word"],["W","Hanzi tiles"],["S","Tone drill"],
+  ["R","Fill the gap, pick"],["L","Pick the audio for a gap"],["W","Fill the gap, type"],["S","Say it"],
+  ["R","Meaning in context"],["L","Type what you hear"],["W","Build the sentence"],["S","Dialogue with replies"]];
+const TOP=12, LAP=4;
+const LAYERS=[["roots","Roots"],["script","Script"],["pat","Patterns"],["cat","Category"],["type","Type"],["src","Source"],["sent","Sentences"]];
+const DUO=new Set([..."水咖啡茶米饭汤热这是粥豆腐美国中日本你呢韩"]);
+
+/* term, pinyin, meaning, category, type, source, pattern, units (unit:link:sense, "?" = needs a check), why (test terms)
+   link: M root · F faded · S script only · L loan root (several hanzi, one meaning) */
+const ROWS=[
+["茶","chá","tea","food","n","A","","茶:M:tea"],
+["果汁","guǒzhī","juice","food","n","A","","果:M:fruit 汁:M:juice"],
+["喝","hē","to drink","food","v","A","","喝:M:drink"],
+["水","shuǐ","water","food","n","A","","水:M:water"],
+["火锅","huǒguō","hot pot","food","n","A","","火:M:fire 锅:M:pot"],
+["面条","miàntiáo","noodles","food","n","A","","面:M:noodle 条:M:strip"],
+["炒饭","chǎofàn","fried rice","food","n","A","","炒:M:stir-fry 饭:M:rice,_meal"],
+["米饭","mǐfàn","cooked rice","food","n","A","","米:M:rice_grain 饭:M:rice,_meal"],
+["舅舅","jiùjiu","maternal uncle","family","n","A","p-kin","舅:M:mother's_brother"],
+["姨妈","yímā","maternal aunt","family","n","A","","姨:M:mother's_sister 妈:M:mother"],
+["姑姑","gūgu","paternal aunt","family","n","A","p-kin","姑:M:father's_sister"],
+["叔叔","shūshu","paternal uncle","family","n","A","p-kin","叔:M:father's_younger_brother"],
+["儿子","érzi","son","family","n","A","","儿:M:child 子:M:child?"],
+["老婆","lǎopo","wife","family","n","A","p-lao","老:F:old_(prefix) 婆:M:older_woman?"],
+["老公","lǎogōng","husband","family","n","A","p-lao","老:F:old_(prefix) 公:M:man,_elder?"],
+["外婆","wàipó","mother's mother","family","n","A","","外:M:outside? 婆:M:older_woman"],
+["爷爷","yéye","father's father","family","n","A","p-kin","爷:M:grandfather"],
+["奶奶","nǎinai","father's mother","family","n","A","p-kin","奶:M:grandmother"],
+["妹妹","mèimei","younger sister","family","n","A","p-kin","妹:M:younger_sister"],
+["姐姐","jiějie","elder sister","family","n","A","p-kin","姐:M:elder_sister"],
+["弟弟","dìdi","younger brother","family","n","A","p-kin","弟:M:younger_brother"],
+["哥哥","gēge","elder brother","family","n","A","p-kin","哥:M:elder_brother"],
+["妈妈","māma","mother","family","n","A","p-kin","妈:M:mother"],
+["爸爸","bàba","father","family","n","A","p-kin","爸:M:father"],
+["家","jiā","family, home","family","n","A","","家:M:home,_family"],
+["会","huì","can","lang","v","A","","会:M:can,_know_how"],
+["说","shuō","to speak","lang","v","A","","说:M:speak"],
+["汉语","Hànyǔ","Chinese language","lang","n","A","","汉:M:Han_Chinese 语:M:language"],
+["英国","Yīngguó","Britain","country","name","A","p-guo","英:S:sound_(Eng-)? 国:M:country"],
+["德国","Déguó","Germany","country","name","A","p-guo","德:S:sound_(Deu-)? 国:M:country"],
+["德国人","Déguórén","German person","people","n","A","p-ren","德:S:sound_(Deu-)? 国:M:country 人:M:person"],
+["法国人","Fǎguórén","French person","people","n","A","p-ren","法:S:sound_(Fra-)? 国:M:country 人:M:person"],
+["中国人","Zhōngguórén","Chinese person","people","n","A","p-ren","中:M:middle_(China) 国:M:country 人:M:person"],
+["法国","Fǎguó","France","country","name","A","p-guo","法:S:sound_(Fra-)? 国:M:country"],
+["加拿大人","Jiānádàrén","Canadian","people","n","A","p-ren","加拿大:L:Canada 人:M:person"],
+["美国","Měiguó","America","country","name","A","p-guo","美:S:sound_(-me-)? 国:M:country"],
+["加拿大","Jiānádà","Canada","country","name","A","","加拿大:L:Canada"],
+["人","rén","person","people","n","A","","人:M:person"],
+["美国人","Měiguórén","American","people","n","A","p-ren","美:S:sound_(-me-)? 国:M:country 人:M:person"],
+["医生","yīshēng","doctor","people","n","A","","医:M:medicine 生:F:person?"],
+["中医","zhōngyī","Chinese medicine practitioner","people","n","A","","中:M:middle_(China) 医:M:medicine"],
+["老师","lǎoshī","teacher","people","n","A","p-lao","老:F:old_(prefix) 师:M:teacher,_master"],
+["学生","xuésheng","student","people","n","A","","学:M:study 生:M:person?"],
+["先生","xiānsheng","Mr.","people","n","A","","先:F:earlier? 生:F:person?"],
+["女士","nǚshì","Ms.","people","n","A","","女:M:woman 士:M:gentleperson?"],
+["朋友","péngyou","friend","people","n","A","","朋:M:friend 友:M:friend"],
+["再见","zàijiàn","goodbye","greet","phr","A","","再:M:again 见:M:see"],
+["晚上好","wǎnshang hǎo","good evening","greet","phr","A","p-hao","晚:M:evening 上:F:up_(time_suffix)? 好:M:good"],
+["下午好","xiàwǔ hǎo","good afternoon","greet","phr","A","p-hao","下:M:below,_after 午:M:noon 好:M:good"],
+["早上好","zǎoshang hǎo","good morning","greet","phr","A","p-hao","早:M:early 上:F:up_(time_suffix)? 好:M:good"],
+["你好吗","nǐ hǎo ma","how are you?","greet","phr","A","p-hao","你:M:you 好:M:good 吗:M:question_marker"],
+["你好","nǐ hǎo","hello","greet","phr","A","p-hao","你:M:you 好:M:good"],
+["是","shì","am, to be","core","v","D","","是:M:to_be"],
+["这是","zhè shì","this is","core","phr","D","","这:M:this 是:M:to_be"],
+["中国","Zhōngguó","China","country","name","T","p-guo","中:M:middle_(China) 国:M:country","A free term hiding inside 中国人."],
+["晚饭","wǎnfàn","dinner","food","n","T","","晚:M:evening 饭:M:rice,_meal","Bridges the greetings cluster to food."],
+["水果","shuǐguǒ","fruit","food","n","T","","水:M:water 果:M:fruit","Joins two loose nodes, 水 and 果汁."],
+["女儿","nǚ'ér","daughter","family","n","T","","女:M:woman 儿:M:child","Joins 女士 and 儿子."],
+["外国人","wàiguórén","foreigner","people","n","T","p-ren","外:M:outside 国:M:country 人:M:person","Pulls 外婆 into the country cluster."],
+["见面","jiànmiàn","to meet","greet","v","T","","见:M:see 面:M:face","面 is a second root on a hanzi already met: noodle in 面条, face here."],
+["大学","dàxué","university","lang","n","T","","大:M:big 学:M:study","大 was met only as a letter in 加拿大."],
+["生日","shēngrì","birthday","time","n","T","","生:M:born 日:M:day","Relies on 日, met only as a Duolingo character."],
+["吃饭","chīfàn","to eat (a meal)","food","v","T","","吃:M:eat 饭:M:rice,_meal","吃 is a high-yield new hanzi."],
+["汉字","Hànzì","Chinese character","lang","n","T","","汉:M:Han_Chinese 字:M:written_character","One root at tier 1, one new."],
+["学校","xuéxiào","school","lang","n","T","","学:M:study 校:M:school","One root at tier 1, one new."],
+["医院","yīyuàn","hospital","lang","n","T","","医:M:medicine 院:M:courtyard,_institution","One root at tier 1, one new."],
+["牛奶","niúnǎi","milk","food","n","T","","牛:M:cow 奶:M:milk","奶 is a second root: grandmother in 奶奶, milk here."],
+["孩子","háizi","child","family","n","T","","孩:M:child 子:F:child","One root at tier 1, one new."],
+["日出","rìchū","sunrise","time","n","T","","日:M:sun 出:M:come_out","The 日 branch."],
+["我","wǒ","I, me","core","pron","T","","我:M:I","No anchor by composition."],
+["不","bù","not","core","adv","T","","不:M:not","No anchor by composition."],
+["谢谢","xièxie","thank you","greet","phr","T","","谢:M:thank","Two slots, one new hanzi."],
+["今天","jīntiān","today","time","n","T","","今:M:now 天:M:day,_sky","天 opens 明天, 每天, 天气 later."],
+["啤酒","píjiǔ","beer","food","n","T","","啤:S:sound_(beer) 酒:M:alcohol","One letter, one root. Close to 茶 only through the category."]
+];
+/* Sentences are context nodes: a sentence links the terms it contains. */
+const SENT=[
+  {id:"s1",zh:"你喝茶吗？",py:"Nǐ hē chá ma?",en:"Do you drink tea?",terms:["喝","茶"]},
+  {id:"s2",zh:"我不吃饭。",py:"Wǒ bù chīfàn.",en:"I am not eating.",terms:["我","不","吃饭"]},
+  {id:"s3",zh:"这是大学。",py:"Zhè shì dàxué.",en:"This is a university.",terms:["这是","大学"]},
+  {id:"s4",zh:"谢谢老师。",py:"Xièxie lǎoshī.",en:"Thank you, teacher.",terms:["谢谢","老师"]},
+  {id:"s5",zh:"我朋友是加拿大人。",py:"Wǒ péngyou shì Jiānádàrén.",en:"My friend is Canadian.",terms:["我","朋友","是","加拿大人"]},
+  {id:"s6",zh:"不，我喝茶。",py:"Bù, wǒ hē chá.",en:"No, I drink tea.",terms:["不","我","喝","茶"]},
+  {id:"s7",zh:"不，我是加拿大人。",py:"Bù, wǒ shì Jiānádàrén.",en:"No, I am Canadian.",terms:["不","我","是","加拿大人"]},
+  {id:"s8",zh:"喝，谢谢。",py:"Hē, xièxie.",en:"Yes, thanks.",terms:["喝","谢谢"]},
+  {id:"s9",zh:"不，这是大学。",py:"Bù, zhè shì dàxué.",en:"No, this is a university.",terms:["不","这是","大学"]}
+];
+const SENTBY={}; SENT.forEach(s=>SENTBY[s.id]=s);
+/* Five varied terms carry the full ladder. Wrong answers come from the graph; only the sentence and the dialogue are written by hand. */
+const PILOT={
+  "茶":{sent:"s1",tokens:["你","喝","茶","吗"],gap:2,dlg:{a:"你喝水吗？",py:"Nǐ hē shuǐ ma?",en:"Do you drink water?",ok:"不，我喝茶。",no:["不，我是茶。","茶是老师。"]}},
+  "吃饭":{sent:"s2",tokens:["我","不","吃饭"],gap:2,dlg:{a:"你吃饭吗？",py:"Nǐ chīfàn ma?",en:"Are you going to eat?",ok:"我不吃饭，谢谢。",no:["我不大学，谢谢。","吃饭是朋友。"]}},
+  "大学":{sent:"s3",tokens:["这是","大学"],gap:1,dlg:{a:"这是学校吗？",py:"Zhè shì xuéxiào ma?",en:"Is this a school?",ok:"不，这是大学。",no:["不，我喝大学。","大学，再见。"]}},
+  "谢谢":{sent:"s4",tokens:["谢谢","老师"],gap:0,dlg:{a:"你喝茶吗？",py:"Nǐ hē chá ma?",en:"Do you drink tea?",ok:"喝，谢谢。",no:["喝，再见。","喝，早上好。"]}},
+  "加拿大人":{sent:"s5",tokens:["我","朋友","是","加拿大人"],gap:3,dlg:{a:"你是美国人吗？",py:"Nǐ shì Měiguórén ma?",en:"Are you American?",ok:"不，我是加拿大人。",no:["不，我是加拿大。","不，我喝加拿大人。"]}}
+};
+/* Placeholder pictures until real images exist. */
+const PIC={"茶":"🍵","水":"💧","果汁":"🧃","米饭":"🍚","面条":"🍜","火锅":"🍲","牛奶":"🥛","啤酒":"🍺","水果":"🍎","吃饭":"🍽️","大学":"🎓","学校":"🏫","医院":"🏥","谢谢":"🙏","再见":"👋","家":"🏠","生日":"🎂","日出":"🌅","加拿大人":"🇨🇦","美国人":"🇺🇸","中国人":"🇨🇳","德国人":"🇩🇪","法国人":"🇫🇷","朋友":"🤝","老师":"🧑‍🏫","医生":"🧑‍⚕️","学生":"🧑‍🎓"};
+
+function parseRow(r,i){
+  const seen=new Set();
+  const links=(r[7]||"").split(" ").filter(Boolean).map(s=>{
+    const p=s.split(":");let sense=p[2]||"";const check=sense.endsWith("?");if(check)sense=sense.slice(0,-1);
+    return {u:p[0],role:p[1],sense:sense.replace(/_/g," "),check};
+  }).filter(l=>!seen.has(l.u)&&seen.add(l.u));
+  return {id:r[0],hz:r[0],py:r[1],en:r[2],cat:r[3],type:r[4],src:r[5],pat:r[6]||"",links,why:r[8]||"",order:i};
+}
+const BASE=ROWS.map(parseRow);
+const BASE_SENSE=new Map();BASE.forEach(w=>w.links.forEach(l=>{if(l.role!=="S"&&[...l.u].length===1){if(!BASE_SENSE.has(l.u))BASE_SENSE.set(l.u,new Set());BASE_SENSE.get(l.u).add(l.sense);}}));
+
+/* ============================== STATE ============================== */
+const S={tiers:{},notes:{},roles:{},added:[]};                    /* saved */
+const UI={layers:new Set(["roots","script","pat"]),sel:null,xCat:new Set(),xSrc:new Set(),fOpen:new Set(),tut:-1,
+  tf:{term:"",py:"",en:"",type:"",pat:"",tier:"",offer:""},sort:{k:"order",dir:1},ex:null,center:false,
+  page:"pilot",table:false,key:false,res:false,showNew:true,modal:null,phone:false,
+  cols:new Set(["term","py","en","cat","type","tier"]),colsOpen:false};
+let structV=0;
+const LS_KEY="nabu-chinese-pilot-v2";
+
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function isHan(c){return /[㐀-鿿]/.test(c);}
+function plain(s){return String(s==null?"":s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/v/g,"u").replace(/[^a-z㐀-鿿]/g,"");}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function allWords(){
+  const added=(S.added||[]).filter(a=>a&&typeof a.hz==="string"&&a.hz).map((a,i)=>{
+    const seen=new Set();
+    const links=[...a.hz].filter(isHan).filter(h=>!seen.has(h)&&seen.add(h)).map(h=>{const k=BASE_SENSE.get(h);return {u:h,role:"M",sense:k&&k.size===1?[...k][0]:"",check:true};});
+    return {id:a.hz,hz:a.hz,py:String(a.py||""),en:String(a.en||""),cat:CAT[a.cat]?a.cat:"",type:TYPES[a.type]?a.type:"n",src:"U",pat:"",links,why:"",order:BASE.length+i,added:true};
+  });
+  const ids=new Set(BASE.map(w=>w.id));
+  return BASE.concat(added.filter(w=>!ids.has(w.id)&&ids.add(w.id)));
+}
+function tierOf(w){const v=S.tiers[w.id];if(typeof v==="number"&&v>=0&&v<=TOP)return Math.round(v);return (w.src==="T"||w.src==="U")?0:1;}
+function roleOf(w,l){if(l.role==="L")return "L";const v=S.roles[w.id+"|"+l.u];return (v==="M"||v==="F"||v==="S")?v:l.role;}
+function rootId(l){return l.u+"·"+(l.sense||"?");}
+function dirsOf(t){return {R:Math.floor((t+3)/4),L:Math.floor((t+2)/4),W:Math.floor((t+1)/4),S:Math.floor(t/4)};}
+
+/* ============================== MODEL ============================== */
+/* Knowledge (tiers, roots, hanzi) is computed over every term. Filters only decide what is in view. */
+function buildModel(){
+  const all=allWords();
+  const M={all,byId:new Map(all.map(w=>[w.id,w])),roots:new Map(),hanzi:new Map(),m:new Map(),sentOf:new Map()};
+  const Hz=h=>{let o=M.hanzi.get(h);if(!o){o={h,roots:new Set(),loan:new Set(),spell:new Set(),terms:new Set(),duo:DUO.has(h),tier:DUO.has(h)?1:0};M.hanzi.set(h,o);}return o;};
+  DUO.forEach(Hz);
+  all.forEach(w=>{
+    const tier=tierOf(w),mm={tier,units:[]};M.m.set(w.id,mm);
+    w.links.forEach(l=>{
+      const role=roleOf(w,l),chars=[...l.u];let rid=null;
+      if(role!=="S"){
+        rid=rootId(l);let R=M.roots.get(rid);
+        if(!R){R={id:rid,u:l.u,sense:l.sense,loan:chars.length>1,terms:[],tier:0};M.roots.set(rid,R);}
+        R.terms.push({w,role});if(tier>R.tier)R.tier=tier;
+      }
+      chars.forEach(c=>{const o=Hz(c);o.terms.add(w.id);if(tier>o.tier)o.tier=tier;
+        if(role==="S")o.spell.add(w.id);else if(chars.length>1)o.loan.add(rid);else o.roots.add(rid);});
+      mm.units.push({l,role,rid,chars});
+    });
+  });
+  SENT.forEach(s=>s.terms.forEach(t=>{if(!M.sentOf.has(t))M.sentOf.set(t,[]);M.sentOf.get(t).push(s.id);}));
+  const patTier=new Map();all.forEach(w=>{if(w.pat)patTier.set(w.pat,Math.max(patTier.get(w.pat)||0,M.m.get(w.id).tier));});
+  all.forEach(w=>{
+    const mm=M.m.get(w.id),hs=new Set();mm.units.forEach(u=>u.chars.forEach(c=>hs.add(c)));
+    const rs=mm.units.filter(u=>u.rid);
+    mm.hzTotal=hs.size;mm.newHz=[...hs].filter(c=>M.hanzi.get(c).tier===0).length;
+    mm.rootTotal=rs.length;mm.newRoots=rs.filter(u=>M.roots.get(u.rid).tier===0).length;
+    mm.second=rs.filter(u=>M.roots.get(u.rid).tier===0&&u.chars.some(c=>M.hanzi.get(c).tier>0)).map(u=>u.l.u);
+    mm.anchor=rs.reduce((a,u)=>Math.max(a,M.roots.get(u.rid).tier),0);
+    mm.anchorSum=rs.reduce((a,u)=>a+M.roots.get(u.rid).tier,0);
+    mm.script=[...hs].reduce((a,c)=>Math.max(a,M.hanzi.get(c).tier),0);
+    const pt=w.pat?(patTier.get(w.pat)||0):0;
+    mm.state=mm.tier>0?"":(mm.anchor>=LAP?"ready":((mm.anchor>=1||mm.script>=1||pt>=1)?"reachable":"island"));
+  });
+  const zero=all.filter(w=>M.m.get(w.id).tier===0);
+  zero.forEach(w=>{
+    const mm=M.m.get(w.id);
+    const mine=new Set();mm.units.forEach(u=>{if(u.rid&&M.roots.get(u.rid).tier===0)mine.add("r"+u.rid);u.chars.forEach(c=>{if(M.hanzi.get(c).tier===0)mine.add("h"+c);});});
+    mm.yield=zero.filter(x=>x!==w&&M.m.get(x.id).units.some(u=>(u.rid&&mine.has("r"+u.rid))||u.chars.some(c=>mine.has("h"+c)))).length;
+  });
+  M.vis=all.filter(w=>!UI.xCat.has(w.cat)&&!UI.xSrc.has(w.src)&&(UI.showNew||M.m.get(w.id).tier>0));
+  M.visIds=new Set(M.vis.map(w=>w.id));
+  M.dist=distances(M);
+  return M;
+}
+function offerRank(M,a,b){
+  const x=M.m.get(a.id),y=M.m.get(b.id),r={ready:0,reachable:1,island:2};
+  return r[x.state]-r[y.state]||x.newHz-y.newHz||x.newRoots-y.newRoots||y.anchorSum-x.anchorSum||y.yield-x.yield||a.order-b.order;
+}
+function hubsOf(M,w){
+  const L=UI.layers,mm=M.m.get(w.id),hs=[];
+  if(L.has("roots"))mm.units.forEach(u=>{if(u.rid)hs.push("r:"+u.rid);});
+  if(L.has("script"))mm.units.forEach(u=>u.chars.forEach(c=>hs.push("h:"+c)));
+  if(L.has("pat")&&w.pat)hs.push("p:"+w.pat);
+  if(L.has("cat"))hs.push("c:"+w.cat);
+  if(L.has("type"))hs.push("t:"+w.type);
+  if(L.has("src"))hs.push("s:"+w.src);
+  if(L.has("sent"))(M.sentOf.get(w.id)||[]).forEach(s=>hs.push("x:"+s));
+  return [...new Set(hs)];
+}
+function hubLabel(M,h){
+  const t=h[0],id=h.slice(2);
+  if(t==="r"){const R=M.roots.get(id);return R?R.u:id;}
+  if(t==="h")return id;if(t==="p")return PAT[id].label;if(t==="c")return CAT[id].name;
+  if(t==="t")return TYPES[id];if(t==="s")return SRC[id];return SENTBY[id].zh;
+}
+function distances(M){
+  const hubWords=new Map(),hubs=new Map();
+  M.vis.forEach(w=>{const hs=hubsOf(M,w);hubs.set(w.id,hs);hs.forEach(h=>{if(!hubWords.has(h))hubWords.set(h,[]);hubWords.get(h).push(w);});});
+  const res=new Map(),q=[],seen=new Set();
+  M.vis.forEach(w=>{if(M.m.get(w.id).tier>0){res.set(w.id,{d:0,prev:null});q.push(w);}});
+  for(let i=0;i<q.length;i++){
+    const w=q[i],r=res.get(w.id);
+    for(const h of hubs.get(w.id)){
+      if(seen.has(h))continue;seen.add(h);
+      for(const x of hubWords.get(h)){if(res.has(x.id))continue;res.set(x.id,{d:r.d+1,prev:{hub:h,word:w.id}});q.push(x);}
+    }
+  }
+  return res;
+}
+function pathText(M,id){
+  const parts=[];let cur=M.dist.get(id);
+  while(cur&&cur.prev){parts.push(hubLabel(M,cur.prev.hub));parts.push(cur.prev.word);cur=M.dist.get(cur.prev.word);}
+  return parts.join(" → ");
+}
+function hopsTxt(M,w){const mm=M.m.get(w.id);if(mm.tier>0)return "";const r=M.dist.get(w.id);return r?String(r.d):"none";}
+
+/* ============================== GRAPH ============================== */
+const pos=new Map();let layoutKey="",G={nodes:[],edges:[],nb:new Map()};
+const view={x:-400,y:-300,w:800,h:600};
+function wordW(w){return Math.max(30,[...w.hz].length*17+14);}
+function graphData(M){
+  const L=UI.layers,nodes=[],edges=[],ek=new Set();
+  const E=(s,t,cls,len,k,col)=>{const key=s+">"+t;if(ek.has(key))return;ek.add(key);edges.push({s,t,cls,len,k,col});};
+  M.vis.forEach(w=>nodes.push({id:"w:"+w.id,t:"w",w,r:Math.max(17,wordW(w)/2+1),q:1.25}));
+  const visRoots=new Map(),host=new Map(),visChars=new Set();
+  M.vis.forEach(w=>M.m.get(w.id).units.forEach(u=>{
+    u.chars.forEach(c=>visChars.add(c));
+    if(u.rid&&!visRoots.has(u.rid)){const R=M.roots.get(u.rid);visRoots.set(u.rid,R);if(!R.loan)host.set(R.u,(host.get(R.u)||0)+1);}
+  }));
+  if(L.has("roots")){
+    const deg=new Map();
+    M.vis.forEach(w=>M.m.get(w.id).units.forEach(u=>{if(!u.rid)return;E("w:"+w.id,"r:"+u.rid,u.role==="F"?"e-faded":"e-root",52,.09);deg.set(u.rid,(deg.get(u.rid)||0)+1);}));
+    visRoots.forEach(R=>{const d=deg.get(R.id)||0,n=[...R.u].length;nodes.push({id:"r:"+R.id,t:"r",R,split:!R.loan&&host.get(R.u)>1,r:13+Math.min(d,8)*1.4+(n-1)*8,q:1});});
+  }
+  if(L.has("script")){
+    const show=new Set();
+    if(!L.has("roots")){
+      M.vis.forEach(w=>M.m.get(w.id).units.forEach(u=>u.chars.forEach(c=>{show.add(c);E("w:"+w.id,"h:"+c,"e-script",50,.09);})));
+    }else{
+      M.vis.forEach(w=>M.m.get(w.id).units.forEach(u=>{if(u.role==="S")u.chars.forEach(c=>{show.add(c);E("w:"+w.id,"h:"+c,"e-script",46,.09);});}));
+      visRoots.forEach(R=>{if(R.loan)[...R.u].forEach(c=>{show.add(c);E("r:"+R.id,"h:"+c,"e-script",40,.1);});});
+      host.forEach((n,c)=>{if(n>1)show.add(c);});
+      visRoots.forEach(R=>{if(!R.loan&&show.has(R.u))E("r:"+R.id,"h:"+R.u,"e-script",38,.1);});
+    }
+    DUO.forEach(c=>{if(!visChars.has(c))show.add(c);});
+    show.forEach(c=>nodes.push({id:"h:"+c,t:"h",o:M.hanzi.get(c),r:13,q:.8}));
+  }
+  if(L.has("pat"))PATTERNS.forEach(p=>{
+    const ws=M.vis.filter(w=>w.pat===p.id);if(!ws.length)return;
+    nodes.push({id:"p:"+p.id,t:"p",p,r:20,q:1.2});ws.forEach(w=>E("w:"+w.id,"p:"+p.id,"e-p",78,.035));
+  });
+  const hub=(layer,pre,get,cls,len)=>{
+    if(!L.has(layer))return;const used=new Map();
+    M.vis.forEach(w=>[].concat(get(w)).forEach(v=>{if(v==null)return;if(!used.has(v))used.set(v,0);used.set(v,used.get(v)+1);E("w:"+w.id,pre+":"+v,cls,len,.06,pre==="c"?CAT[v].slot:null);}));
+    used.forEach((n,v)=>nodes.push({id:pre+":"+v,t:pre,v,n,r:26,q:2.5}));
+  };
+  hub("cat","c",w=>w.cat,"e-c",86);
+  hub("type","t",w=>w.type,"e-hub",92);
+  hub("src","s",w=>w.src,"e-hub",96);
+  hub("sent","x",w=>M.sentOf.get(w.id)||[],"e-hub",70);
+  const nb=new Map();nodes.forEach(n=>nb.set(n.id,new Set()));
+  edges.forEach(e=>{nb.get(e.s).add(e.t);nb.get(e.t).add(e.s);});
+  return {nodes,edges,nb};
+}
+function runLayout(g){
+  const N=g.nodes,n=N.length,idx=new Map();
+  N.forEach((d,i)=>{
+    idx.set(d.id,i);const p=pos.get(d.id);
+    if(p){d.x=p.x;d.y=p.y;}else{const a=i*2.399963,r=16*Math.sqrt(i+1);d.x=r*Math.cos(a)*1.35;d.y=r*Math.sin(a);}
+    d.vx=0;d.vy=0;
+  });
+  const E=g.edges.map(e=>({a:N[idx.get(e.s)],b:N[idx.get(e.t)],len:e.len,k:e.k}));
+  const IT=440;
+  for(let it=0;it<IT;it++){
+    const al=Math.max(.04,1-it/IT);
+    for(let i=0;i<n;i++){const a=N[i];
+      for(let j=i+1;j<n;j++){const b=N[j];
+        let dx=b.x-a.x,dy=b.y-a.y,d2=dx*dx+dy*dy;
+        if(d2<.01){dx=.1+(i%7)*.01;dy=.1+(j%5)*.01;d2=dx*dx+dy*dy;}
+        const d=Math.sqrt(d2),min=a.r+b.r+9;
+        let f=900*a.q*b.q/d2*al;
+        if(d<min)f+=(min-d)*.45;
+        if(f>14)f=14;
+        const fx=dx/d*f,fy=dy/d*f;a.vx-=fx;a.vy-=fy;b.vx+=fx;b.vy+=fy;
+      }
+    }
+    for(const e of E){
+      const dx=e.b.x-e.a.x,dy=e.b.y-e.a.y,d=Math.sqrt(dx*dx+dy*dy)||.01,f=(d-e.len)*e.k*al;
+      const fx=dx/d*f,fy=dy/d*f;e.a.vx+=fx;e.a.vy+=fy;e.b.vx-=fx;e.b.vy-=fy;
+    }
+    for(const a of N){a.vx-=a.x*.010*al;a.vy-=a.y*.019*al;a.x+=a.vx;a.y+=a.vy;a.vx*=.58;a.vy*=.58;}
+  }
+  for(let p=0;p<30;p++){
+    for(let i=0;i<n;i++){const a=N[i];for(let j=i+1;j<n;j++){const b=N[j];
+      let dx=b.x-a.x,dy=b.y-a.y;const d=Math.sqrt(dx*dx+dy*dy)||.01,min=a.r+b.r+6;
+      if(d<min){const m=(min-d)/2;dx/=d;dy/=d;a.x-=dx*m;a.y-=dy*m;b.x+=dx*m;b.y+=dy*m;}
+    }}
+  }
+  N.forEach(d=>pos.set(d.id,{x:d.x,y:d.y}));
+}
+function fitView(){
+  if(!G.nodes.length)return;
+  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+  G.nodes.forEach(d=>{x0=Math.min(x0,d.x-d.r);x1=Math.max(x1,d.x+d.r);y0=Math.min(y0,d.y-d.r);y1=Math.max(y1,d.y+d.r+18);});
+  const pad=28,el=document.getElementById("gwrap"),W=el.clientWidth||900,Hh=el.clientHeight||560;
+  let w=x1-x0+pad*2,h=y1-y0+pad*2;const ar=W/Hh;
+  if(w/h<ar){const nw=h*ar;x0-=(nw-w)/2;w=nw;}else{const nh=w/ar;y0-=(nh-h)/2;h=nh;}
+  view.x=x0-pad;view.y=y0-pad;view.w=w;view.h=h;applyView();
+}
+function applyView(){document.getElementById("svg").setAttribute("viewBox",[view.x,view.y,view.w,view.h].join(" "));}
+function selId(){return UI.sel?UI.sel.t+":"+UI.sel.id:null;}
+function drawGraph(M){
+  const key=[[...UI.layers].sort().join(","),[...UI.xCat].sort().join(","),[...UI.xSrc].sort().join(","),UI.showNew,M.vis.length,structV].join("|");
+  let fresh=graphData(M);
+  if(key!==layoutKey){G=fresh;runLayout(G);layoutKey=key;fitView();}
+  else{const p=new Map(G.nodes.map(n=>[n.id,n]));fresh.nodes.forEach(n=>{const o=p.get(n.id);if(o){n.x=o.x;n.y=o.y;}else{n.x=0;n.y=0;}});G=fresh;}
+  const byId=new Map(G.nodes.map(n=>[n.id,n]));
+  const sel=selId(),hasSel=sel&&byId.has(sel),near=hasSel?G.nb.get(sel):null;
+  if(UI.center&&hasSel){const d=byId.get(sel);view.x=d.x-view.w/2;view.y=d.y-view.h/2;applyView();}
+  UI.center=false;
+  const on=id=>!hasSel||id===sel||near.has(id);
+  let eh="";
+  G.edges.forEach(e=>{
+    const a=byId.get(e.s),b=byId.get(e.t),live=!hasSel||e.s===sel||e.t===sel;
+    eh+='<line class="edge '+e.cls+(live?"":" dim")+'" x1="'+a.x.toFixed(1)+'" y1="'+a.y.toFixed(1)+'" x2="'+b.x.toFixed(1)+'" y2="'+b.y.toFixed(1)+'"'+(e.col!=null?' style="stroke:var(--c'+e.col+')"':"")+"/>";
+  });
+  let nh="";
+  G.nodes.forEach(d=>{
+    const cls=(on(d.id)?"":" dim")+(d.id===sel?" sel":"");
+    const tr=' data-id="'+esc(d.id)+'" transform="translate('+d.x.toFixed(1)+","+d.y.toFixed(1)+')"';
+    if(d.t==="w"){
+      const w=d.w,mm=M.m.get(w.id),W=wordW(w),slot=CAT[w.cat].slot;
+      nh+='<g class="node n-w'+(mm.tier?"":" t0")+cls+'"'+tr+'>'+
+        '<rect class="body" x="'+(-W/2)+'" y="-14" width="'+W+'" height="28" rx="8" style="stroke:var(--c'+slot+');'+(mm.tier?"fill:color-mix(in srgb,var(--c"+slot+") 20%,var(--panel))":"")+'"/>'+
+        (PILOT[w.id]?'<circle class="pilot" cx="'+(-W/2+1)+'" cy="-13" r="3.5"/>':"")+
+        '<text>'+esc(w.hz)+'</text>'+
+        '<g class="badge'+(mm.tier?" tierb":"")+'" transform="translate('+(W/2-2)+',-13)"><circle r="'+(mm.tier?7.5:8)+'"/><text>'+(mm.tier||mm.newHz)+'</text></g></g>';
+    }else if(d.t==="r"){
+      nh+='<g class="node n-r'+(d.R.tier?"":" t0")+cls+'"'+tr+'><circle r="'+d.r.toFixed(1)+'"/><text>'+esc(d.R.u)+'</text>'+
+        (d.split?'<text class="cap" y="'+(d.r+8).toFixed(1)+'">'+esc(d.R.sense.split(",")[0])+'</text>':"")+'</g>';
+    }else if(d.t==="h"){
+      nh+='<g class="node n-h'+cls+'"'+tr+'><rect x="-10" y="-10" width="20" height="20" rx="3"/><text>'+esc(d.o.h)+'</text></g>';
+    }else if(d.t==="p"){
+      nh+='<g class="node n-p'+cls+'"'+tr+'><rect x="-19" y="-12" width="38" height="24" rx="4"/><text>'+esc(d.p.label)+'</text></g>';
+    }else if(d.t==="c"){
+      nh+='<g class="node n-c'+cls+'"'+tr+'><circle r="20" style="fill:var(--c'+CAT[d.v].slot+')"/><text y="34">'+esc(CAT[d.v].name)+'</text></g>';
+    }else{
+      const lab=d.t==="t"?TYPES[d.v]:d.t==="s"?SRC[d.v]:SENTBY[d.v].zh;
+      nh+='<g class="node n-u '+d.t+cls+'"'+tr+'><circle r="'+(d.t==="x"?12:20)+'"/><text y="'+(d.t==="x"?26:34)+'">'+esc(lab)+'</text></g>';
+    }
+  });
+  document.getElementById("g-edges").innerHTML=eh;
+  document.getElementById("g-nodes").innerHTML=nh;
+}
+function drawKey(){
+  const pill=(x,b)=>'<svg width="30" height="16" viewBox="0 0 30 16"><rect x="1" y="3" width="22" height="12" rx="4" '+x+'/>'+b+'</svg>';
+  const line=x=>'<svg width="30" height="8"><line x1="1" y1="4" x2="25" y2="4" '+x+'/></svg>';
+  document.getElementById("key").innerHTML=
+    pill('fill="var(--sunk)" stroke="currentColor" stroke-width="1.2"','<circle cx="24" cy="5" r="4.5" fill="var(--panel)" stroke="currentColor" stroke-width=".8"/>')+"<span>Term. Badge is its tier.</span>"+
+    pill('fill="none" stroke="currentColor" stroke-width="1.2" stroke-dasharray="3 2"','<circle cx="24" cy="5" r="4.5" fill="currentColor"/>')+'<span><button class="chipb" id="b-new" data-new="1" aria-pressed="'+UI.showNew+'">New</button> Tier 0. Badge is the new hanzi it needs.</span>'+
+    '<svg width="30" height="16"><circle cx="12" cy="8" r="6" fill="var(--sunk)" stroke="currentColor" stroke-width="1.2"/></svg><span>Root</span>'+
+    '<svg width="30" height="16"><rect x="6" y="2" width="12" height="12" rx="2" fill="none" stroke="currentColor"/></svg><span>Hanzi as letter</span>'+
+    '<svg width="30" height="16"><rect x="2" y="3" width="20" height="10" rx="2" fill="currentColor"/></svg><span>Pattern</span>'+
+    line('stroke="currentColor" stroke-width="1.5"')+"<span>Built from</span>"+
+    line('stroke="currentColor" stroke-width=".8"')+"<span>Faded</span>"+
+    line('stroke="currentColor" stroke-width="1.5" stroke-dasharray="1.5 4.5" stroke-linecap="round"')+"<span>Spelled with</span>";
+}
+function drawCount(M){
+  const n=M.vis.filter(w=>M.m.get(w.id).tier>0).length;
+  document.getElementById("count").innerHTML="<b>"+n+"</b> term"+(n===1?"":"s");
+}
+function tipText(M,s){
+  const t=s[0],id=s.slice(2);
+  if(t==="w"){const w=M.byId.get(id);return w?w.hz+"  "+w.py+" · "+w.en+" · tier "+M.m.get(id).tier:"";}
+  if(t==="r"){const R=M.roots.get(id);return R?R.u+" · root · "+(R.sense||"sense not labelled")+" · tier "+R.tier:"";}
+  if(t==="h"){const o=M.hanzi.get(id);return o?o.h+" · hanzi · tier "+o.tier:"";}
+  if(t==="p")return PAT[id].name+" · pattern";
+  if(t==="c")return CAT[id].name+" · category";
+  if(t==="t")return TYPES[id]+" · type";
+  if(t==="s")return SRC[id]+" · source";
+  const x=SENTBY[id];return x.zh+" · "+x.en;
+}
+
+/* ============================== AUDIO ============================== */
+let ttsNS=null;
+function zhVoice(){try{return (window.speechSynthesis.getVoices()||[]).find(v=>/^zh/i.test(v.lang))||null;}catch(e){return null;}}
+function hasAudio(){return !!ttsNS||!!zhVoice();}
+function synth(text){try{const u=new SpeechSynthesisUtterance(text);u.lang="zh-CN";const v=zhVoice();if(v)u.voice=v;u.rate=.85;window.speechSynthesis.cancel();window.speechSynthesis.speak(u);}catch(e){}}
+function speak(text){
+  if(ttsNS){try{ttsNS.speak(text,{language:"zh-CN",rate:.9}).catch(()=>synth(text));}catch(e){synth(text);}return;}
+  synth(text);
+}
+const SPK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4zm12.5 3a4 4 0 0 0-2-3.5v7a4 4 0 0 0 2-3.5z"/></svg>';
+function sayBtn(text,label){return hasAudio()?'<button class="say" data-say="'+esc(text)+'" aria-label="'+esc(label||"Play audio")+'">'+SPK+"</button>":"";}
+
+/* ============================== EXERCISES ============================== */
+function neighbours(M,w,pred){
+  const mm=M.m.get(w.id),R=new Set(mm.units.filter(u=>u.rid).map(u=>u.rid)),H=new Set();mm.units.forEach(u=>u.chars.forEach(c=>H.add(c)));
+  return M.all.filter(x=>x.id!==w.id&&(!pred||pred(x))).map(x=>{
+    let s=0;M.m.get(x.id).units.forEach(u=>{if(u.rid&&R.has(u.rid))s+=3;if(u.chars.some(c=>H.has(c)))s+=2;});
+    if(x.cat===w.cat)s+=1.5;if(x.type===w.type)s+=1;return {x,s};
+  }).sort((a,b)=>b.s-a.s||a.x.order-b.x.order).map(o=>o.x);
+}
+const TONES={a:"āáǎà",e:"ēéěè",i:"īíǐì",o:"ōóǒò",u:"ūúǔù","ü":"ǖǘǚǜ"};
+function toneVariants(py){
+  const ch=[...py],out=[];
+  ch.forEach((c,i)=>{for(const b in TONES){const k=TONES[b].indexOf(c);if(k<0)continue;
+    [1,2,3].forEach(sh=>{const cp=ch.slice();cp[i]=TONES[b][(k+sh)%4];const s=cp.join("");if(s!==py&&!out.includes(s))out.push(s);});}});
+  if(out.length<=3)return out;
+  return [out[0],out[1],out[out.length-1]];
+}
+function exSpec(M,w,rung){
+  const P=PILOT[w.id];if(rung<1||rung>TOP||(!P&&rung>LAP))return null;
+  const S1=P?SENTBY[P.sent]:null,nb=neighbours(M,w),sameType=neighbours(M,w,x=>x.type===w.type);
+  const gapTokens=P?P.tokens.map((t,i)=>i===P.gap?null:t):null;
+  const pic=PIC[w.id]||"";
+  const opt=(label,ok,extra)=>Object.assign({label,ok:!!ok},extra||{});
+  const others=key=>{const seen=new Set([key(w)]);return nb.filter(x=>{const k=key(x);if(!k||seen.has(k))return false;seen.add(k);return true;});};
+  switch(rung){
+    case 1:{
+      if(pic){const ds=others(x=>PIC[x.id]).slice(0,3);
+        return {kind:"pick",grid:true,prompt:{hz:w.hz,py:w.py},ask:"Which picture is it?",options:shuffle([opt(pic,true,{big:true})].concat(ds.map(x=>opt(PIC[x.id],false,{big:true}))))};}
+      return {kind:"pick",prompt:{hz:w.hz,py:w.py},ask:"Which meaning is it?",note:"No picture for this term yet, so the meaning stands in.",options:shuffle([opt(w.en,true,{latin:true})].concat(others(x=>x.en).slice(0,3).map(x=>opt(x.en,false,{latin:true}))))};}
+    case 2:return {kind:"pick",grid:true,prompt:{audio:w.hz,py:w.py},ask:"Which term did you hear?",options:shuffle([opt(w.hz,true)].concat(nb.slice(0,3).map(x=>opt(x.hz,false))))};
+    case 3:{const own=[...w.hz],extra=[];nb.forEach(x=>[...x.hz].forEach(c=>{if(extra.length<3&&!own.includes(c)&&!extra.includes(c))extra.push(c);}));
+      return {kind:"arrange",prompt:{pic,en:w.en},ask:"Build it from the tiles.",pool:shuffle(own.concat(extra)),answer:own};}
+    case 4:{const vs=toneVariants(w.py);
+      if(!vs.length)return {kind:"say",prompt:{hz:w.hz,en:w.en},ask:"Say it aloud, then compare with the model.",note:"Marked by you until speech recognition is wired.",answer:w};
+      return {kind:"pick",prompt:{hz:w.hz},ask:"Which pinyin has the right tones?",note:"Stands in for saying it.",options:shuffle([opt(w.py,true,{latin:true})].concat(vs.map(v=>opt(v,false,{latin:true}))))};}
+    case 5:return {kind:"pick",grid:true,prompt:{gap:gapTokens,en:S1.en},ask:"Which term fills the gap?",options:shuffle([opt(w.hz,true)].concat(sameType.slice(0,2).map(x=>opt(x.hz,false))))};
+    case 6:return {kind:"pick",prompt:{gap:gapTokens,en:S1.en},ask:"Play each one. Which fits the gap?",options:shuffle([opt(w.hz,true,{audio:true,py:w.py})].concat(sameType.slice(0,2).map(x=>opt(x.hz,false,{audio:true,py:x.py})))).map((o,i)=>Object.assign(o,{name:"ABC"[i]}))};
+    case 7:return {kind:"type",prompt:{gap:gapTokens,en:S1.en},ask:"Type the missing term, in hanzi or pinyin.",answer:w};
+    case 8:return {kind:"say",prompt:{pic,en:w.en},ask:"Say it aloud, then compare with the model.",note:"Marked by you until speech recognition is wired.",answer:w};
+    case 9:return {kind:"pick",prompt:{sent:P.tokens,hi:P.gap},ask:"What does "+w.hz+" mean here?",options:shuffle([opt(w.en,true,{latin:true})].concat(others(x=>x.en).slice(0,2).map(x=>opt(x.en,false,{latin:true}))))};
+    case 10:return {kind:"type",prompt:{audio:w.hz,py:w.py},ask:"Type what you hear, in hanzi or pinyin.",answer:w};
+    case 11:{const extra=sameType.length?[sameType[0].hz]:[];
+      return {kind:"arrange",prompt:{en:S1.en},ask:"Build the sentence.",pool:shuffle(P.tokens.concat(extra.filter(t=>!P.tokens.includes(t)))),answer:P.tokens};}
+    case 12:return {kind:"pick",prompt:{line:P.dlg},ask:"Choose the reply.",note:"Stands in for speaking the reply.",options:shuffle([opt(P.dlg.ok,true)].concat(P.dlg.no.map(x=>opt(x,false))))};
+  }
+  return null;
+}
+function startEx(M,w){
+  const t=M.m.get(w.id).tier;if(t>=TOP)return;
+  const spec=exSpec(M,w,t+1);if(!spec)return;
+  UI.ex={id:w.id,rung:t+1,spec,done:false,ok:null,picked:[],choice:-1,typed:""};
+}
+function finishEx(ok){
+  const ex=UI.ex;if(!ex||ex.done)return;
+  const w=M.byId.get(ex.id),from=tierOf(w),to=ok?Math.max(from,ex.rung):from;
+  ex.done=true;ex.ok=ok;ex.from=from;ex.to=to;S.tiers[w.id]=to;save();render();
+}
+function promptHtml(p,ex){
+  let h='<div class="ex-prompt">';
+  if(p.pic)h+='<div class="pic" title="Placeholder picture">'+p.pic+"</div>";
+  if(p.hz)h+='<div class="hz">'+esc(p.hz)+"</div>";
+  if(p.hz&&p.py)h+='<div class="muted">'+esc(p.py)+"</div>";
+  if(p.audio){
+    if(hasAudio()&&!(ex&&ex.reveal))h+='<button class="btn" data-say="'+esc(p.audio)+'">Play</button>'+(ex&&!ex.done?'<button class="btn sm" data-ex="reveal">No sound? Show pinyin</button>':"");
+    else h+='<div class="hz" style="font-family:var(--font)">'+esc(p.py)+'</div><div class="muted">Pinyin stands in for the audio.</div>';
+  }
+  if(p.gap)h+='<div class="sent">'+p.gap.map(t=>t==null?'<span class="gap">&nbsp;</span>':esc(t)).join("")+"</div>";
+  if(p.sent)h+='<div class="sent">'+p.sent.map((t,i)=>i===p.hi?'<span class="hi">'+esc(t)+"</span>":esc(t)).join("")+"</div>";
+  if(p.line)h+='<div class="sent">'+esc(p.line.a)+'</div><div class="muted">'+esc(p.line.py)+"</div>";
+  if(p.en)h+='<div class="muted">'+esc(p.en)+"</div>";
+  return h+"</div>";
+}
+function cardExercise(M,w){
+  const ex=UI.ex,sp=ex.spec,L=LADDER[ex.rung];
+  let h='<div class="ex-head"><button class="btn sm" data-ex="close">Back to card</button><span>'+esc(w.hz)+" · rung "+ex.rung+" of "+TOP+" · "+esc(L[1])+" · "+DIR[L[0]]+"</span></div>";
+  h+=promptHtml(sp.prompt,ex)+'<p class="ex-ask">'+esc(sp.ask)+"</p>";
+  if(sp.kind==="pick"){
+    h+='<div class="opts'+(sp.grid?" grid":"")+'">';
+    sp.options.forEach((o,i)=>{
+      const st=ex.done?(o.ok?" right":(i===ex.choice?" wrong":"")):"";
+      const lab=o.audio?(hasAudio()&&!ex.reveal?"Choose "+o.name:o.name+" · "+o.py):o.label;
+      const btn='<button class="opt'+(o.big?" big":"")+st+'" id="opt-'+i+'" data-opt="'+i+'"'+(ex.done?" disabled":"")+(o.latin||o.audio?' style="font-family:var(--font)"':"")+">"+esc(lab)+(ex.done&&o.audio?"  "+esc(o.label):"")+"</button>";
+      h+=o.audio&&hasAudio()?'<div class="optrow"><button class="btn" data-say="'+esc(o.label)+'" aria-label="Play '+o.name+'">Play '+o.name+"</button>"+btn+"</div>":btn;
+    });
+    h+="</div>";
+  }else if(sp.kind==="arrange"){
+    h+='<div class="tiles ans" aria-label="Your answer">'+ex.picked.map((pi,j)=>'<button class="tile" data-untile="'+j+'"'+(ex.done?" disabled":"")+">"+esc(sp.pool[pi])+"</button>").join("")+"</div>";
+    h+='<div class="tiles">'+sp.pool.map((t,i)=>'<button class="tile" id="tile-'+i+'" data-tile="'+i+'"'+(ex.done||ex.picked.includes(i)?" disabled":"")+">"+esc(t)+"</button>").join("")+"</div>";
+    if(!ex.done)h+='<div class="ex-actions"><button class="btn dark" data-ex="check"'+(ex.picked.length?"":" disabled")+">Check</button></div>";
+  }else if(sp.kind==="type"){
+    h+='<input type="text" id="ex-in" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Your answer" value="'+esc(ex.typed)+'"'+(ex.done?" disabled":"")+">";
+    if(!ex.done)h+='<div class="ex-actions"><button class="btn dark" data-ex="check">Check</button></div>';
+  }else if(sp.kind==="say"){
+    h+='<div class="ex-actions">'+(hasAudio()?'<button class="btn" data-say="'+esc(sp.answer.hz)+'">Play the model</button>':'<span class="muted">Model: '+esc(sp.answer.py)+"</span>")+"</div>";
+    if(!ex.done)h+='<div class="ex-actions"><button class="btn dark" data-ex="self-ok">I matched it</button><button class="btn" data-ex="self-no">I missed it</button></div>';
+  }
+  if(!ex.done&&!ex.reveal&&hasAudio()&&sp.options&&sp.options.some(o=>o.audio))h+='<div class="ex-actions"><button class="btn sm" data-ex="reveal">No sound? Show pinyin</button></div>';
+  if(sp.note)h+='<p class="muted" style="margin-top:8px">'+esc(sp.note)+"</p>";
+  if(ex.done){
+    const ans=sp.kind==="arrange"?sp.answer.join(""):(sp.answer?sp.answer.hz+"  "+sp.answer.py:"");
+    h+='<div class="ex-res '+(ex.ok?"ok":"no")+'"><b>'+(ex.ok?"Correct.":"Not this time.")+"</b>"+
+      (!ex.ok&&ans?'<span class="han">'+esc(ans)+"</span><br>":"")+
+      (ex.ok?"Tier "+ex.from+" → "+ex.to:"Tier stays at "+ex.to+".")+"</div>";
+    h+='<div class="ex-actions">'+(ex.to>=TOP?'<span class="muted">Top of the ladder.</span>':(exSpec(M,w,ex.to+1)?'<button class="btn dark" data-ex="next">'+(ex.ok?"Next exercise":"Try again")+"</button>":'<span class="muted">The next rung needs a sentence, and this term has none yet.</span>'))+'<button class="btn" data-ex="close">Back to card</button></div>';
+  }
+  return h;
+}
+
+/* ============================== CARD ============================== */
+function dirsSvg(t){
+  const d=dirsOf(t),u=26,cx=125,cy=92;
+  const pt=[[cx,cy-d.R*u],[cx+d.L*u,cy],[cx,cy+d.W*u],[cx-d.S*u,cy]].map(p=>p.join(",")).join(" ");
+  let ticks="";for(let i=1;i<=3;i++){ticks+='<line x1="'+(cx-3)+'" y1="'+(cy-i*u)+'" x2="'+(cx+3)+'" y2="'+(cy-i*u)+'"/><line x1="'+(cx-3)+'" y1="'+(cy+i*u)+'" x2="'+(cx+3)+'" y2="'+(cy+i*u)+'"/><line x1="'+(cx-i*u)+'" y1="'+(cy-3)+'" x2="'+(cx-i*u)+'" y2="'+(cy+3)+'"/><line x1="'+(cx+i*u)+'" y1="'+(cy-3)+'" x2="'+(cx+i*u)+'" y2="'+(cy+3)+'"/>';}
+  return '<svg class="dirs" viewBox="0 0 250 196" role="img" aria-label="Reading '+d.R+", listening "+d.L+", writing "+d.W+", speaking "+d.S+'">'+
+    '<g stroke="currentColor" stroke-width="1" opacity=".5"><line x1="'+cx+'" y1="'+(cy-3*u)+'" x2="'+cx+'" y2="'+(cy+3*u)+'"/><line x1="'+(cx-3*u)+'" y1="'+cy+'" x2="'+(cx+3*u)+'" y2="'+cy+'"/>'+ticks+"</g>"+
+    '<polygon points="'+pt+'" fill="currentColor" fill-opacity=".14" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><circle cx="'+cx+'" cy="'+cy+'" r="3" fill="currentColor"/>'+
+    '<text x="'+cx+'" y="9" text-anchor="middle">Reading · '+d.R+'</text><text x="'+cx+'" y="192" text-anchor="middle">Writing · '+d.W+"</text>"+
+    '<text x="'+(cx+3*u+6)+'" y="'+(cy+4)+'">Listen · '+d.L+'</text><text x="'+(cx-3*u-6)+'" y="'+(cy+4)+'" text-anchor="end">Speak · '+d.S+"</text></svg>";
+}
+function termRow(M,w,right){return '<li><button data-go="w:'+esc(w.id)+'"><span class="w">'+esc(w.hz)+'</span><span class="m">'+esc(w.en)+'</span><span class="c">'+esc(right)+"</span></button></li>";}
+function cardTerm(M,w){
+  const mm=M.m.get(w.id),c=CAT[w.cat],t=mm.tier,next=t<TOP?LADDER[t+1]:null,can=!!next&&!!exSpec(M,w,t+1);
+  let h='<section class="cs">'+thumb(w,true)+'<div class="c-top"><div><div class="c-line"><span class="c-form">'+esc(w.hz)+"</span>"+sayBtn(w.hz,"Play "+w.hz)+'</div><div class="c-py">'+esc(w.py)+'</div></div><div class="c-en">'+esc(w.en)+"</div></div>";
+  h+='<dl class="kv"><dt>Category</dt><dd><span class="catdot"><i class="sw" style="background:var(--c'+c.slot+')"></i>'+esc(c.name)+"</span></dd><dt>Type</dt><dd>"+TYPES[w.type]+"</dd><dt>Source</dt><dd>"+SRC[w.src]+"</dd>"+(w.pat?"<dt>Pattern</dt><dd>"+esc(PAT[w.pat].name)+"</dd>":"")+"</dl>";
+  if(w.why)h+='<h2>Why it is in the test</h2><p class="muted" style="margin:0">'+esc(w.why)+"</p>";
+  h+='</section><section class="cs"><h2>Built from</h2><table class="mini"><thead><tr><th>Unit</th><th>Link</th><th>Sense</th><th class="num">Unit tier</th></tr></thead><tbody>';
+  mm.units.forEach((u,i)=>{
+    const ut=u.rid?M.roots.get(u.rid).tier:M.hanzi.get(u.chars[0]).tier;
+    const link=u.role==="L"?"loan root":'<select id="role-'+i+'" data-role-unit="'+esc(u.l.u)+'" aria-label="Link type for '+esc(u.l.u)+'">'+["M","F","S"].map(x=>'<option value="'+x+'"'+(u.role===x?" selected":"")+">"+ROLE[x]+"</option>").join("")+"</select>";
+    h+='<tr><td><button class="ubtn'+(u.rid?"":" sq")+'" data-go="'+esc(u.rid?"r:"+u.rid:"h:"+u.chars[0])+'">'+esc(u.l.u)+"</button></td><td>"+link+"</td><td>"+(u.role==="S"?'<span class="muted">none</span>':esc(u.l.sense||"not labelled"))+(u.l.check?' <span class="flagdot" title="Label needs a check">?</span>':"")+'</td><td class="num">'+ut+"</td></tr>";
+  });
+  h+="</tbody></table></section>";
+  h+='<section class="cs"><h2>Tier</h2><div class="tierline"><span class="step"><button data-tier="-1" aria-label="Lower tier">−</button><b class="num">'+t+"</b> of "+TOP+'<button data-tier="1" aria-label="Raise tier">+</button></span>'+
+    (can?'<button class="btn dark" data-ex="start">Practice</button>':"")+"</div>"+
+    (next?'<p class="muted" style="margin:6px 0 0">Next rung: '+(t+1)+" · "+esc(next[1])+" · "+DIR[next[0]]+(can?"":". It needs a sentence, and this term has none yet.")+"</p>":'<p class="muted" style="margin:6px 0 0">Top of the ladder.</p>')+
+    dirsSvg(t)+
+    '<details class="lad"><summary>Ladder</summary><ol>'+LADDER.slice(1).map((r,i)=>'<li class="'+(i+1<t?"done":i+1===t?"at":"")+'"><span class="dot"></span><span class="n">'+(i+1<10?"0":"")+(i+1)+"</span><span>"+esc(r[1])+'</span><span class="d">'+r[0]+"</span></li>").join("")+"</ol></details></section>";
+  h+='<section class="cs">';
+  if(t===0){
+    const r=M.dist.get(w.id);
+    h+='<h2>Reach</h2><dl class="kv"><dt>New hanzi</dt><dd class="num">'+mm.newHz+" of "+mm.hzTotal+"</dd><dt>New roots</dt><dd class=\"num\">"+mm.newRoots+" of "+mm.rootTotal+(mm.second.length?' <span class="flagdot">second root on '+esc(mm.second.join(", "))+"</span>":"")+"</dd>"+
+      "<dt>Hops</dt><dd>"+(r?r.d+': <span class="path">'+esc(pathText(M,w.id))+"</span>":"no path with these connections")+"</dd><dt>Offer</dt><dd>"+mm.state+"</dd></dl>";
+  }
+  h+='<h2>Notes</h2><textarea class="note-a" id="card-note" aria-label="Notes">'+esc(S.notes[w.id]||"")+"</textarea>";
+  if(w.added)h+='<p style="margin-top:12px"><button class="btn" id="rm-word">Remove this added term</button></p>';
+  return '<div class="cgrid">'+h+"</section></div>";
+}
+function cardRoot(M,R){
+  let h='<div class="c-top"><div><div class="c-line"><span class="c-form">'+esc(R.u)+'</span><span class="c-kind">'+(R.loan?"loan root":"root")+'</span></div></div><div class="c-en">'+esc(R.sense||"sense not labelled")+"</div></div>";
+  h+='<dl class="kv"><dt>Root tier</dt><dd class="num">'+R.tier+"</dd><dt>Written with</dt><dd>"+[...R.u].map(c=>'<button class="ubtn sq" data-go="h:'+esc(c)+'">'+esc(c)+"</button>").join(" ")+"</dd></dl>";
+  h+='<h2>Terms built from it</h2><table class="mini"><thead><tr><th>Term</th><th>Link</th><th>Meaning</th><th class="num">Tier</th></tr></thead><tbody>'+
+    R.terms.map(o=>'<tr><td><button class="ubtn" data-go="w:'+esc(o.w.id)+'">'+esc(o.w.hz)+"</button></td><td>"+ROLE[o.role]+"</td><td>"+esc(o.w.en)+'</td><td class="num">'+M.m.get(o.w.id).tier+"</td></tr>").join("")+"</tbody></table>";
+  return h;
+}
+function cardHanzi(M,o){
+  let h='<div class="c-top"><div><div class="c-line"><span class="c-form">'+esc(o.h)+'</span><span class="c-kind">hanzi</span></div></div><div class="c-en muted">script unit</div></div>';
+  h+='<dl class="kv"><dt>Hanzi tier</dt><dd class="num">'+o.tier+"</dd><dt>Duolingo</dt><dd>"+(o.duo?"listed as a character":"not listed")+"</dd></dl>";
+  const rs=[...o.roots].concat([...o.loan]).map(id=>M.roots.get(id)).filter(Boolean);
+  if(rs.length)h+='<h2>Roots written with it</h2><table class="mini"><thead><tr><th>Root</th><th>Sense</th><th class="num">Root tier</th></tr></thead><tbody>'+
+    rs.map(R=>'<tr><td><button class="ubtn" data-go="r:'+esc(R.id)+'">'+esc(R.u)+"</button></td><td>"+esc(R.sense||"not labelled")+'</td><td class="num">'+R.tier+"</td></tr>").join("")+"</tbody></table>";
+  const sp=[...o.spell].map(id=>M.byId.get(id)).filter(Boolean);
+  if(sp.length)h+='<h2>Terms that only spell with it</h2><ul class="list">'+sp.map(w=>termRow(M,w,"tier "+M.m.get(w.id).tier)).join("")+"</ul>";
+  if(!rs.length&&!sp.length)h+='<p class="muted" style="margin-top:12px">No term in this set uses it yet.</p>';
+  return h;
+}
+function cardHub(M,s){
+  let title,kind,ws,extra="";
+  if(s.t==="p"){title=PAT[s.id].name;kind="pattern";ws=M.all.filter(w=>w.pat===s.id);}
+  else if(s.t==="c"){title=CAT[s.id].name;kind="category";ws=M.all.filter(w=>w.cat===s.id);}
+  else if(s.t==="t"){title=TYPES[s.id];kind="type";ws=M.all.filter(w=>w.type===s.id);}
+  else if(s.t==="s"){title=SRC[s.id];kind="source";ws=M.all.filter(w=>w.src===s.id);if(s.id==="D")extra='<p class="muted" style="margin-top:10px">Duolingo also lists '+DUO.size+' characters: <span class="han">'+esc([...DUO].join(" "))+"</span></p>";}
+  else{const x=SENTBY[s.id];title=x.zh;kind="sentence";ws=x.terms.map(t=>M.byId.get(t)).filter(Boolean);extra='<p class="muted" style="margin:0 0 10px">'+esc(x.py)+"<br>"+esc(x.en)+"</p>";}
+  let h='<div class="c-top"><div><div class="c-line"><span class="'+(s.t==="x"?"c-form":"")+'" style="'+(s.t==="x"?"font-size:24px":"font-size:18px;font-weight:600")+'">'+esc(title)+'</span></div></div><div class="c-en"><span class="c-kind">'+kind+"</span></div></div>";
+  if(s.t==="x")h+=extra;
+  h+='<h2>Terms</h2><ul class="list">'+ws.map(w=>termRow(M,w,"tier "+M.m.get(w.id).tier)).join("")+"</ul>";
+  if(s.t!=="x")h+=extra;
+  return h;
+}
+function cardFor(M){
+  const s=UI.sel;if(!s)return "";
+  if(s.t==="w"&&M.byId.has(s.id)){const w=M.byId.get(s.id);return (UI.ex&&UI.ex.id===w.id)?'<div class="exwrap">'+cardExercise(M,w)+"</div>":cardTerm(M,w);}
+  if(s.t==="r"&&M.roots.has(s.id))return '<div class="cnarrow">'+cardRoot(M,M.roots.get(s.id))+"</div>";
+  if(s.t==="h"&&M.hanzi.has(s.id))return '<div class="cnarrow">'+cardHanzi(M,M.hanzi.get(s.id))+"</div>";
+  if("pctsx".includes(s.t)&&hubName(s))return '<div class="cnarrow">'+cardHub(M,s)+"</div>";
+  return "";
+}
+function hubName(s){return s.t==="p"?(PAT[s.id]&&PAT[s.id].name):s.t==="c"?(CAT[s.id]&&CAT[s.id].name):s.t==="t"?TYPES[s.id]:s.t==="s"?SRC[s.id]:(SENTBY[s.id]&&SENTBY[s.id].zh);}
+function hubTerms(M,s){return s.t==="p"?M.all.filter(w=>w.pat===s.id):s.t==="c"?M.all.filter(w=>w.cat===s.id):s.t==="t"?M.all.filter(w=>w.type===s.id):s.t==="s"?M.all.filter(w=>w.src===s.id):SENTBY[s.id].terms.map(t=>M.byId.get(t)).filter(Boolean);}
+const KIND={p:"pattern",c:"category",t:"type",s:"source",x:"sentence"};
+const IMG='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2"/><path d="M4 16l4.5-4.5 3.5 3.5 2.5-2.5L20 17"/><circle cx="9" cy="9.5" r="1.2"/></svg>';
+function thumb(w,lg){const p=PIC[w.id];return '<div class="thumb'+(lg?" lg":"")+'" role="img" aria-label="Image placeholder" title="Image placeholder">'+(p?"<span>"+p+"</span>":IMG)+"</div>";}
+const LOUPE='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.6-4.6"/></svg>';
+function kcAct(extra){return '<div class="kc-act">'+(extra||"")+'<button class="icon" data-expand="1" aria-label="More about this" title="More">'+LOUPE+'</button><button class="icon" data-close="1" aria-label="Close the card" title="Close">×</button></div>';}
+function nTerms(n){return n+" term"+(n===1?"":"s");}
+/* The preview card: identity only. The loupe opens the full card. */
+function compactFor(M){
+  const s=UI.sel;if(!s)return "";
+  if(s.t==="w"&&M.byId.has(s.id)){
+    const w=M.byId.get(s.id),mm=M.m.get(w.id),c=CAT[w.cat],can=mm.tier<TOP&&!!exSpec(M,w,mm.tier+1);
+    return '<div class="kc"><div class="kc-id">'+thumb(w,false)+'<div><div class="c-line"><span class="c-form">'+esc(w.hz)+"</span>"+sayBtn(w.hz,"Play "+w.hz)+'</div><div class="c-py">'+esc(w.py)+'</div></div></div><div class="kc-en">'+esc(w.en)+"</div>"+
+      kcAct(can?'<button class="btn dark" data-ex="start">Practice</button>':"")+
+      '<div class="kc-b"><span class="pill">Tier '+mm.tier+" of "+TOP+'</span><span class="catdot"><i class="sw" style="background:var(--c'+c.slot+')"></i>'+esc(c.name)+"</span><span>"+TYPES[w.type]+"</span></div></div>";
+  }
+  if(s.t==="r"&&M.roots.has(s.id)){
+    const R=M.roots.get(s.id);
+    return '<div class="kc"><div class="c-line"><span class="c-form">'+esc(R.u)+'</span><span class="c-kind">'+(R.loan?"loan root":"root")+'</span></div><div class="kc-en">'+esc(R.sense||"sense not labelled")+"</div>"+kcAct()+
+      '<div class="kc-b"><span class="pill">Root tier '+R.tier+"</span><span>"+nTerms(R.terms.length)+"</span></div></div>";
+  }
+  if(s.t==="h"&&M.hanzi.has(s.id)){
+    const o=M.hanzi.get(s.id),nr=o.roots.size+o.loan.size;
+    return '<div class="kc"><div class="c-line"><span class="c-form">'+esc(o.h)+'</span><span class="c-kind">hanzi</span></div><div class="kc-en muted">script unit</div>'+kcAct()+
+      '<div class="kc-b"><span class="pill">Hanzi tier '+o.tier+"</span><span>"+nr+" root"+(nr===1?"":"s")+"</span><span>"+nTerms(o.terms.size)+"</span></div></div>";
+  }
+  if("pctsx".includes(s.t)&&hubName(s)){
+    const x=s.t==="x"?SENTBY[s.id]:null;
+    return '<div class="kc"><div class="c-line"><span class="'+(x?"c-form":"")+'" style="'+(x?"font-size:24px":"font-size:18px;font-weight:600")+'">'+esc(hubName(s))+'</span><span class="c-kind">'+KIND[s.t]+'</span></div><div class="kc-en">'+(x?esc(x.en):"")+"</div>"+kcAct()+
+      '<div class="kc-b">'+(x?"<span>"+esc(x.py)+"</span>":"")+"<span>"+nTerms(hubTerms(M,s).length)+"</span></div></div>";
+  }
+  return "";
+}
+function cardTitle(M){
+  const s=UI.sel;if(!s)return "";
+  if(s.t==="w"){const w=M.byId.get(s.id);return w?esc(w.hz)+" · "+esc(w.en):"";}
+  if(s.t==="r"){const R=M.roots.get(s.id);return R?esc(R.u)+" · root":"";}
+  if(s.t==="h")return esc(s.id)+" · hanzi";
+  return esc(hubName(s)||"");
+}
+/* ============================== LOOKUP + PANEL ============================== */
+function search(M,q){
+  const p=plain(q),raw=q.trim().toLowerCase();if(!p&&!raw)return [];
+  const hit=(...xs)=>xs.some(x=>{const s=String(x||"");return (p&&plain(s).includes(p))||s.toLowerCase().includes(raw);});
+  const out=[];
+  M.all.forEach(w=>{if(hit(w.hz,w.py,w.en))out.push(["Term","w:"+w.id,w.hz+"  "+w.py+" · "+w.en]);});
+  M.roots.forEach(R=>{if(hit(R.u,R.sense))out.push(["Root","r:"+R.id,R.u+" · "+(R.sense||"not labelled")]);});
+  M.hanzi.forEach(o=>{if(hit(o.h))out.push(["Hanzi","h:"+o.h,o.h]);});
+  PATTERNS.forEach(x=>{if(hit(x.label,x.name))out.push(["Pattern","p:"+x.id,x.name]);});
+  CATS.forEach(c=>{if(hit(c.name))out.push(["Category","c:"+c.id,c.name]);});
+  Object.keys(TYPES).forEach(k=>{if(hit(TYPES[k]))out.push(["Type","t:"+k,TYPES[k]]);});
+  Object.keys(SRC).forEach(k=>{if(hit(SRC[k]))out.push(["Source","s:"+k,SRC[k]]);});
+  SENT.forEach(x=>{if(hit(x.zh,x.py,x.en))out.push(["Sentence","x:"+x.id,x.zh+" · "+x.en]);});
+  return out.slice(0,16);
+}
+function drawPanel(M){
+  const el=document.getElementById("pbody"),q=document.getElementById("q").value.trim();let h="";
+  if(q&&UI.res){
+    const rs=search(M,q);
+    h=rs.length?'<div class="res">'+rs.map(r=>'<button class="rescard" data-find="'+esc(r[1])+'"><span class="k">'+r[0]+'</span><span class="han">'+esc(r[2])+"</span></button>").join("")+"</div>":'<p class="muted" style="margin:0">Nothing matches.</p>';
+  }else h=compactFor(M);
+  el.innerHTML=h;
+}
+function settingsHtml(M){
+  return '<div class="fgroup"><b>View</b><div class="fvals"><div class="seg" role="group" aria-label="View"><button id="vw-desk" data-phone="0" aria-pressed="'+(!UI.phone)+'">Desktop</button><button id="vw-phone" data-phone="1" aria-pressed="'+UI.phone+'">Phone</button></div></div></div>';
+}
+function drawModal(M){
+  const mo=document.getElementById("modal"),box=document.getElementById("mbox");
+  const head=t=>'<div class="mh"><h2>'+t+'</h2><button class="icon" data-mclose="1" aria-label="Close" title="Close">×</button></div>';
+  let cls="mbox",h="";
+  if(UI.modal==="tips"){UI.modal=null;
+  }else if(UI.modal==="settings"){
+    h=head("Settings")+'<div class="mb">'+settingsHtml(M)+"</div>";
+  }else if(UI.modal==="card"){
+    const c=cardFor(M);
+    if(c){cls+=" cardbox";h=head(cardTitle(M))+'<div class="mb card">'+c+"</div>";}else UI.modal=null;
+  }
+  if(!UI.modal){mo.hidden=true;box.innerHTML="";return;}
+  box.className=cls;box.innerHTML=h;mo.hidden=false;
+}
+function drawCard(M){drawPanel(M);drawModal(M);}
+function focusNode(t,id,center){
+  const need={r:"roots",h:"script",p:"pat",c:"cat",t:"type",s:"src",x:"sent"}[t];
+  if(need&&!UI.layers.has(need)){UI.layers.add(need);}
+  if(t==="w"){const w=allWords().find(x=>x.id===id);if(w){UI.xCat.delete(w.cat);UI.xSrc.delete(w.src);if(tierOf(w)===0)UI.showNew=true;}}
+  if(!UI.sel||UI.sel.t!==t||UI.sel.id!==id)UI.ex=null;
+  UI.res=false;document.getElementById("q").value="";
+  UI.sel={t,id};UI.center=!!center;render();
+}
+
+/* ============================== TABLE ============================== */
+/* sort key, label, cell class, column id */
+const COLS=[["order","Term","","term"],["py","Pinyin","","py"],["en","Meaning","","en"],["cat","Category","","cat"],["type","Type","","type"],["pat","Pattern","","pat"],["src","Source","","src"],
+  ["","Built from","","built"],["tier","Tier","num","tier"],["newHz","New hanzi","num","newHz"],["newRoots","New roots","num","newRoots"],["hops","Hops","num","hops"],["offer","Offer","","offer"],["","Notes","","notes"]];
+const COL_SIMPLE=["term","py","en","cat","type","tier"];
+const TF_OF={term:"term",py:"py",en:"en",type:"type",pat:"pat",tier:"tier",offer:"offer"};
+function buildThead(){
+  const sel=(id,opts,lab)=>'<select id="'+id+'" aria-label="Filter by '+lab+'"><option value="">All</option>'+opts.map(o=>'<option value="'+o[0]+'">'+esc(o[1])+"</option>").join("")+"</select>";
+  const txt=(id,lab)=>'<input type="text" id="'+id+'" placeholder="filter" aria-label="Filter by '+lab+'">';
+  const f={term:txt("tf-term","term"),py:txt("tf-py","pinyin"),en:txt("tf-en","meaning"),
+    cat:sel("tf-cat",CATS.map(c=>[c.id,c.name]),"category"),type:sel("tf-type",Object.keys(TYPES).map(k=>[k,TYPES[k]]),"type"),
+    pat:sel("tf-pat",PATTERNS.map(p=>[p.id,p.label]).concat([["-","none"]]),"pattern"),src:sel("tf-src",Object.keys(SRC).map(k=>[k,SRC[k]]),"source"),
+    tier:sel("tf-tier",[["0","0"],["1+","1 or more"]].concat(Array.from({length:TOP},(_,i)=>[String(i+1),String(i+1)])),"tier"),
+    offer:sel("tf-offer",[["ready","ready"],["reachable","reachable"],["island","island"]],"offer state")};
+  const cls=c=>' class="col-'+c[3]+(c[2]?" "+c[2]:"")+'"';
+  document.getElementById("thead").innerHTML='<tr class="h1">'+COLS.map(c=>"<th"+cls(c)+">"+(c[0]?'<button data-sort="'+c[0]+'">'+c[1]+"</button>":c[1])+"</th>").join("")+"</tr>"+
+    '<tr class="h2">'+COLS.map(c=>"<th"+cls(c)+">"+(f[c[3]]||"")+"</th>").join("")+"</tr>";
+}
+function drawCols(){
+  const p=document.getElementById("colpanel");
+  p.hidden=!UI.colsOpen;document.getElementById("b-cols").setAttribute("aria-expanded",String(UI.colsOpen));
+  p.innerHTML='<div class="fvals">'+COLS.map(c=>'<label class="colp'+(UI.cols.has(c[3])?"":" off")+'" for="col-'+c[3]+'"><input type="checkbox" id="col-'+c[3]+'" data-col="'+c[3]+'"'+(UI.cols.has(c[3])?" checked":"")+(c[3]==="term"?" disabled":"")+">"+c[1]+"</label>").join("")+
+    '</div><div class="fend"><button class="btn sm" data-colset="simple">Simple</button><button class="btn sm" data-colset="all">All</button></div>';
+  const off=COLS.filter(c=>!UI.cols.has(c[3])).map(c=>".col-"+c[3]).join(",");
+  document.getElementById("colstyle").textContent=off?off+"{display:none}":"";
+  document.getElementById("tbl").style.minWidth=Math.max(340,UI.cols.size*112)+"px";
+}
+function sortVal(M,w,k){
+  const mm=M.m.get(w.id);
+  if(k==="order")return w.order;if(k==="py")return plain(w.py);if(k==="en")return w.en.toLowerCase();
+  if(k==="cat")return CAT[w.cat].slot||99;if(k==="type")return TYPES[w.type];if(k==="pat")return w.pat||"~";if(k==="src")return w.src;
+  if(k==="hops"){if(mm.tier>0)return -1;const r=M.dist.get(w.id);return r?r.d:99;}
+  if(k==="offer")return {"":0,ready:1,reachable:2,island:3}[mm.state];
+  return mm[k];
+}
+function drawTable(M){
+  document.querySelectorAll("#thead [data-sort]").forEach(b=>{if(b.dataset.sort===UI.sort.k)b.setAttribute("aria-sort",UI.sort.dir>0?"ascending":"descending");else b.removeAttribute("aria-sort");});
+  {const inc=CATS.filter(c=>!UI.xCat.has(c.id));document.getElementById("tf-cat").value=inc.length===1?inc[0].id:"";}
+  {const inc=Object.keys(SRC).filter(k=>!UI.xSrc.has(k));document.getElementById("tf-src").value=inc.length===1?inc[0]:"";}
+  const f=UI.tf,has=(s,q)=>!q||plain(s).includes(plain(q))||String(s).toLowerCase().includes(q.toLowerCase());
+  let rows=M.vis.filter(w=>{
+    const mm=M.m.get(w.id);
+    if(!has(w.hz,f.term)||!has(w.py,f.py)||!has(w.en,f.en))return false;
+    if(f.type&&w.type!==f.type)return false;
+    if(f.pat&&(f.pat==="-"?w.pat:w.pat!==f.pat))return false;
+    if(f.tier&&(f.tier==="1+"?mm.tier<1:mm.tier!==+f.tier))return false;
+    if(f.offer&&mm.state!==f.offer)return false;
+    return true;
+  });
+  const k=UI.sort.k,dir=UI.sort.dir;
+  rows=rows.slice().sort((a,b)=>{const x=sortVal(M,a,k),y=sortVal(M,b,k);return (x<y?-1:x>y?1:a.order-b.order)*dir;});
+  let h="";
+  rows.forEach(w=>{
+    const mm=M.m.get(w.id),c=CAT[w.cat];
+    const chips=mm.units.map(u=>'<span class="chip '+u.role+'" title="'+esc(ROLE[u.role]+(u.role!=="S"&&u.l.sense?": "+u.l.sense:""))+'">'+esc(u.l.u)+"<i>"+ROLE[u.role]+"</i>"+(u.l.check?'<b class="flagdot">?</b>':"")+"</span>").join("");
+    h+='<tr class="row'+(UI.sel&&UI.sel.t==="w"&&UI.sel.id===w.id?" sel":"")+'" data-w="'+esc(w.id)+'">'+
+      '<td class="col-term word">'+esc(w.hz)+'</td><td class="col-py">'+esc(w.py)+'</td><td class="col-en mean">'+esc(w.en)+"</td>"+
+      '<td class="col-cat"><span class="catdot"><i class="sw" style="background:var(--c'+c.slot+')"></i>'+esc(c.name)+'</span></td><td class="col-type">'+TYPES[w.type]+'</td><td class="col-pat han">'+(w.pat?esc(PAT[w.pat].label):"")+'</td><td class="col-src">'+SRC[w.src]+'</td><td class="col-built">'+chips+"</td>"+
+      '<td class="col-tier num"><span class="step"><button data-tier="-1" aria-label="Lower tier for '+esc(w.hz)+'">−</button><b>'+mm.tier+'</b><button data-tier="1" aria-label="Raise tier for '+esc(w.hz)+'">+</button></span></td>'+
+      '<td class="col-newHz num">'+(mm.tier?"":mm.newHz+" of "+mm.hzTotal)+'</td><td class="col-newRoots num">'+(mm.tier?"":mm.newRoots+" of "+mm.rootTotal)+'</td><td class="col-hops num">'+hopsTxt(M,w)+'</td><td class="col-offer">'+mm.state+"</td>"+
+      '<td class="col-notes"><input class="note" id="note-'+w.order+'" aria-label="Notes for '+esc(w.hz)+'" value="'+esc(S.notes[w.id]||"")+'"></td></tr>';
+  });
+  document.getElementById("tbody").innerHTML=h||'<tr><td colspan="'+COLS.length+'">No term matches these filters.</td></tr>';
+}
+
+/* ============================== STATS + WORKSHOP ============================== */
+const WK_STATIC=`
+<p>Definitions, open questions and pushback for draft 0.8.</p>
+<nav aria-label="Workshop sections">
+<button data-jump="wk-roles">Link roles</button><button data-jump="wk-formula">Root as a node</button><button data-jump="wk-tiers">Tiers</button><button data-jump="wk-order">Ordering and unlock</button><button data-jump="wk-edges">Edges and islands</button><button data-jump="wk-show">Hover and card</button><button data-jump="wk-push">Too much for 0.2</button><button data-jump="wk-pat">Single-use patterns</button><button data-jump="wk-data">Categories and data</button><button data-jump="wk-check">Labels to check</button><button data-jump="wk-logic">Logic to revisit</button><button data-jump="wk-lang">Other languages</button><button data-jump="wk-sync">Keeping in step</button>
+</nav>
+
+<h3 id="wk-roles">1. Link roles: do the three lines hold across languages?</h3>
+<p>They hold once they are read as two questions about one link, and not as three kinds of link.</p>
+<ul>
+<li><b>Writing: always yes.</b> Every unit in a term is a writing component. Knowing the hanzi helps you recognise, pronounce and write the term whatever it means there. That is why 面 in 见面 costs no new hanzi even though its root is new.</li>
+<li><b>Meaning: full, faded or none.</b> This is what the line style shows. Solid is full, thin is faded, dotted is none, so writing only.</li>
+</ul>
+<div class="scroll"><table><thead><tr><th>Meaning carried</th><th>Line</th><th>Chinese</th><th>Arabic</th><th>Spanish, French</th><th>English, German</th></tr></thead><tbody>
+<tr><td>Full</td><td>Solid</td><td class="han">饭 in 晚饭</td><td>k-t-b in kitāb, maktab</td><td>habl- in hablamos</td><td>teach in teacher</td></tr>
+<tr><td>Faded</td><td>Thin</td><td class="han">老 in 老师, 子 in 孩子</td><td>j-m-ʿ (gather) in jāmiʿa, university</td><td>-prender in comprender</td><td>under- in understand, ver- in verstehen</td></tr>
+<tr><td>None</td><td>Dotted</td><td class="han">啤 in 啤酒, 加 in 加拿大</td><td>The letters of a loan such as tilifūn</td><td>The letters of any word</td><td>The letters of any word</td></tr>
+</tbody></table></div>
+<ul>
+<li><b>What changes by language is which question is hard.</b> In Chinese writing is hard and usually tied to meaning. In Arabic writing is a small fixed set and meaning sits in root and pattern. In Spanish or French writing is free for you, so only the meaning lines would ever be drawn.</li>
+<li><b>Pushback on my own drawing.</b> Writing is always present, so a dotted line belongs under every solid and thin line too. The map draws it only where meaning is absent, or where one hanzi carries several roots, to stay readable. Settings with Roots off and Script on shows the full writing layer.</li>
+<li><b>Examples outside Chinese are Claude's</b> and need a speaker's check, like the labels below.</li>
+<li><b>Hard case, name roots born from sound.</b> 德, 法, 美, 英 entered as sounds, yet 德 now behaves like a root meaning German (德国, 德语). They are labelled script with a question mark. This likely needs a root with a sound-origin flag.</li>
+<li><b>Hard case, whole loans.</b> 加拿大 is one root written with three letters. It is modelled as a loan root, so 加拿大人 is loan root + 人.</li>
+<li><b>Who decides.</b> Claude assigned every label. Section 10 lists the uncertain ones. The label belongs to the term-to-unit link, generated once per term and then checked by a speaker.</li>
+</ul>
+
+<h3 id="wk-formula">2. Root as its own node, and the formula across languages</h3>
+<p><b>Decision in 0.2: root is a node.</b> A term is built from roots through a pattern, and is written in script units. A root and a term can look identical and still be two nodes with two jobs: 人 the root and 人 the term, as with the root b-y-t and the noun bayt.</p>
+<div class="scroll"><table><thead><tr><th>Layer</th><th>Chinese</th><th>Arabic</th><th>Spanish, Portuguese</th><th>French</th></tr></thead><tbody>
+<tr><td>Script unit</td><td>Hanzi</td><td>Letter</td><td>Letter (already known)</td><td>Letter (already known)</td></tr>
+<tr><td>Root</td><td>One hanzi in one sense, or a whole loan</td><td>Consonant set: b-y-t</td><td>Stem: habl-, demoni-</td><td>Stem: parl-</td></tr>
+<tr><td>Pattern</td><td>Compounding template: ＋人, AA</td><td>Vowel template: bayt, buyūt, mabīt</td><td>Endings and affixes: -amos, en- -ado</td><td>Endings, plus exceptions that skip the pattern</td></tr>
+<tr><td>Term</td><td>Word, no form variation</td><td>bayt, a masculine singular noun</td><td>hablamos, endemoniado</td><td>parlons; suis, yeux</td></tr>
+<tr><td>Where the cost sits</td><td>Script and root, usually together</td><td>Root and pattern, after 28 letters</td><td>Root and pattern</td><td>Root, pattern and exceptions</td></tr>
+</tbody></table></div>
+<ul>
+<li><b>Why Chinese hid the split.</b> Hanzi and root usually coincide one to one. The graph therefore draws a hanzi separately only where they diverge: it is used as a letter, or it carries more than one root.</li>
+<li><b>Two costs per new term.</b> Script cost is new hanzi. Root cost is new roots. 大学 has script cost 0 and root cost 1.</li>
+<li><b>Open with Hasan.</b> Whether a pattern node sits between root and term in the data (root → pattern → term), as agreed for Arabic, or beside it as here. For Chinese compounds a term has several roots and at most one pattern, so the chain does not fit as cleanly.</li>
+</ul>
+
+<h3 id="wk-tiers">3. Tiers replace known and unknown</h3>
+<ul>
+<li><b>Tier 0</b> is not encountered. <b>Tiers 1 to 12</b> are the rungs of the UX Circuit ladder, three for each of reading, listening, writing and speaking.</li>
+<li><b>One lap</b> is four rungs, one per direction. Laps deepen: the form alone (1 to 4), the form in a gap (5 to 8), the form in a sentence (9 to 12).</li>
+<li><b>Moves.</b> A right answer moves the term up one tier, and the map, the count and the table follow. For now a wrong answer changes nothing and can be retried. Taking one off, and idle slipping, wait for the exercise integration.</li>
+<li><b>Unlocking.</b> A new term sits at tier 0. Passing its first rung adds it to the learner’s own terms and raises the count top left of the map.</li>
+<li><b>Derived tiers.</b> A root or a hanzi has no ladder of its own yet. Its tier is the highest tier among the terms that use it.</li>
+<li><b>Recognition and production.</b> In the four-direction figure, reading and listening are recognition, writing and speaking are production.</li>
+<li><b>Open.</b> Imported terms sit at tier 1 without having passed rung 1 here. Is there a state between not encountered and rung 1, such as seen in a lookup?</li>
+</ul>
+
+<h3 id="wk-order">4. Ordering logic and the unlock rule</h3>
+<p>Proximity exists to establish relevance. It feeds two things: which new term an exercise session introduces next, and which media Nabu recommends.</p>
+<figure>
+<svg viewBox="0 0 720 452" role="img" aria-label="Decision map: a term at tier 0 is opened at once if the learner met it, otherwise it is offered only when it has an anchor, and recommended when that anchor has finished one lap.">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+<g fill="none" stroke="currentColor" stroke-width="1.3">
+<rect x="150" y="8" width="220" height="34" rx="17"/>
+<rect x="110" y="72" width="300" height="46" rx="6" stroke-width="2"/>
+<rect x="110" y="168" width="300" height="46" rx="6" stroke-width="2"/>
+<rect x="110" y="264" width="300" height="46" rx="6" stroke-width="2"/>
+<line x1="260" y1="42" x2="260" y2="70" marker-end="url(#ar)"/>
+<line x1="260" y1="118" x2="260" y2="166" marker-end="url(#ar)"/>
+<line x1="260" y1="214" x2="260" y2="262" marker-end="url(#ar)"/>
+<line x1="260" y1="310" x2="260" y2="350" marker-end="url(#ar)"/>
+<line x1="410" y1="95" x2="478" y2="95" marker-end="url(#ar)"/>
+<line x1="410" y1="191" x2="478" y2="191" marker-end="url(#ar)"/>
+<line x1="410" y1="287" x2="478" y2="287" marker-end="url(#ar)"/>
+</g>
+<g fill="currentColor" fill-opacity=".07" stroke="currentColor" stroke-width="1.3">
+<rect x="480" y="72" width="232" height="46" rx="6"/>
+<rect x="480" y="168" width="232" height="46" rx="6"/>
+<rect x="480" y="264" width="232" height="46" rx="6"/>
+<rect x="60" y="352" width="400" height="92" rx="6"/>
+</g>
+<g fill="currentColor" font-size="12" text-anchor="middle">
+<text x="260" y="29" font-weight="600">A term at tier 0</text>
+<text x="260" y="91">Did the learner look it up</text><text x="260" y="107">or meet it in media?</text>
+<text x="260" y="187">Does it share a root, hanzi or pattern</text><text x="260" y="203">with a term at tier 1 or more?</text>
+<text x="260" y="283">Has that anchor finished one lap</text><text x="260" y="299">(tier 4 or more)?</text>
+<text x="596" y="91" font-weight="600">Open now</text><text x="596" y="107">No gate on what the learner brings</text>
+<text x="596" y="187" font-weight="600">Island by composition</text><text x="596" y="203">Offer by sentence, list or frequency</text>
+<text x="596" y="283" font-weight="600">Reachable</text><text x="596" y="299">Strengthen the anchor first</text>
+<text x="260" y="372" font-weight="600">Ready: offer in a bridge session, ranked by</text>
+<text x="260" y="391">1 fewest new hanzi · 2 fewest new roots</text>
+<text x="260" y="408">3 strongest anchor · 4 highest yield</text>
+<text x="260" y="425">5 frequency (no data yet)</text>
+</g>
+<g fill="currentColor" font-size="11">
+<text x="444" y="89" text-anchor="middle">yes</text><text x="268" y="146">no</text>
+<text x="444" y="185" text-anchor="middle">no</text><text x="268" y="242">yes</text>
+<text x="444" y="281" text-anchor="middle">no</text><text x="268" y="334">yes</text>
+</g>
+</svg>
+<figcaption>The unlock rule decides what Nabu offers. It never blocks what the learner brings.</figcaption>
+</figure>
+<ul>
+<li><b>Suggestions are removed and need working over.</b> The three orderings looked the same, for real reasons. Every import sits at tier 1, so all 20 new terms are only reachable and none is ready. Yield is 0 across the set. Almost every hop count is 1. Only the new-hanzi count separated them. Suggestions become meaningful once tiers vary, a frequency list exists and the set is large enough for hops to differ. Until then New in the key shows or hides the tier-0 terms, and the Offer column in the table keeps the three states.</li>
+<li><b>Yield</b> is how many other tier-0 terms get cheaper once this one is encountered. In this set it is almost always 0, because the 20 test terms share few new hanzi.</li>
+<li><b>New-term exercises.</b> A bridge session takes a ready term, opens with an exercise on its anchor, then introduces the term, then mixes both.</li>
+<li><b>Related media.</b> Rank a text or clip by the share of its terms at tier 1 or more, plus the share one hop away. A sentence node here is the smallest unit of media.</li>
+<li><b>Pushback on my own threshold.</b> One lap (tier 4) is a guess. With every imported term at tier 1, nothing is ready until you climb. The Offer column in the table shows the three states so the threshold can be judged against real use.</li>
+</ul>
+
+<h3 id="wk-edges">5. How many edge types, and are islands real?</h3>
+<ul>
+<li><b>Three structural edges, stored:</b> term to root, root to hanzi, term to pattern.</li>
+<li><b>Attribute hubs, not edges:</b> category, type, source and later lists are columns of the table. Any column can be drawn as a hub. Connect by lets several run at once, such as category with source.</li>
+<li><b>Context without pairwise edges.</b> Every combination of terms cannot be mapped. A sentence is a node that links the terms inside it, so co-occurrence is two hops through a sentence and nothing is stored per pair. Turn on Sentences to see 我 and 不 join 茶.</li>
+<li><b>Islands.</b> In a built-out model no term is an island overall: type and category always connect it. Island is a statement about one layer. By composition the real islands are function words (我, 不, 是), loans and names. They carry the highest script and root cost and they are also the most frequent, so they arrive through sentences and frequency. Their purpose is glue.</li>
+<li><b>So the question is which layers count for what.</b> Composition layers for cost and bridge sessions. Sentences and media for recommendations. Attribute hubs for browsing and for institutional lists.</li>
+</ul>
+
+<h3 id="wk-show">6. What shows on hover, in the preview card and in the full card</h3>
+<div class="scroll"><table><thead><tr><th>Node</th><th>Hover</th><th>Preview card, under the lookup</th><th>Full card, behind the loupe</th></tr></thead><tbody>
+<tr><td>Term</td><td>Hanzi, pinyin, meaning, tier</td><td>Image placeholder, hanzi, sound, pinyin, meaning. Tier, category, type. Practice.</td><td>Source, pattern. Built from (unit, link, sense, unit tier). Next rung, four directions, ladder. Reach at tier 0. Notes. Exercises run here.</td></tr>
+<tr><td>Root</td><td>Unit, sense, tier</td><td>Unit, sense, root tier, number of terms</td><td>The hanzi it is written with, and its terms with link and tier.</td></tr>
+<tr><td>Hanzi</td><td>Character, tier</td><td>Character, hanzi tier, number of roots and terms</td><td>Whether Duolingo lists it, roots written with it, terms that only spell with it.</td></tr>
+<tr><td>Pattern, hub, sentence</td><td>Name and kind</td><td>Name, kind, number of terms. A sentence adds pinyin and translation.</td><td>Its terms with their tiers.</td></tr>
+</tbody></table></div>
+<p>To settle: the hanzi has no pinyin or audio of its own yet, and the root card shows no example in context.</p>
+
+<h3 id="wk-push">7. Too much for this draft, with pushback</h3>
+<ol>
+<li><b>Venn diagrams or planes for layer combinations.</b> A Venn reads for two or three sets and breaks beyond that. Turning two hub layers on already shows the overlap as terms pulled between two hubs. Planes need a layout with fixed axes. Worth a session with Hasan on what each combination should answer before drawing any.</li>
+<li><b>Frequency as an x axis.</b> Needs a verified frequency list, and an axis fights a force layout. It works as a second layout mode: x is frequency rank, y is cluster. Blocked on data, not on drawing.</li>
+<li><b>Four directions as the node shape.</b> With a linear ladder the diamond is fully fixed by the tier, so on the graph it would add no information yet. It earns the space once directions move independently. It is in the card now.</li>
+<li><b>Independent directions.</b> Needs your rule first: all four at a step before the next, or a maximum gap of two.</li>
+<li><b>Speaking.</b> The three speaking rungs are stand-ins: a tone choice, a self-marked say-it, a reply choice. Real speaking needs Chinese speech recognition.</li>
+<li><b>Where exercises live.</b> For now Practice sits on the preview card and runs the next rung inside the full card. Every term has rungs 1 to 4, built from the graph alone. Rungs 5 to 12 need a sentence and a dialogue, which five terms have by hand. The clean formula needs a sentence source built only from terms at tier 1 or more, and real images. A session view that strings several terms together is the missing piece, pending your exercise work.</li>
+<li><b>Idle slip.</b> Needs time and a schedule.</li>
+<li><b>Merging with Lexa.</b> Not started. This draft borrows Lexa's patterns so the merge stays cheap: the tutorial as one view, a settings box, a preview card with a loupe, column toggles on the table. Settings holds the view today and sign-in later.</li>
+<li><b>User-made categories.</b> I would not add them as categories. Category is meaning. A learner's or an institution's selection is a list, a second tag family that behaves like Source. Same hub mechanism, different job.</li>
+</ol>
+
+<h3 id="wk-pat">8. Single-use patterns and exceptions</h3>
+<ul>
+<li><b>In this set:</b> X＋吗 (你好吗), X＋语 (汉语), ＋子 as a noun ending (孩子), X＋学 for a school level (大学). Each has one member, so each stays a plain link.</li>
+<li><b>Two different things hide here.</b> A dormant pattern produces new terms predictably once more members arrive (汉语 then 英语, 法语). An exception does not: French yeux relates to œil but follows no template.</li>
+<li><b>Proposed rule.</b> The language map holds every pattern from the start. In a learner's graph a pattern becomes a hub at two members. An exception is never a hub: it is a direct root-to-term link flagged irregular, and it gets its own exercises because it cannot be reasoned out.</li>
+<li><b>Test for the label:</b> does it predict a term the learner has not met? If yes, pattern. If no, exception.</li>
+</ul>
+
+<h3 id="wk-data">9. Categories and data</h3>
+<ul>
+<li><b>Categories</b> are unchanged from 0.1 and assigned by Claude. Core words is a grab bag and should dissolve into Type once that layer proves itself.</li>
+<li><b>Types</b> (noun, verb, name, pronoun, adverb, phrase) are new and also assigned by Claude.</li>
+<li><b>Sources.</b> This set is internal. Open wordbanks and datasets replace it, with licences confirmed first.</li>
+<li><b>Saving.</b> Tiers, notes, link roles and added terms save with the artifact. A browser copy is the fallback.</li>
+</ul>
+`;
+const WK_LOGIC=`<h3 id="wk-logic">11. The graph has drifted from the initial logic</h3>
+<p>The key shows it. The language-graph work set out root or stem → pattern → form. The pilot now draws something wider, and several additions came from Chinese or from tools, not from that logic. It stays as is for now. It must be revisited, and made to hold across languages, before a second language goes in.</p>
+<div class="scroll"><table><thead><tr><th>Initial logic</th><th>What the pilot draws</th><th>Why it drifted</th><th>To decide</th></tr></thead><tbody>
+<tr><td>Three node kinds: root, pattern, form</td><td>Four: root, hanzi as letter, pattern, term</td><td>Chinese forced the script layer into view</td><td>Is the script unit a node in every language, or a property shown on demand?</td></tr>
+<tr><td>A chain: root → pattern → form</td><td>Pattern sits beside the term. Roots link straight to terms.</td><td>A Chinese compound has several roots and at most one pattern</td><td>One placement of pattern that also fits Arabic and Spanish</td></tr>
+<tr><td>The map is the language. The learner is an overlay.</td><td>The key mixes both: a term at tier 0 is learner state drawn as a node kind</td><td>Tiers arrived with the ladder</td><td>Two keys: one for the map, one for the overlay</td></tr>
+<tr><td>Pattern, meaning and collocation as layers</td><td>Roots, script, patterns, category, type, source and sentences as connections</td><td>Table columns became hubs. Sentences stand in for collocation.</td><td>Which are layers of the language and which are tags</td></tr>
+<tr><td>Frequency as a direction</td><td>Absent</td><td>No data yet</td><td>Source and licence</td></tr>
+<tr><td>The unit is a form</td><td>The unit is a term</td><td>Dictionary wording from the lookup</td><td>One word across Lexa, Lens and the pilot</td></tr>
+</tbody></table></div>
+
+<h3 id="wk-lang">12. Applying this to other languages, in this same artifact</h3>
+<p>The aim: a learner switches language and the infrastructure does not move. That needs the engine and the language kept apart.</p>
+<div class="scroll"><table><thead><tr><th>Fixed for every language: the engine</th><th>Supplied per language: the pack</th></tr></thead><tbody>
+<tr><td>Node kinds and link kinds</td><td>Terms with reading, meaning, category, type and source</td></tr>
+<tr><td>Tiers and the ladder's twelve slots</td><td>Units per term, each with its link and sense</td></tr>
+<tr><td>Cost, hops and the offer rule</td><td>Patterns, sentences and dialogues</td></tr>
+<tr><td>Map, lookup, card, table, filters, tutorial</td><td>The script inventory and what is already encountered</td></tr>
+<tr><td>Saving, per language</td><td>Labels and settings: what the script unit and the reading are called, text direction, fonts, which connections start on</td></tr>
+<tr><td></td><td>Exercise adapters: what tiles and the sound drill mean in that script</td></tr>
+</tbody></table></div>
+<p><b>Suggested process</b></p>
+<ol>
+<li><b>Settle section 11 and freeze neutral names:</b> script unit, root, pattern, term. Nothing in the engine may say hanzi or pinyin.</li>
+<li><b>Pull Chinese out into the first pack</b> with no change in behaviour. If anything changes, the split is not clean.</li>
+<li><b>Add a language switch</b> in settings. One pack loads at a time and tiers are stored per language.</li>
+<li><b>Build the second pack for Arabic</b> as a small batch: around 10 terms, then add. Arabic stresses what Chinese does not: root and pattern as separate hubs, a new script, right to left, forms that vary.</li>
+<li><b>Run the same checks as here:</b> costs and hops look right on the batch, a few varied terms climb the ladder, the card and the table need no change.</li>
+<li><b>Fix the engine wherever the pack needed a special case,</b> then repeat with Spanish or Portuguese, where the script is free and one stem has many forms.</li>
+<li><b>Only then replace the hand-made packs with open datasets.</b></li>
+</ol>
+<ul>
+<li><b>Ruled: hablar is one term.</b> Its forms are not terms. Conjugation, and declension in Russian or German, is taught and tested by a different set of exercises than Chinese needs.</li>
+<li><b>Proposal that follows: the pattern carries that ladder.</b> A term has its tier. A pattern such as the -ar present has its own. A form is ready when both are. Irregular forms cannot be derived, so they attach to the term as exceptions (section 8).</li>
+<li><b>Small batches.</b> Around 10 terms per language is enough to test the split, then add. Pushback: choose the 10 to share roots and patterns on purpose, or the map is ten loose dots and tests nothing.</li>
+<li><b>How a term enters.</b> Claude processes the term and creates the nodes that fit the logic: units, roots, links, senses and pattern, all flagged for checking. The term arrives new, at tier 0. The learner unlocks it by passing the first rung. Open: terms the learner already knows, which today are imported at tier 1 without that step.</li>
+<li><b>The rungs are not neutral yet.</b> Hanzi tiles and the tone drill are Chinese. The twelve slots stay fixed and the exercise in each slot comes from the pack.</li>
+<li><b>Every pack's labels are Claude's</b> until a speaker checks them.</li>
+<li><b>One artifact, several packs</b> will make the page heavy. Packs as data files beside the page is the route.</li>
+</ul>
+
+<h3 id="wk-sync">13. Keeping the graph in step with the data</h3>
+<p>For the full integration: the map, the count, the card and the table must all follow one source, and the graph must know how to update itself.</p>
+<div class="scroll"><table><thead><tr><th>Event</th><th>What has to update</th></tr></thead><tbody>
+<tr><td>A term is added</td><td>New term node, any new roots and script units, their links. Costs and hops of every new term that shares them.</td></tr>
+<tr><td>A tier changes</td><td>The term's badge and row. The derived tier of its roots and hanzi. Costs, hops and offer state of its new neighbours. The count when it crosses from 0 to 1.</td></tr>
+<tr><td>A link label changes</td><td>A root appears or disappears. Lines change style. Costs follow.</td></tr>
+<tr><td>A filter or connection changes</td><td>The view only. Nothing stored.</td></tr>
+</tbody></table></div>
+<ul>
+<li><b>Today</b> the page rebuilds everything from one saved state on every change. That is correct and simple at 74 terms. It will not hold at scale.</li>
+<li><b>For the backend:</b> derived values are computed on write or cached, not on every view. An added node is placed near its anchors without redrawing the whole map, so positions stay familiar. Map and table read the same rows.</li>
+<li><b>Check to keep:</b> after any change, the count, a term's badge on the map and its tier in the table must agree.</li>
+</ul>
+
+`;
+function drawWorkshop(M){
+  const checks=[];M.all.forEach(w=>w.links.forEach(l=>{if(l.check)checks.push([w,l]);}));
+  const split=[];M.hanzi.forEach(o=>{if(o.roots.size+o.loan.size+(o.spell.size?1:0)>1)split.push(o);});
+  let h=WK_STATIC;
+  h+='<h3 id="wk-check">10. Labels to check</h3><p><b>Hanzi with more than one use ('+split.length+').</b> These are where root and hanzi diverge.</p><div class="scroll"><table><thead><tr><th>Hanzi</th><th>Use</th><th>Terms</th></tr></thead><tbody>';
+  split.forEach(o=>{
+    [...o.roots].concat([...o.loan]).forEach(id=>{const R=M.roots.get(id);h+='<tr><td class="han">'+esc(o.h)+"</td><td>"+(R.loan?"letter in loan root "+esc(R.u):"root: "+esc(R.sense||"not labelled"))+'</td><td class="han">'+esc(R.terms.map(t=>t.w.hz).join("、"))+"</td></tr>";});
+    if(o.spell.size)h+='<tr><td class="han">'+esc(o.h)+'</td><td>letter</td><td class="han">'+esc([...o.spell].join("、"))+"</td></tr>";
+  });
+  h+="</tbody></table></div><p><b>Uncertain links ("+checks.length+").</b></p><div class=\"scroll\"><table><thead><tr><th>Term</th><th>Unit</th><th>Link</th><th>Sense</th></tr></thead><tbody>";
+  checks.forEach(([w,l])=>{h+='<tr class="row" data-w="'+esc(w.id)+'"><td class="han">'+esc(w.hz)+'</td><td class="han">'+esc(l.u)+"</td><td>"+ROLE[roleOf(w,l)]+"</td><td>"+esc(l.sense||"not labelled")+"</td></tr>";});
+  h+="</tbody></table></div>";
+  h+=WK_LOGIC;
+  h+='<p><button class="btn dark" id="copy-data">Copy all data as JSON</button> <span class="msg" id="copy-msg" role="status"></span></p><textarea id="copy-out" aria-label="Data as JSON" readonly></textarea>';
+  document.getElementById("wk").innerHTML=h;
+}
+function exportData(M){
+  return JSON.stringify({exported:new Date().toISOString(),ladder:LADDER.slice(1).map((r,i)=>({rung:i+1,direction:DIR[r[0]],exercise:r[1]})),
+    terms:M.all.map(w=>{const mm=M.m.get(w.id);return {term:w.hz,pinyin:w.py,meaning:w.en,category:CAT[w.cat].name,type:TYPES[w.type],source:SRC[w.src],pattern:w.pat?PAT[w.pat].name:"",
+      tier:mm.tier,newHanzi:mm.newHz,newRoots:mm.newRoots,offer:mm.state,note:S.notes[w.id]||"",
+      units:mm.units.map(u=>({unit:u.l.u,link:ROLE[u.role],sense:u.l.sense,check:u.l.check}))};}),
+    sentences:SENT},null,1);
+}
+
+/* ============================== RENDER ============================== */
+let M=null;
+function setP(id,on){const b=document.getElementById(id);if(b)b.setAttribute("aria-pressed",String(!!on));}
+function safe(f){try{f();}catch(e){try{console.error(e);}catch(_){}}}
+function render(){
+  M=buildModel();
+  const wk=UI.page==="workshop";
+  document.documentElement.classList.toggle("as-phone",UI.phone);
+  document.getElementById("screen").hidden=wk;document.getElementById("wkpage").hidden=!wk;
+  if(wk){drawWorkshop(M);return;}
+  document.getElementById("gwrap").hidden=UI.table;document.getElementById("tablewrap").hidden=!UI.table;
+  /* the table button and the term count travel together: over the map, or first in the table's tool row */
+  {const cr=document.getElementById("countrow"),home=UI.table?document.querySelector("#tablewrap .tools"):document.getElementById("gwrap");if(cr.parentNode!==home){if(UI.table)home.prepend(cr);else home.insertBefore(cr,home.querySelector(".zoom"));}}
+  setP("b-table",UI.table);setP("b-key",UI.key);setP("b-filt",!!UI.filt);setP("b-help",UI.tut>=0);
+  /* each part draws on its own, so one failing never blocks the others */
+  if(UI.table){safe(()=>drawTable(M));safe(drawCols);}
+  else{safe(()=>drawGraph(M));safe(()=>drawSide(M));}
+  safe(()=>drawCount(M));
+  safe(()=>drawPanel(M));safe(()=>drawModal(M));safe(drawTut);
+}
+function setTier(id,delta){
+  const w=M.byId.get(id);if(!w)return;
+  const n=Math.max(0,Math.min(TOP,tierOf(w)+delta));if(n===tierOf(w))return;
+  S.tiers[id]=n;if(UI.ex&&UI.ex.id===id)UI.ex=null;save();render();
+}
+function goPage(p){
+  UI.page=p;UI.modal=null;UI.ex=null;UI.tut=-1;
+  try{history.replaceState(null,"","#"+p);}catch(_){try{location.hash=p;}catch(__){}}
+  render();
+  try{document.body.scrollTop=0;document.documentElement.scrollTop=0;}catch(_){}
+  if(p==="pilot"&&!UI.table)fitView();
+}
+
+/* ============================== KEY + FILTERS ============================== */
+/* Opened by the key icon, top right of the map: the filters box, then the key. Each group opens on its own. */
+function fgroup(id,label,summary,body){
+  const open=UI.fOpen.has(id);
+  return '<div class="fg"><button class="fgh" id="fg-'+id+'" data-fg="'+id+'" aria-expanded="'+open+'"><b>'+label+'</b><span>'+summary+"</span></button>"+(open?'<div class="fgb">'+body+"</div>":"")+"</div>";
+}
+function allNone(id){return '<div class="fgan"><button class="btn sm" data-fall="'+id+'" data-v="1">Select all</button><button class="btn sm" data-fall="'+id+'" data-v="0">Deselect all</button></div>';}
+function filtersHtml(M){
+  const nc=CATS.filter(c=>!UI.xCat.has(c.id)).length,srcs=Object.keys(SRC),ns=srcs.filter(k=>!UI.xSrc.has(k)).length;
+  return fgroup("layers","Connect by",UI.layers.size+" of "+LAYERS.length,allNone("layers")+'<div class="fvals layers" id="layers">'+LAYERS.map(l=>'<label for="ly-'+l[0]+'"><input type="checkbox" id="ly-'+l[0]+'" value="'+l[0]+'"'+(UI.layers.has(l[0])?" checked":"")+">"+l[1]+"</label>").join("")+"</div>")+
+    fgroup("cat","Category",nc+" of "+CATS.length,allNone("cat")+'<div class="fvals">'+CATS.map(c=>'<button class="chipb" data-fcat="'+c.id+'" aria-pressed="'+!UI.xCat.has(c.id)+'"><i class="sw" style="background:var(--c'+c.slot+')"></i>'+esc(c.name)+"</button>").join("")+"</div>")+
+    fgroup("src","Source",ns+" of "+srcs.length,allNone("src")+'<div class="fvals">'+srcs.map(k=>'<button class="chipb" data-fsrc="'+k+'" aria-pressed="'+!UI.xSrc.has(k)+'">'+SRC[k]+"</button>").join("")+"</div>");
+}
+function drawSide(M){
+  document.getElementById("side").hidden=!UI.key;
+  document.getElementById("fpop").hidden=!UI.filt;
+  document.getElementById("fbox").innerHTML=UI.filt?filtersHtml(M):"";
+  drawKey();
+}
+
+/* ============================== TUTORIAL ============================== */
+/* Lives in the light bulb. One step per view, nothing to scroll. Each step sets the page up and marks the thing it describes. */
+const TUT=[
+  {title:"The map",text:"Pills are terms, circles are roots, small squares are hanzi used as letters, dark tags are patterns. The number top left counts your terms. Drag to move, scroll to zoom, click a node to open it.",sel:["#gwrap"],pre(){UI.table=false;UI.key=false;}},
+  {title:"Filters",text:"The filter icon, right of the search, opens the filters: what connects the map, categories and sources. Each group opens on a click and has select all and deselect all.",sel:["#fpop"],pre(){UI.table=false;UI.key=false;UI.filt=true;}},
+  {title:"The key",text:"The key icon, top right of the map, opens the key. New in the key shows or hides the terms at tier 0.",sel:["#side"],pre(){UI.table=false;UI.filt=false;UI.key=true;}},
+  {title:"Lines and tiers",text:"Solid: built from. Thin: meaning faded. Dotted: only spelled with. The badge on a term is its tier, 1 to 12. A dashed pill is new, at tier 0, and its badge is the new hanzi it needs.",sel:["#key"],pre(){UI.table=false;UI.key=true;}},
+  {title:"Look up",text:"Type a term, hanzi, root or meaning. Matches appear underneath. Choosing one opens its card and centres it on the map.",sel:["#q"],pre(){UI.key=false;UI.filt=false;UI.sel=null;}},
+  {title:"The card",text:"A selected node opens a small card with the essentials. The loupe opens the full card: what it is built from, its ladder and its reach.",sel:["#pbody"],pre(){UI.table=false;UI.key=false;UI.sel={t:"w",id:"茶"};UI.center=true;}},
+  {title:"Practice",text:"Practice runs the next rung of the term's ladder. A right answer moves it up one tier, on the map and in the table. Passing the first rung turns a new term into one of yours.",sel:['#pbody [data-ex="start"]',"#pbody"],pre(){UI.table=false;UI.showNew=true;UI.sel={t:"w",id:"吃饭"};UI.center=true;}},
+  {title:"Table",text:"The three bars left of the term count switch between map and table. Columns chooses what the table shows.",sel:["#b-table"],pre(){UI.sel=null;}},
+  {title:"Settings and workshop",text:"The gear holds general settings, such as the desktop or phone view. Workshop opens the working notes on their own page.",sel:["#b-set"]}
+];
+function tutGo(i){
+  if(i<0||i>=TUT.length){UI.tut=-1;render();return;}
+  UI.tut=i;UI.modal=null;UI.ex=null;UI.res=false;const s=TUT[i];if(s.pre)s.pre();render();
+}
+function drawTut(){
+  document.querySelectorAll(".tour-target").forEach(e=>e.classList.remove("tour-target"));
+  const box=document.getElementById("tut");
+  if(UI.tut<0){box.hidden=true;box.innerHTML="";return;}
+  const s=TUT[UI.tut],n=TUT.length;
+  box.innerHTML='<div class="mh"><h2>Tutorial</h2><button class="icon" data-tutend="1" aria-label="Close the tutorial" title="Close">×</button></div>'+
+    '<div class="tb"><div class="n">'+(UI.tut+1)+" of "+n+"</div><h3>"+s.title+"</h3><p>"+s.text+"</p>"+
+    '<div class="row"><button class="btn sm" id="tut-back" data-tut="-1"'+(UI.tut===0?" disabled":"")+'>Back</button><button class="btn dark sm" id="tut-next" data-tut="1">'+(UI.tut===n-1?"Done":"Next")+"</button></div></div>";
+  box.hidden=false;
+  let el=null;for(const q of s.sel){el=document.querySelector(q);if(el)break;}
+  let left=false;
+  if(el){
+    el.classList.add("tour-target");
+    try{el.scrollIntoView({block:"nearest"});}catch(e){}
+    const r=el.getBoundingClientRect(),sc=document.getElementById("screen").getBoundingClientRect();
+    left=sc.width>0&&(r.left+r.right)/2>sc.left+sc.width/2&&r.top<sc.top+sc.height*.55;
+  }
+  box.classList.toggle("left",left);
+}
+
+/* ============================== SAVE ============================== */
+let dbDoc=null,writing=false,dirty=false,saveTimer=null,stateGeneration=0;
+function snapshot(){return JSON.parse(JSON.stringify({v:2,tiers:S.tiers,notes:S.notes,roles:S.roles,added:S.added,updated:new Date().toISOString()}));}
+function adopt(d){
+  if(!d||typeof d!=="object")return;
+  S.tiers=(d.tiers&&typeof d.tiers==="object")?d.tiers:{};
+  S.notes=(d.notes&&typeof d.notes==="object")?d.notes:{};
+  S.roles=(d.roles&&typeof d.roles==="object")?d.roles:{};
+  S.added=Array.isArray(d.added)?d.added:[];
+  structV++;
+}
+function save(){
+  stateGeneration++;
+  try{localStorage.setItem(LS_KEY,JSON.stringify(snapshot()));}catch(e){}
+  if(!dbDoc)return;
+  clearTimeout(saveTimer);saveTimer=setTimeout(pushDb,700);
+}
+async function pushDb(){
+  if(!dbDoc)return;
+  if(writing){dirty=true;return;}
+  writing=true;
+  try{await dbDoc.set(snapshot());}catch(e){}
+  writing=false;
+  if(dirty){dirty=false;pushDb();}
+}
+async function initCaps(){
+  if(!window.claude||typeof window.claude.use!=="function")return;
+  const hydrationGeneration=stateGeneration;
+  window.claude.use("tts").then(t=>{if(t){ttsNS=t;drawCard(M);}}).catch(()=>{});
+  try{
+    const db=await window.claude.use("db");if(!db)return;
+    const ref=db.doc("pilot/state2");
+    const snap=await Promise.race([ref.get(),new Promise((_,rej)=>setTimeout(()=>rej(new Error("timeout")),10000))]);
+    dbDoc=ref;
+    /* A late initial snapshot must not replace edits made while loading. */
+    if(stateGeneration!==hydrationGeneration){clearTimeout(saveTimer);saveTimer=setTimeout(pushDb,700);return;}
+    if(snap&&snap.exists){adopt(snap.data());try{localStorage.setItem(LS_KEY,JSON.stringify(snapshot()));}catch(e){}render();}
+  }catch(e){dbDoc=null;}
+}
+
+/* ============================== EVENTS ============================== */
+function removeAddedTerm(id){
+  if(!S.added.some(a=>a&&a.hz===id))return;
+  S.added=S.added.filter(a=>!a||a.hz!==id);delete S.tiers[id];delete S.notes[id];
+  /* Added-term units are single hanzi; split at the last delimiter so a
+     delimiter in a term's text cannot remove another term's overrides. */
+  Object.keys(S.roles).forEach(k=>{if(k.slice(0,k.lastIndexOf("|"))===id)delete S.roles[k];});
+  UI.sel=null;UI.ex=null;UI.modal=null;structV++;save();render();
+}
+function addTerm(){
+  const hz=document.getElementById("a-hz").value.trim(),msg=document.getElementById("a-msg");
+  if(!hz||![...hz].some(isHan)){msg.textContent="Type the term in hanzi first.";return;}
+  if(allWords().some(w=>w.id===hz)){msg.textContent=hz+" is already in the set.";return;}
+  S.added.push({hz,py:document.getElementById("a-py").value.trim(),en:document.getElementById("a-en").value.trim(),cat:document.getElementById("a-cat").value,type:document.getElementById("a-type").value});
+  ["a-hz","a-py","a-en"].forEach(i=>document.getElementById(i).value="");
+  msg.textContent="Added "+hz+" at tier 0. Label its links in the full card.";
+  UI.xCat.clear();UI.xSrc.clear();UI.sel={t:"w",id:hz};UI.ex=null;UI.res=false;structV++;save();render();
+}
+function init(){
+  try{const raw=localStorage.getItem(LS_KEY);if(raw)adopt(JSON.parse(raw));}catch(e){}
+  document.getElementById("a-cat").innerHTML=CATS.map(c=>'<option value="'+c.id+'">'+esc(c.name)+"</option>").join("")+'<option value="">Uncategorised</option>';
+  document.getElementById("a-type").innerHTML=Object.keys(TYPES).map(k=>'<option value="'+k+'">'+TYPES[k]+"</option>").join("");
+  buildThead();drawKey();
+  if((location.hash||"")==="#workshop")UI.page="workshop";
+  try{window.speechSynthesis.getVoices();window.speechSynthesis.addEventListener("voiceschanged",()=>{if(!UI.ex&&UI.page==="pilot")drawCard(M);});}catch(e){}
+  render();
+
+  document.addEventListener("click",e=>{
+    const t=e.target;
+    if(!t.closest("#colpanel,#b-cols")&&UI.colsOpen){UI.colsOpen=false;document.getElementById("colpanel").hidden=true;document.getElementById("b-cols").setAttribute("aria-expanded","false");}
+    if(t.closest("#b-back")){goPage("pilot");return;}
+    if(t.closest("#b-wk")){goPage("workshop");return;}
+    if(t.closest("#b-help")){tutGo(UI.tut>=0?-1:0);return;}
+    if(t.closest("[data-tutend]")){tutGo(-1);return;}
+    const tu=t.closest("[data-tut]");if(tu){const n=UI.tut+(+tu.dataset.tut);tutGo(n>=TUT.length?-1:Math.max(0,n));return;}
+    const fg=t.closest("[data-fg]");if(fg){const k=fg.dataset.fg;UI.fOpen.has(k)?UI.fOpen.delete(k):UI.fOpen.add(k);drawSide(M);return;}
+    const fa=t.closest("[data-fall]");if(fa){const k=fa.dataset.fall,on=fa.dataset.v==="1";if(k==="layers")UI.layers=new Set(on?LAYERS.map(l=>l[0]):[]);else if(k==="cat")UI.xCat=new Set(on?[]:CATS.map(c=>c.id));else UI.xSrc=new Set(on?[]:Object.keys(SRC));render();return;}
+    if(t.closest("#b-set")){UI.modal=UI.modal==="settings"?null:"settings";UI.ex=null;render();return;}
+    if(t.id==="modal"||t.closest("[data-mclose]")){UI.modal=null;UI.ex=null;render();return;}
+        const ph=t.closest("[data-phone]");if(ph){UI.phone=ph.dataset.phone==="1";render();if(!UI.table)fitView();return;}
+    if(t.closest("#b-table")){UI.table=!UI.table;UI.colsOpen=false;render();return;}
+    if(t.closest("#b-key")){UI.key=!UI.key;render();return;}
+    if(t.closest("#b-filt")){UI.filt=!UI.filt;render();return;}
+    if(t.closest("[data-new]")){UI.showNew=!UI.showNew;if(!UI.showNew&&UI.sel&&UI.sel.t==="w"&&M.byId.has(UI.sel.id)&&M.m.get(UI.sel.id).tier===0){UI.sel=null;UI.ex=null;}render();return;}
+    if(t.closest("#b-cols")){UI.colsOpen=!UI.colsOpen;drawCols();return;}
+    const cs=t.closest("[data-colset]");if(cs){UI.cols=new Set(cs.dataset.colset==="all"?COLS.map(c=>c[3]):COL_SIMPLE);drawCols();return;}
+    if(t.closest("[data-expand]")){UI.modal="card";render();return;}
+    if(t.closest("[data-close]")){UI.sel=null;UI.ex=null;render();return;}
+    const sy=t.closest("[data-say]");if(sy){speak(sy.dataset.say);return;}
+    const fd=t.closest("[data-find]");if(fd){const s=fd.dataset.find;focusNode(s[0],s.slice(2),true);return;}
+    const fc=t.closest("[data-fcat]");if(fc){const k=fc.dataset.fcat;UI.xCat.has(k)?UI.xCat.delete(k):UI.xCat.add(k);render();return;}
+    const fs=t.closest("[data-fsrc]");if(fs){const k=fs.dataset.fsrc;UI.xSrc.has(k)?UI.xSrc.delete(k):UI.xSrc.add(k);render();return;}
+    const so=t.closest("[data-sort]");if(so){const k=so.dataset.sort;UI.sort=UI.sort.k===k?{k,dir:-UI.sort.dir}:{k,dir:1};render();return;}
+    const jp=t.closest("[data-jump]");if(jp){const el=document.getElementById(jp.dataset.jump);if(el){try{el.scrollIntoView({block:"start"});}catch(_){}}return;}
+    const tr=t.closest("[data-tier]");if(tr){const row=tr.closest("tr[data-w]");const id=row?row.dataset.w:(UI.sel&&UI.sel.t==="w"?UI.sel.id:null);if(id)setTier(id,+tr.dataset.tier);return;}
+    const go=t.closest("[data-go]");if(go){const s=go.dataset.go;focusNode(s[0],s.slice(2),true);return;}
+    const exb=t.closest("[data-ex]");
+    if(exb&&UI.sel&&UI.sel.t==="w"){
+      const a=exb.dataset.ex,w=M.byId.get(UI.sel.id),ex=UI.ex;
+      if(a==="start"||a==="next"){UI.ex=null;startEx(M,w);if(UI.ex)UI.modal="card";render();}
+      else if(a==="close"){UI.ex=null;render();}
+      else if(a==="check"&&ex&&!ex.done){
+        if(ex.spec.kind==="arrange")finishEx(ex.picked.map(i=>ex.spec.pool[i]).join("")===ex.spec.answer.join(""));
+        else{const inp=document.getElementById("ex-in");ex.typed=inp?inp.value:"";const p=plain(ex.typed);finishEx(!!p&&(p===plain(ex.spec.answer.hz)||p===plain(ex.spec.answer.py)));}
+      }
+      else if(a==="self-ok")finishEx(true);else if(a==="self-no")finishEx(false);
+      else if(a==="reveal"&&ex&&!ex.done){ex.reveal=true;drawModal(M);}
+      return;
+    }
+    const op=t.closest("[data-opt]");if(op&&UI.ex&&!UI.ex.done){const i=+op.dataset.opt;UI.ex.choice=i;finishEx(!!UI.ex.spec.options[i].ok);return;}
+    const tl=t.closest("[data-tile]");if(tl&&UI.ex&&!UI.ex.done){UI.ex.picked.push(+tl.dataset.tile);drawModal(M);return;}
+    const ut=t.closest("[data-untile]");if(ut&&UI.ex&&!UI.ex.done){UI.ex.picked.splice(+ut.dataset.untile,1);drawModal(M);return;}
+    if(t.id==="rm-word"&&UI.sel){removeAddedTerm(UI.sel.id);return;}
+    if(t.id==="a-add"){addTerm();return;}
+    if(t.id==="copy-data"){
+      const txt=exportData(M),msg=document.getElementById("copy-msg"),out=document.getElementById("copy-out");
+      const fallback=()=>{out.value=txt;out.style.display="block";out.select();msg.textContent="Copying was blocked. Select the text below and copy it.";};
+      try{navigator.clipboard.writeText(txt).then(()=>{msg.textContent="Copied.";},fallback);}catch(_){fallback();}
+      return;
+    }
+    if(t.closest("input,textarea,select,button,summary,label"))return;
+    const row=t.closest("tr[data-w]");
+    if(row){if(UI.page==="workshop"){UI.page="pilot";try{history.replaceState(null,"","#pilot");}catch(_){}}focusNode("w",row.dataset.w,false);return;}
+    const node=t.closest(".node");if(node){const s=node.dataset.id,ty=s[0],id=s.slice(2);if(UI.sel&&UI.sel.t===ty&&UI.sel.id===id){UI.sel=null;UI.ex=null;render();}else focusNode(ty,id,false);return;}
+  });
+  document.addEventListener("change",e=>{
+    const t=e.target;
+    if(t.closest("#layers")){t.checked?UI.layers.add(t.value):UI.layers.delete(t.value);render();}
+    else if(t.dataset&&t.dataset.col){
+      const k=t.dataset.col;
+      if(t.checked)UI.cols.add(k);else{UI.cols.delete(k);if(TF_OF[k]&&UI.tf[TF_OF[k]]){UI.tf[TF_OF[k]]="";const el=document.getElementById("tf-"+k);if(el)el.value="";}}
+      drawTable(M);drawCols();
+    }
+    else if(t.dataset&&t.dataset.roleUnit&&UI.sel&&UI.sel.t==="w"){S.roles[UI.sel.id+"|"+t.dataset.roleUnit]=t.value;structV++;save();render();}
+    else if(t.id==="tf-cat"){UI.xCat=new Set(t.value?CATS.map(c=>c.id).concat([""]).filter(k=>k!==t.value):[]);render();}
+    else if(t.id==="tf-src"){UI.xSrc=new Set(t.value?Object.keys(SRC).filter(k=>k!==t.value):[]);render();}
+    else if(t.id==="tf-type"){UI.tf.type=t.value;drawTable(M);}
+    else if(t.id==="tf-pat"){UI.tf.pat=t.value;drawTable(M);}
+    else if(t.id==="tf-tier"){UI.tf.tier=t.value;drawTable(M);}
+    else if(t.id==="tf-offer"){UI.tf.offer=t.value;drawTable(M);}
+    else if(t.classList&&t.classList.contains("note")){const id=t.closest("tr").dataset.w;if(t.value)S.notes[id]=t.value;else delete S.notes[id];save();}
+    else if(t.id==="card-note"&&UI.sel){if(t.value)S.notes[UI.sel.id]=t.value;else delete S.notes[UI.sel.id];save();if(UI.table)drawTable(M);}
+  });
+  document.addEventListener("input",e=>{
+    const t=e.target;
+    if(t.id==="q"){UI.res=true;drawPanel(M);}
+    else if(t.id==="tf-term"){UI.tf.term=t.value;drawTable(M);}
+    else if(t.id==="tf-py"){UI.tf.py=t.value;drawTable(M);}
+    else if(t.id==="tf-en"){UI.tf.en=t.value;drawTable(M);}
+    else if(t.id==="ex-in"&&UI.ex)UI.ex.typed=t.value;
+  });
+  document.addEventListener("keydown",e=>{
+    if(e.key==="Escape"){
+      if(UI.modal){UI.modal=null;UI.ex=null;render();}
+      else if(UI.tut>=0){tutGo(-1);}
+      else if(UI.res){UI.res=false;drawPanel(M);}
+    }
+    if(e.key!=="Enter")return;
+    const t=e.target;
+    if(t.id==="q"){const f=document.querySelector("#pbody [data-find]");if(f&&UI.res)f.click();}
+    else if(t.id==="ex-in"){const b=document.querySelector('[data-ex="check"]');if(b)b.click();}
+    else if(t.id==="a-hz"||t.id==="a-en"||t.id==="a-py")addTerm();
+  });
+  document.getElementById("q").addEventListener("focus",e=>{if(e.target.value.trim()){UI.res=true;drawPanel(M);}});
+  window.addEventListener("hashchange",()=>{const p=(location.hash||"")==="#workshop"?"workshop":"pilot";if(p!==UI.page){UI.page=p;UI.modal=null;UI.tut=-1;render();if(p==="pilot"&&!UI.table)fitView();}});
+
+  /* pan, zoom, hover */
+  const svg=document.getElementById("svg"),wrap=document.getElementById("gwrap"),tip=document.getElementById("tip");
+  const pxToSvg=()=>{try{const m=svg.getScreenCTM();if(m&&m.a)return 1/m.a;}catch(_){}const r=svg.getBoundingClientRect();return r.width?view.w/r.width:1;};
+  const toSvg=e=>{
+    try{const m=svg.getScreenCTM();if(m){const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const q=p.matrixTransform(m.inverse());return [q.x,q.y];}}catch(_){}
+    const r=svg.getBoundingClientRect();return [view.x+(e.clientX-r.left)/(r.width||1)*view.w,view.y+(e.clientY-r.top)/(r.height||1)*view.h];
+  };
+  const zoomBy=(f,cx,cy)=>{
+    const nw=Math.max(160,Math.min(7000,view.w*f)),k=nw/view.w;
+    if(cx==null){cx=view.x+view.w/2;cy=view.y+view.h/2;}
+    view.x=cx-(cx-view.x)*k;view.y=cy-(cy-view.y)*k;view.w=nw;view.h*=k;applyView();
+  };
+  svg.addEventListener("wheel",e=>{e.preventDefault();const p=toSvg(e);zoomBy(e.deltaY>0?1.12:.89,p[0],p[1]);},{passive:false});
+  let drag=null;
+  svg.addEventListener("pointerdown",e=>{if(e.target.closest(".node"))return;drag={x:e.clientX,y:e.clientY,vx:view.x,vy:view.y,k:pxToSvg(),moved:false};svg.classList.add("panning");try{svg.setPointerCapture(e.pointerId);}catch(_){}});
+  svg.addEventListener("pointermove",e=>{
+    if(drag){if(Math.abs(e.clientX-drag.x)+Math.abs(e.clientY-drag.y)>4)drag.moved=true;view.x=drag.vx-(e.clientX-drag.x)*drag.k;view.y=drag.vy-(e.clientY-drag.y)*drag.k;applyView();return;}
+    const n=e.target.closest&&e.target.closest(".node");
+    if(!n){tip.style.display="none";return;}
+    const r=wrap.getBoundingClientRect();tip.textContent=tipText(M,n.dataset.id);tip.style.display="block";
+    tip.style.left=Math.max(4,Math.min(r.width-270,e.clientX-r.left+14))+"px";tip.style.top=(e.clientY-r.top+14)+"px";
+  });
+  const endDrag=()=>{const still=drag&&!drag.moved;drag=null;svg.classList.remove("panning");if(still&&UI.sel){UI.sel=null;UI.ex=null;render();}};
+  svg.addEventListener("pointerup",endDrag);svg.addEventListener("pointercancel",endDrag);
+  svg.addEventListener("pointerleave",()=>{tip.style.display="none";});
+  document.getElementById("z-in").addEventListener("click",()=>zoomBy(.8));
+  document.getElementById("z-out").addEventListener("click",()=>zoomBy(1.25));
+  document.getElementById("z-fit").addEventListener("click",fitView);
+  let rz=null;window.addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(()=>{if(!UI.table&&UI.page==="pilot")fitView();},150);});
+
+  initCaps();
+}
+init();
+</script>
+</body>
+</html>
