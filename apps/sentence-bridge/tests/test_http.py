@@ -1,3 +1,4 @@
+from concurrent.futures import ThreadPoolExecutor
 import json
 import sys
 import unittest
@@ -103,3 +104,43 @@ class HTTPTests(unittest.TestCase):
         self.assertEqual(self.request("/api/answer", answer, cookie)[2], done)
         self.assertEqual(self.request("/api/answer", {**answer, "optionId": other["id"]}, cookie)[0], 409)
         self.assertEqual(self.request("/api/state", cookie=cookie)[2], done)
+
+
+    def test_pack_selection_abstention_and_isolation(self):
+        cookie, chinese = self.session()
+        self.assertIn(b"sw", self.request("/packs")[2])
+        sw = "?source=SW&output=en"
+        self.assertEqual(self.request("/api/state" + sw, cookie=cookie)[2], {"phase": "unstarted"})
+        code, headers, state = self.request("/api/replay" + sw, {"scenario": "teacher"}, cookie)
+        self.assertEqual(code, 200)
+        self.assertEqual(state["language"], "sw")
+        all_cookies = cookie + "; " + headers["Set-Cookie"].split(";")[0]
+        self.assertEqual(self.request("/api/state", cookie=all_cookies)[2]["runId"], chinese["runId"])
+        self.assertEqual(self.request("/api/state" + sw, cookie=all_cookies)[2]["runId"], state["runId"])
+        cmd = {"runId": chinese["runId"], "anchorId": chinese["anchor"]["occurrenceId"]}
+        self.assertEqual(self.request("/api/help" + sw, cmd, all_cookies)[0], 409)
+        missing = "?source=sw&output=fr"
+        self.assertEqual(self.request("/api/state" + missing)[2]["decision"]["reasonCode"], "content-unavailable")
+        self.assertIn(b"No suggestion", self.request("/" + missing)[2])
+        self.assertEqual(self.request("/api/replay" + missing, {"scenario": "teacher"})[0], 409)
+        self.assertEqual(self.request("/api/state?source=sw")[0], 400)
+        self.assertEqual(self.request("/api/state", Origin="http://other.invalid", cookie=all_cookies)[0], 403)
+
+    def test_command_validation_and_concurrent_delivery(self):
+        cookie, state = self.session()
+        cmd = {"runId": state["runId"], "anchorId": state["anchor"]["occurrenceId"]}
+        self.assertEqual(self.request("/api/help", {**cmd, "score": "correct"}, cookie)[0], 400)
+        self.assertEqual(self.request("/api/help", {**cmd, "anchorId": []}, cookie)[0], 400)
+        for action in ("help", "return", "check"):
+            with ThreadPoolExecutor(2) as workers:
+                responses = list(workers.map(lambda _: self.request("/api/" + action, cmd, cookie), range(2)))
+            self.assertEqual([r[0] for r in responses], [200, 200])
+            self.assertEqual(responses[0][2], responses[1][2])
+        trial = responses[0][2]["check"]
+        wrong = next(o["id"] for o in trial["options"] if o["text"] == "goodbye")
+        answer = {**cmd, "attemptId": trial["id"], "optionId": wrong}
+        with ThreadPoolExecutor(2) as workers:
+            responses = list(workers.map(lambda _: self.request("/api/answer", answer, cookie), range(2)))
+        self.assertEqual([r[0] for r in responses], [200, 200])
+        self.assertEqual(responses[0][2], responses[1][2])
+        self.assertEqual(responses[0][2]["result"]["outcome"], "incorrect")

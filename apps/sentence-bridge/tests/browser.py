@@ -10,7 +10,7 @@ from pathlib import Path
 from playwright.sync_api import expect, sync_playwright
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from packs import compile_pack, examples
+from packs import compile_pack, examples, select_pack
 from run import serve
 
 
@@ -57,6 +57,8 @@ def verify_pack(browser, database, pack):
             page.reload()
             expect(dialog.locator(".c-form")).to_have_text(pack["sources"][pack["fresh"]]["text"])
             expect(page.locator("#screen")).to_be_hidden()
+            if pack.get("prompt"):
+                expect(dialog.get_by_text(pack["prompt"], exact=True)).to_have_attribute("lang", pack["targets"][pack["target"]]["outputLanguage"])
             dialog.get_by_role("button", name=gloss, exact=True).click()
             expect(page.locator(".bridge-card")).to_contain_text("Check recorded")
             state = page.evaluate("fetch('/api/state').then(r=>r.json())")
@@ -159,6 +161,20 @@ def verify(executable):
             expect(page.get_by_role("button", name="Replay this starting state")).to_be_in_viewport()
             passed("Final result survives a narrow-screen reload")
             assert not errors, errors
+            page.get_by_role("link", name="Sentence packs").click()
+            page.get_by_role("link", name="sw → en").click()
+            expect(page.locator("#bridge-case")).to_have_value("teacher")
+            page.get_by_role("button", name="Open contextual help").click()
+            expect(page.locator(".bridge-card bdi").last).to_have_text("tea")
+            page.get_by_role("link", name="Sentence packs").click()
+            page.get_by_label("Source language tag").fill("ga")
+            page.get_by_label("Answer language tag").fill("fr")
+            page.get_by_role("button", name="Open sentence").click()
+            expect(page.get_by_role("heading", name="No suggestion")).to_be_visible()
+            expect(page.get_by_role("button", name="Open contextual help")).to_have_count(0)
+            page.goto(origin)
+            expect(page.get_by_text("Check recorded", exact=True)).to_be_visible()
+            passed("Picker switches direction, abstains for missing content and resumes the original Chinese result")
             context.close()
             for spec in examples():
                 verify_pack(browser, Path(td) / (spec["id"] + ".sqlite"), compile_pack(spec))
@@ -168,6 +184,20 @@ def verify(executable):
                     + spec["helpLanguage"]
                     + " · three states, exact return, reload, fresh response"
                 )
+            custom = {
+                "id": "pl-de-reading", "sourceLanguage": "pl", "helpLanguage": "de",
+                "translation": "Auf dem Tisch liegen ein Buch und ein Kugelschreiber.",
+                "prompt": "Was bedeutet der markierte Teil hier?",
+                "terms": {"a": {"sense": "pen", "form": "długopis", "choices": ["Kugelschreiber", "Schlüssel", "Tasche"]},
+                          "b": {"sense": "book", "form": "książka", "choices": ["Buch", "Tisch", "Tür"]}},
+                "sentences": {"bridge": "Na stole leżą [[b|książka]] i [[a|długopis]].",
+                              "seed-anchor": "Ten [[a|długopis]] jest nowy.", "seed-target": "Ta [[b|książka]] jest ciekawa.",
+                              "fresh": "Podoba mi się twoja [[b|książka]]."},
+            }
+            path = Path(td) / "polish.json"
+            path.write_text(json.dumps(custom, ensure_ascii=False), encoding="utf-8")
+            verify_pack(browser, Path(td) / "polish.sqlite", select_pack(path=path))
+            passed("Polish → German from a local pack file, including the authored German question")
             return {"browser": browser.version, "checks": checks, "result": result}
         finally:
             browser.close()

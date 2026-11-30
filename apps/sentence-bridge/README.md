@@ -18,6 +18,8 @@ Training help and each check’s assistance are recorded separately. A correct r
 
 ## Try another direction
 
+Choose **Sentence packs** on the card to switch languages in the same browser. Pick a listed pair or enter the exact source and answer language tags. If a pair has no authored material, the reader shows **No suggestion**. Returning to a pair resumes its own fictional history. A custom pack may include a `prompt` in its answer language.
+
 ```sh
 cd apps/sentence-bridge
 python run.py --list-languages
@@ -27,7 +29,7 @@ python run.py --pack my-pack.json --open
 
 The Chinese fixture opens Patrick’s pinned view. Other directions use the same sentence-card adapter in a minimal reader with English controls. Each object in [examples.json](examples.json) is a complete pack. Save one object as a UTF-8 JSON file to edit it. Set the source and help language tags, two distinct senses, the sentence translation and three answer choices per sense. Put the correct gloss first in the pack. The server randomizes the presented choices and generates opaque choice IDs.
 
-Mark the exact forms in the bridge sentence with `[[a|…]]` and `[[b|…]]`. Supply separate baseline sentences for each sense and a fresh sentence for the second sense. Authored spans preserve punctuation, whitespace, script and inflection. A supplied pack can introduce a new language or direction without registry changes. A missing pack gives an explicit error. The bundled directions are executable examples. Linguistic review of new content remains a separate step.
+Mark the exact forms in the bridge sentence with `[[a|…]]` and `[[b|…]]`. Supply separate baseline sentences for each sense and a fresh sentence for the second sense. Authored spans preserve punctuation, whitespace, script and inflection. A supplied pack can introduce a new language or direction without registry changes. The command-line launcher reports a missing pack before it starts. The bundled directions are executable examples. Linguistic review of new content remains a separate step.
 
 ## Verify locally
 

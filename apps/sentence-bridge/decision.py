@@ -58,6 +58,7 @@ def demonstrated(rows, owner, target):
         and r["target"] == target
         and r["kind"] == "contextual-recognition"
         and r["outcome"] == "correct"
+        and r["fresh"]["differentSourceText"] is True
         and r["fresh"]["previouslyIssuedInScope"] is False
         and r["checkHelp"]["assistanceCondition"] == "no-recorded-assistance"
     ]
@@ -121,7 +122,7 @@ class Bridge:
             "text": self.pack["sources"][source]["text"],
             "targetSpans": o["ranges"],
             "responseType": "choice",
-            "prompt": "What does the highlighted part mean here?",
+            "prompt": self.pack.get("prompt") or "What does the highlighted part mean here?",
             "reviewStatus": "synthetic-fixture",
             "options": [{"id": str(i), "text": v} for i, v in enumerate([target["meaning"], *distractors])],
             "answerKey": ["0"],
@@ -190,8 +191,8 @@ class Bridge:
     def evidence(self, db, owner):
         rows = db.execute(
             """SELECT a.payload AS trial, a.episode_id, r.payload FROM contextual_eval_responses r
-             JOIN contextual_eval_attempts a ON a.owner_user_id=r.owner_user_id AND a.id=r.attempt_id
-             JOIN contextual_eval_episodes e ON e.owner_user_id=a.owner_user_id AND e.id=a.episode_id
+             JOIN contextual_eval_attempts a ON a.owner_user_id=r.owner_user_id AND a.scope=r.scope AND a.id=r.attempt_id
+             JOIN contextual_eval_episodes e ON e.owner_user_id=a.owner_user_id AND e.scope=a.scope AND e.id=a.episode_id
              WHERE r.owner_user_id=? AND r.scope=? AND e.study_id=? ORDER BY r.received_at, r.rowid""",
             (owner, SCOPE, STUDY),
         )
@@ -218,7 +219,9 @@ class Bridge:
                 or item["targetSpans"][0]["text"] != o["ranges"][0]["text"]
                 or any(item["targetSpans"][0][k] != o["ranges"][0][k] for k in ("start", "end"))
                 or self.pack["sources"][o["sourceId"]]["sourceHash"] != response["itemSourceHash"]
-                or not result["synthetic"]
+                or item["text"] != self.pack["sources"][o["sourceId"]]["text"]
+                or item["provenance"]["pack"] != self.pack["pack"]
+                or result["synthetic"] is not True
             ):
                 continue
             prior = [
@@ -334,6 +337,7 @@ class Bridge:
         if run["phase"] == "checking":
             attempt = ev.get_attempt(db, owner, SCOPE, run["attempt"])["attempt"]
             view["anchorId"] = self.occurrence(self.source, self.target)["occurrenceId"]
+            view["promptLanguage"] = self.help_language if self.pack.get("prompt") else "en"
             view["check"] = {k: attempt[k] for k in ("id", "prompt", "options", "targetSpans", "sourceText")}
             return view
         rows = self.evidence(db, owner)

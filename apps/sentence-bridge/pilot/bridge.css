@@ -9,3 +9,5 @@ body.bridge-loading #screen,body.bridge-testing #screen,body.bridge-testing #wkp
 .pack-reader{--font:system-ui,sans-serif;--line:#c7c8c1;--ink:#252a25;--panel:#fff;--bg:#f5f5ee;--bad:#922f26;font:1rem/1.5 var(--font);color:var(--ink);background:var(--bg);padding:1rem}
 .pack-reader main{max-width:36rem;margin:4vh auto}.pack-reader .kc{background:var(--panel);padding:1.25rem;border:1px solid var(--line);border-radius:.5rem;overflow-wrap:anywhere}
 .pack-reader .c-form{font-size:1.5rem}.pack-reader .btn{font:inherit;padding:.35em .65em;cursor:pointer}
+.bridge-card>a{display:block;width:fit-content;margin-top:.75em}
+.pack-reader form label{display:block;margin:.5em 0}

@@ -66,7 +66,10 @@
         '<p>'+esc(decision.why)+'</p><p>Recall and production: not assessed.</p>'+
         (decision.suggested?control('help','Open contextual help'):'');
     }
-    section.innerHTML=content; panel.append(section);
+    section.innerHTML=content;
+    const packs=document.createElement('a');
+    packs.href='/packs'; packs.textContent='Sentence packs'; section.append(packs);
+    panel.append(section);
   }
   if (pilot) {
     const originalPanel=drawPanel;
@@ -80,7 +83,7 @@
     if(data.phase==='checking'){
       const check=data.check;
       dialog.innerHTML='<h2 id="bridge-title">Fresh reading check</h2><p class="c-form" dir="auto" lang="'+esc(view.language)+'">'+
-        highlight(check.sourceText,check.targetSpans[0])+'</p><p>'+esc(check.prompt)+'</p><div class="bridge-options" dir="auto" lang="'+esc(view.helpLanguage)+'">'+
+        highlight(check.sourceText,check.targetSpans[0])+'</p><p lang="'+esc(data.promptLanguage)+'">'+esc(check.prompt)+'</p><div class="bridge-options" dir="auto" lang="'+esc(view.helpLanguage)+'">'+
         check.options.map(o=>control('answer',o.text,'data-choice="'+esc(o.id)+'"')).join('')+'</div>';
       if(!dialog.open)dialog.showModal();
     }else{
@@ -99,7 +102,7 @@
   // A reload of the fresh item has no reason to render its training sentence.
   dialog.addEventListener('cancel',e=>e.preventDefault());
   async function request(name,body){
-    const r=await fetch('/api/'+name,{method:body?'POST':'GET',cache:'no-store',
+    const r=await fetch('/api/'+name+location.search,{method:body?'POST':'GET',cache:'no-store',
       ...(body?{headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{})});
     const data=await r.json();
     if(!r.ok)throw Error(data.error || 'The local replay could not be read.');
@@ -109,7 +112,7 @@
     if(busy)return;
     busy=true;note.hidden=true;
     try{paint(await fn());}
-    catch(error){note.textContent=error.message;note.hidden=false;document.body.classList.remove('bridge-loading');}
+    catch(error){note.textContent=error.message;note.hidden=false;}
     finally{busy=false;}
   }
   document.addEventListener('change',e=>{

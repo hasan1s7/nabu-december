@@ -122,6 +122,7 @@ def compile_pack(data):
         "fresh": "fresh",
         "choices": choices,
         "translation": label(data["translation"]),
+        "prompt": label(data["prompt"]) if "prompt" in data else None,
         "pilot": False,
     }
 
