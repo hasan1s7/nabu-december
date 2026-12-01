@@ -391,3 +391,27 @@ def test_new_implementation_preserves_historical_replay_and_cancels_prepared_act
     cancelled = ok(transition(owner, prepared['plan'], context))
     assert cancelled['plan']['status'] == 'cancelled'
     assert 'implementation-changed' in cancelled['receipt']['result']['constraints']['blockers']
+
+
+def test_short_automatic_offer_fits_the_session_and_only_delivery_reserves_time(env):
+    _, new, _ = env
+    owner = new('short_arabic_session')
+    source = imported(owner, 'ar')
+    analysis = analyze(owner, source)
+    set_preferences(owner, unsolicitedEnabled=True, minGapMs=0, maxSecondsPerSession=25)
+    session = key()
+    context = {'requested': False, 'requestedAction': None, 'boundary': True, 'timeBudgetSeconds': 90}
+    draft, here = prepare(owner, analysis, source, sessionId=session, context=context)
+    result = draft['receipt']['result']
+    assert result['constraints']['effectiveSeconds'] == 25
+    assert result['proposal']['budget']['suppliedSeconds'] == 90
+    assert result['proposal']['budget']['sessionRemainingSeconds'] == 25
+    assert result['selected']['estimatedSeconds'] == 20
+    assert result['learningEvidenceCreated'] is False
+    assert ok(transition(owner, draft['plan'], here))['plan']['status'] == 'delivered'
+    second, _ = prepare(owner, analysis, source, sessionId=session, context=context)
+    left = second['receipt']['result']
+    assert left['constraints']['sessionSecondsSpent'] == 20
+    assert left['constraints']['effectiveSeconds'] == 5
+    assert left['selected']['action'] == 'no-intervention'
+    assert not left['evidenceIds']

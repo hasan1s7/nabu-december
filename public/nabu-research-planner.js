@@ -11,6 +11,12 @@ const finite = (x, label, min=0, max=Infinity) => {
 const stable = (a,b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
 const copy = x => structuredClone(x);
 
+export function sessionTime(permissions = {}, burden = {}) {
+  const limit = finite(permissions.maxSecondsPerSession ?? 90, 'session budget', 0, 36000);
+  const spent = finite(burden.estimatedSeconds ?? 0, 'spent time', 0, 1e9);
+  return {spent, remaining: Math.max(0, limit - spent)};
+}
+
 /** Candidates are generated from the versioned graph/ladder, never free-form
  * client promises of teaching utility. The server supplies authority/currentness. */
 export function planInterventions({candidates, context={}, permissions={}, burden={}, policy='v2'}) {
@@ -18,12 +24,11 @@ export function planInterventions({candidates, context={}, permissions={}, burde
   if (!Array.isArray(candidates) || candidates.length > 64) throw new RangeError('Candidate bound exceeded.');
   const remaining = context.timeBudgetSeconds ?? null;
   if (remaining !== null) finite(remaining,'time budget',0,14400);
-  const maxSeconds = finite(permissions.maxSecondsPerSession ?? 90,'session budget',0,36000);
+  const session = sessionTime(permissions, burden);
   const maxCount = finite(permissions.maxPerSession ?? 3,'session count',0,100);
-  const spent = finite(burden.estimatedSeconds ?? 0,'spent time',0,1e9);
   const count = finite(burden.deliveredCount ?? 0,'delivered count',0,1e9);
   const requested = context.requested === true;
-  const budget = requested ? remaining : Math.min(remaining ?? Infinity, Math.max(0,maxSeconds-spent));
+  const budget = requested ? remaining : Math.min(remaining ?? Infinity, session.remaining);
   const blockers = [];
   if (context.sourceCurrent === false) blockers.push('source-revised');
   if (context.positionCurrent === false) blockers.push('source-position-changed');
@@ -82,7 +87,7 @@ export function planInterventions({candidates, context={}, permissions={}, burde
   return {schemaVersion:1,policyVersion:RESEARCH_POLICY_VERSION,policy,selected,candidates:evaluated,
     noIntervention:{id:'continue',durationSeconds:0,priority:0,alwaysAvailable:true},
     constraints:{requested,timeBudgetSeconds:remaining,effectiveSeconds:Number.isFinite(budget)?budget:null,
-      sessionSecondsSpent:spent,sessionCount:count,blockers},
+      sessionSecondsSpent:session.spent,sessionCount:count,blockers},
     objective:{kind:'authored-priority-surrogate',units:'priority units',
       timeWeight:.005,interruptionWeight:.10,unsupportedRiskWeight:2,
       delayedUnaidedGain:null,transferGain:null,causalValueIdentified:false,

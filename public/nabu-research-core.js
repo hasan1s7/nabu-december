@@ -4,7 +4,7 @@ import { analyzeSource, resolveOccurrence, getRequiredNodes, inferenceProjection
   validateResearchExercise } from './nabu-research-graph.js';
 import { proposeExercises, ladderSnapshot } from './nabu-research-ladder.js';
 import { posteriorSnapshot, JOINT_MODEL_VERSION } from './nabu-joint-model.js';
-import { planInterventions } from './nabu-research-planner.js';
+import { planInterventions, sessionTime } from './nabu-research-planner.js';
 
 const copy = x=>structuredClone(x);
 function publicProposal(value) {
@@ -36,7 +36,7 @@ export function deriveRetentionAnchors({graph,observations=[],asOf}) {
 
 function propose(data){
   const anchors=deriveRetentionAnchors({graph:data.graph,observations:data.observations??[],asOf:data.now});
-  return {...proposeExercises({...data,retentionAnchors:anchors.retentionAnchors}),retentionAnchorEvents:anchors.anchorEvents};
+  return {...proposeExercises({...data,requireIsolatedEvidence:true,retentionAnchors:anchors.retentionAnchors}),retentionAnchorEvents:anchors.anchorEvents};
 }
 
 function posterior({graph,records=[],asOf}) {
@@ -92,6 +92,7 @@ function plan(input) {
   const common={graph,posterior:belief,observations:records.map(r=>r.observation),
     timeBudgetSeconds:context.timeBudgetSeconds??null,policy:policy==='v1'||policy==='myopic'?'v1':'v2',maxItems:policy==='myopic'?1:3,now:asOf,
     allowUnreviewed:input.allowUnreviewed===true,requestedSupport:context.requestedAction==='support'};
+  if (context.requested !== true) common.sessionRemainingSeconds = sessionTime(permissions, burden).remaining;
   if(goal)common.goal=goal;
   if(allowedModalities)common.allowedModalities=allowedModalities;
   let proposal=propose(common);
@@ -99,7 +100,11 @@ function plan(input) {
   if(context.requestedAction==='support'){
     chosen=proposal.candidates.filter(c=>c.eligible&&c.item.family==='supported-interpretation').slice(0,1);
     const seconds=chosen.reduce((s,c)=>s+c.item.durationSeconds,0);
-    proposal={...proposal,selected:chosen,selectedItemIds:chosen.map(c=>c.id),
+    const chosenIds = new Set(chosen.map(c => c.id));
+    const rejected = proposal.candidates.filter(c => !chosenIds.has(c.id)).map(c => ({
+      itemId: c.id, reasons: c.reasons.length ? c.reasons : [{code: 'explicit-help-request'}]
+    }));
+    proposal={...proposal,rejected,selected:chosen,selectedItemIds:chosen.map(c=>c.id),
       budget:{...proposal.budget,estimatedSeconds:seconds,remainingPlanningSeconds:proposal.budget.planningHorizonSeconds-seconds},
       objective:{...proposal.objective,value:chosen.reduce((s,c)=>s+c.estimate.standaloneValue,0)},
       noIntervention:chosen.length===0};
@@ -120,7 +125,7 @@ function plan(input) {
   }
   const usedPolicy=policy==='v2'&&proposal.policyUsed==='v1'?'v1':policy;
   const result=planInterventions({candidates,context,permissions,burden,policy:usedPolicy});
-  return {...result,policyRequested:policy,fallbackReason:proposal.fallbackReason,
+  return {...result,planningRevision:'nabu-research-plan-2',policyRequested:policy,fallbackReason:proposal.fallbackReason,
     comparatorScope:policy==='myopic'?'one-item V1 ranking; not a causal action-value comparator':null,
     graphVersion:graph.version,modelVersion:JOINT_MODEL_VERSION,
     sourceRef:{id:graph.source.id,revision:graph.source.revision},

@@ -39,15 +39,16 @@ function meanState(posterior,nodeId,modality){
   if(found.evidence!==undefined&&!plain(found.evidence))throw Error('Posterior evidence must be an object.');
   return {mean,variance,evidence:found.evidence??{},known:true};
 }
-function evidenceCount(e){
+function evidenceCount(e,isolated){
+  if(isolated)return integer(e.isolatedUnaidedResponses??0,'Isolated unaided responses',0,1_000_000);
   const v=e.directUnaidedComponentResponses??e.unassistedResponses??e.unaidedResponses??0;
   return integer(v,'Posterior evidence count',0,1_000_000);
 }
 function posteriorFor(p){if(p==null)return null;safeJson(p);if(!plain(p))throw Error('Posterior must be a JSON object.');if(JSON.stringify(p).length>2_000_000)throw Error('Posterior exceeds the work bound.');return p;}
-function tierNeed(posterior,nodeId){
+function tierNeed(posterior,nodeId,isolated){
   const recognition=meanState(posterior,nodeId,'recognition'),recall=meanState(posterior,nodeId,'recall');
-  if(recognition.mean<.65||evidenceCount(recognition.evidence)<1)return 'recognition';
-  if(recall.mean<.65||evidenceCount(recall.evidence)<1)return 'recall';
+  if(recognition.mean<.65||evidenceCount(recognition.evidence,isolated)<1)return 'recognition';
+  if(recall.mean<.65||evidenceCount(recall.evidence,isolated)<1)return 'recall';
   return 'production';
 }
 function goalFor(raw,ids){
@@ -66,10 +67,10 @@ function goalFor(raw,ids){
   if(!Object.keys(result.nodeWeights).length)return {valid:false,reason:'goal-weights-unavailable',weights:null};
   return {valid:true,weights:result,reason:null};
 }
-function itemValue(item,posterior,policy,goal){
+function itemValue(item,posterior,policy,goal,isolated){
   const contributions=item.loadings.map(l=>{
     const state=meanState(posterior,l.nodeId,l.modality),need=1-state.mean,uncertainty=Math.min(1,2*Math.sqrt(state.variance));
-    const preferred=tierNeed(posterior,l.nodeId),gap=Math.abs(MODALITIES.indexOf(l.modality)-MODALITIES.indexOf(preferred));
+    const preferred=tierNeed(posterior,l.nodeId,isolated),gap=Math.abs(MODALITIES.indexOf(l.modality)-MODALITIES.indexOf(preferred));
     const tierFit=[1,.55,.25][gap],relevance=goal?.nodeWeights[l.nodeId]??1,frequency=goal?.frequencyWeights[l.nodeId]??1,utility=goal?.utilityWeights[l.nodeId]??1;
     // Frequency is saturated so a large raw count cannot dominate all other
     // nodes. These are explicit ranking units, not estimated learning gains.
@@ -79,8 +80,8 @@ function itemValue(item,posterior,policy,goal){
   });
   return {contributions,standaloneValue:contributions.reduce((a,c)=>a+c.value,0),units:'declared-ranking-utility',causalLearningGainEstimated:false};
 }
-function prerequisiteFailures(item,posterior){
-  return item.prerequisites.filter(r=>{const s=meanState(posterior,r.nodeId,r.modality);return !s.known||s.mean<r.minimumMean||evidenceCount(s.evidence)<(r.minimumEvidence??1);}).map(r=>({code:'prerequisite-not-established',nodeId:r.nodeId,modality:r.modality}));
+function prerequisiteFailures(item,posterior,isolated){
+  return item.prerequisites.filter(r=>{const s=meanState(posterior,r.nodeId,r.modality);return !s.known||s.mean<r.minimumMean||evidenceCount(s.evidence,isolated)<(r.minimumEvidence??1);}).map(r=>({code:'prerequisite-not-established',nodeId:r.nodeId,modality:r.modality}));
 }
 function stateUtility(items,candidates,requestedSupport){
   const seen=new Map();let score=0;
@@ -95,24 +96,28 @@ function stateUtility(items,candidates,requestedSupport){
   return score;
 }
 function beamPlan(candidates,{budget,maxItems,requestedSupport}){
-  let states=[{indices:[],seconds:0,groups:[],score:0}];
+  const rank = (a,b) => b.score-a.score || a.seconds-b.seconds || a.key.localeCompare(b.key);
+  let states=[{indices:[],key:'',seconds:0,groups:[],score:0}];
   for(let index=0;index<candidates.length;index++){
     const c=candidates[index];if(!c.eligible)continue;
     const expanded=[...states];
     for(const s of states){
       if(s.indices.length>=maxItems||s.seconds+c.item.durationSeconds>budget||s.groups.includes(c.item.dependenceGroup))continue;
-      const indices=[...s.indices,index];expanded.push({indices,seconds:s.seconds+c.item.durationSeconds,groups:[...s.groups,c.item.dependenceGroup],score:stateUtility(indices,candidates,requestedSupport)});
+      const indices=[...s.indices,index];expanded.push({indices,key:s.key ? s.key+','+index : String(index),seconds:s.seconds+c.item.durationSeconds,groups:[...s.groups,c.item.dependenceGroup],score:stateUtility(indices,candidates,requestedSupport)});
     }
     // Explicit bounded beam, no claim of globally optimal coverage. Preserve
     // the empty state and low-cost representatives to avoid greedy dead ends.
-    const unique=new Map();
-    for(const s of expanded){const key=s.indices.join(',');if(!unique.has(key))unique.set(key,s);}
-    const ordered=[...unique.values()].sort((a,b)=>b.score-a.score||a.seconds-b.seconds||a.indices.join(',').localeCompare(b.indices.join(',')));
-    states=ordered.slice(0,48);
-    const cheapest=[...unique.values()].sort((a,b)=>a.seconds-b.seconds||b.score-a.score).slice(0,8);
-    for(const s of cheapest)if(!states.some(t=>t.indices.join(',')===s.indices.join(',')))states.push(s);
+    // Existing subsets omit index; every newly extended subset includes it.
+    // They are disjoint, so ranking needs no deduplication pass.
+    const ordered = expanded.slice().sort(rank);
+    states = ordered.slice(0,48);
+    if (expanded.length > 48) {
+      const retained = new Set(states);
+      const cheapest = expanded.sort((a,b)=>a.seconds-b.seconds||b.score-a.score).slice(0,8);
+      for (const state of cheapest) if (!retained.has(state)) states.push(state);
+    }
   }
-  states.sort((a,b)=>b.score-a.score||a.seconds-b.seconds||a.indices.join(',').localeCompare(b.indices.join(',')));
+  states.sort(rank);
   return states[0];
 }
 
@@ -121,13 +126,17 @@ function beamPlan(candidates,{budget,maxItems,requestedSupport}){
  * planning horizon; it never claims the learner supplied that time budget.
  */
 export function proposeExercises(input){
-  fields(input,['graph','posterior','observations','timeBudgetSeconds','policy','goal','maxItems','allowedModalities','now','allowUnreviewed','requestedSupport','lastPracticeAt','retentionAnchors'],'Ladder request');
+  fields(input,['graph','posterior','observations','timeBudgetSeconds','policy','goal','maxItems','allowedModalities','now','allowUnreviewed','requestedSupport','lastPracticeAt','retentionAnchors','requireIsolatedEvidence','sessionRemainingSeconds'],'Ladder request');
   validateGraph(input.graph);const graph=input.graph,posterior=posteriorFor(input.posterior),now=integer(input.now??0,'Planning time',0,9_000_000_000_000_000);
-  const budgetKnown=input.timeBudgetSeconds!=null,budget=budgetKnown?integer(input.timeBudgetSeconds,'Time budget',0,7200):60,maxItems=integer(input.maxItems??3,'Session item cap',1,8);
+  const budgetKnown = input.timeBudgetSeconds != null;
+  const declared = budgetKnown ? integer(input.timeBudgetSeconds,'Time budget',0,7200) : 60;
+  const session = input.sessionRemainingSeconds;
+  const budget = session === undefined ? declared : Math.min(declared,numeric(session,'Session allowance',0,36000));
+  const maxItems = integer(input.maxItems??3,'Session item cap',1,8);
   const policy=input.policy??'v1';if(!['v1','v2'].includes(policy))throw Error('Unknown ladder policy.');
   const modalities=input.allowedModalities??MODALITIES;
   if(!Array.isArray(modalities)||modalities.length>3||new Set(modalities).size!==modalities.length||modalities.some(m=>!MODALITIES.includes(m)))throw Error('Invalid modality availability.');
-  for(const k of ['allowUnreviewed','requestedSupport'])if(own(input,k)&&typeof input[k]!=='boolean')throw Error(k+' must be boolean.');
+  for(const k of ['allowUnreviewed','requestedSupport','requireIsolatedEvidence'])if(own(input,k)&&typeof input[k]!=='boolean')throw Error(k+' must be boolean.');
   const observations=input.observations??[];
   if(!Array.isArray(observations)||observations.length>2048)throw Error('Observation history exceeds the work bound.');safeJson(observations);
   const knownItems=new Map(graph.exercises.map(e=>[e.id,e]));
@@ -144,7 +153,7 @@ export function proposeExercises(input){
   const lastPracticeAt=input.lastPracticeAt==null?derivedAnchor:integer(input.lastPracticeAt,'Last practice time',0,now);
   const ids=new Set(graph.nodes.map(n=>n.id)),goal=goalFor(input.goal,ids),usedPolicy=policy==='v2'&&goal.valid?'v2':'v1',fallback=policy==='v2'&&!goal.valid?goal.reason:null;
   const candidates=graph.exercises.map(item=>{
-    const reasons=prerequisiteFailures(item,posterior);
+    const reasons=prerequisiteFailures(item,posterior,input.requireIsolatedEvidence);
     if(item.durationSeconds>budget)reasons.push({code:budget===0?'zero-time-budget':'exceeds-time-budget'});
     if(item.loadings.some(l=>!modalities.includes(l.modality)))reasons.push({code:'modality-unavailable'});
     // An explicitly supplied map is authoritative, including missing entries.
@@ -152,7 +161,12 @@ export function proposeExercises(input){
     const retentionAnchorAt=perItemAnchors?(own(retentionAnchors,item.id)?retentionAnchors[item.id]:null):lastPracticeAt;
     if(item.delayMs>0&&(retentionAnchorAt===null||now-retentionAnchorAt<item.delayMs))reasons.push({code:'delay-not-observed'});
     const scoreAllowed=item.reviewStatus==='reviewed'||item.reviewStatus==='authored-unreviewed'&&input.allowUnreviewed===true;
-    return {id:item.id,item:clone(item),eligible:reasons.length===0,reasons,scoreAllowed,executionMode:scoreAllowed?'scored-research-response':'unscored-rehearsal',reviewRequired:item.reviewStatus==='authored-unreviewed',retentionAnchorAt:item.delayMs>0?retentionAnchorAt:null,estimate:itemValue(item,posterior,usedPolicy,goal.valid?goal.weights:null)};
+    const proof=input.requireIsolatedEvidence ? {prerequisiteEvidence:item.prerequisites.map(r=>{
+      const state=meanState(posterior,r.nodeId,r.modality);
+      return {nodeId:r.nodeId,modality:r.modality,basis:'isolated-unaided-response',observed:evidenceCount(state.evidence,true),
+        required:r.minimumEvidence??1,posteriorMean:state.known?state.mean:null,minimumMean:r.minimumMean};
+    })} : {};
+    return {id:item.id,item:clone(item),eligible:reasons.length===0,reasons,...proof,scoreAllowed,executionMode:scoreAllowed?'scored-research-response':'unscored-rehearsal',reviewRequired:item.reviewStatus==='authored-unreviewed',retentionAnchorAt:item.delayMs>0?retentionAnchorAt:null,estimate:itemValue(item,posterior,usedPolicy,goal.valid?goal.weights:null,input.requireIsolatedEvidence)};
   }).sort((a,b)=>a.id.localeCompare(b.id));
   const best=beamPlan(candidates,{budget,maxItems,requestedSupport:input.requestedSupport===true}),selected=best.indices.map(i=>candidates[i]);
   // Presentation order is evidence-stage order only, never evidence of an
@@ -160,7 +174,7 @@ export function proposeExercises(input){
   selected.sort((a,b)=>FAMILIES.indexOf(a.item.family)-FAMILIES.indexOf(b.item.family)||a.id.localeCompare(b.id));
   const selectedIds=new Set(selected.map(s=>s.id));
   const rejections=candidates.filter(c=>!selectedIds.has(c.id)).map(c=>({itemId:c.id,reasons:c.reasons.length?c.reasons:[{code:selected.some(s=>s.item.dependenceGroup===c.item.dependenceGroup)?'dependent-item-already-selected':'bounded-coverage-choice'}]}));
-  return freeze({schemaVersion:1,version:RESEARCH_LADDER_VERSION,graphId:graph.id,sourceId:graph.source.id,sourceRevision:graph.source.revision,policyRequested:policy,policyUsed:usedPolicy,fallbackReason:fallback,budget:{known:budgetKnown,suppliedSeconds:budgetKnown?budget:null,planningHorizonSeconds:budget,estimatedSeconds:best.seconds,remainingPlanningSeconds:budget-best.seconds},selectedItemIds:selected.map(c=>c.id),selected:clone(selected),candidates:clone(candidates),rejected:rejections,objective:{value:best.score,units:'declared-ranking-utility',algorithm:'deterministic-bounded-beam-48-plus-8-low-cost-states',globallyOptimal:false,causalLearningGainEstimated:false},constraints:{maximumItems:maxItems,dependentGroupReuse:false,prerequisitesRequireActualEvidence:true,availableModalities:clone(modalities)},noIntervention:selected.length===0,automaticEvidenceTransfer:false,productMode:null,posteriorSnapshotIncluded:posterior!==null});
+  return freeze({schemaVersion:1,version:RESEARCH_LADDER_VERSION,graphId:graph.id,sourceId:graph.source.id,sourceRevision:graph.source.revision,policyRequested:policy,policyUsed:usedPolicy,fallbackReason:fallback,budget:{known:budgetKnown,suppliedSeconds:budgetKnown?declared:null,...(session===undefined?{}:{sessionRemainingSeconds:session}),planningHorizonSeconds:budget,estimatedSeconds:best.seconds,remainingPlanningSeconds:budget-best.seconds},selectedItemIds:selected.map(c=>c.id),selected:clone(selected),candidates:clone(candidates),rejected:rejections,objective:{value:best.score,units:'declared-ranking-utility',algorithm:'deterministic-bounded-beam-48-plus-8-low-cost-states',globallyOptimal:false,causalLearningGainEstimated:false},constraints:{maximumItems:maxItems,dependentGroupReuse:false,prerequisitesRequireActualEvidence:true,availableModalities:clone(modalities)},noIntervention:selected.length===0,automaticEvidenceTransfer:false,productMode:null,posteriorSnapshotIncluded:posterior!==null});
 }
 
 /** Operational evidence properties; compound participation is not per-node proof. */
