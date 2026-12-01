@@ -9,7 +9,8 @@ from pathlib import Path
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 from unittest.mock import patch
-from xml.etree import ElementTree
+from io import BytesIO
+from pypdf import PdfReader
 
 import server
 
@@ -99,7 +100,7 @@ class BoardTests(unittest.TestCase):
         remote.lose_reply = True
         send = server.publish
         self.board.save(0, sketch())
-        with patch.object(server, 'publish', side_effect=lambda doc: send(doc, remote)):
+        with patch.object(server, 'publish', side_effect=lambda doc, pdf: send(doc, pdf, remote)):
             with self.assertRaises(server.RemoteError):
                 self.board.submit(1)
             self.assertIsNone(self.board.load()['receipt'])
@@ -114,15 +115,56 @@ class BoardTests(unittest.TestCase):
         self.assertTrue(pr['draft'])
         self.assertEqual(pr['base'], server.BASE)
         self.assertIn('@hasan1s7', pr['body'])
-        self.assertIn(sketch()['note'], pr['body'])
+        self.assertIn(report['pdf_url'], pr['body'])
         commit = remote.branches[pr['head']]
         self.assertIn('/blob/' + commit + '/', pr['body'])
-        raw = remote.files['contents/reports/' + report['id'] + '/sketch.svg', commit][0]
-        drawing = ElementTree.fromstring(raw)
-        self.assertEqual(drawing.find('{*}title').text, sketch()['title'])
-        self.assertEqual(drawing.find('{*}desc').text, sketch()['note'])
-        self.assertEqual(len(drawing.findall('{*}polyline')), 1)
-        self.assertEqual(len(drawing.findall('{*}circle')), 1)
+        raw = remote.files['contents/reports/' + report['id'] + '/handoff.pdf', commit][0]
+        self.assertEqual(raw, self.board.pdf(sketch()))
+        self.assertEqual(json.loads(PdfReader(BytesIO(raw)).attachments['workspace.json'][0]), sketch())
+
+    def test_older_drawing_can_send_a_pdf(self):
+        from contextlib import closing
+        import sqlite3
+        doc = sketch()
+        self.board.save(0, doc)
+        legacy_id = hashlib.sha256(server.encoded(doc)).hexdigest()[:27]
+        with closing(sqlite3.connect(self.path)) as db, db:
+            db.execute('INSERT INTO receipts VALUES(?,?)', (legacy_id, b'{"number":1}'))
+        self.assertEqual(self.board.load()['doc'], doc)
+        self.assertIsNone(self.board.load()['receipt'])
+        self.assertNotEqual(legacy_id, server.report_id(doc))
+        self.assertTrue(self.board.pdf(doc).startswith(b'%PDF-'))
+
+    def test_card_only_draft_and_limits(self):
+        doc = dict(server.EMPTY, cards=[{'kind': 'Question', 'status': 'Try next', 'text': 'Which word first?'}])
+        self.board.save(0, doc)
+        self.assertEqual(self.board.current(1), doc)
+        self.assertEqual(self.board.pdf(doc), server.Board(self.path).pdf(doc))
+        for cards in ([{**doc['cards'][0], 'kind': 'other'}], doc['cards'] * 49,
+                      [{**doc['cards'][0], 'text': 'z' * 2001}]):
+            with self.subTest(cards=cards[:1]), self.assertRaises(ValueError):
+                self.board.save(1, dict(doc, cards=cards))
+
+    def test_long_pdf_contains_every_card_in_order_and_editable_drawing(self):
+        doc = sketch(('The learner returns to the exact passage. ' * 93) + 'END-BRIEF')
+        doc['cards'] = [{'kind': 'Interaction', 'status': 'Done', 'text': ('Repeat with a new sentence. ' * 69) + f'END-CARD-{i:02}'}
+                        for i in range(12)]
+        pdf = PdfReader(BytesIO(self.board.pdf(doc)))
+        self.assertGreater(len(pdf.pages), 3)
+        text = '\n'.join(page.extract_text() for page in pdf.pages)
+        self.assertIn('END-BRIEF', text)
+        positions = [text.index(f'END-CARD-{i:02}') for i in range(12)]
+        self.assertEqual(positions, sorted(positions))
+        self.assertEqual(json.loads(pdf.attachments['workspace.json'][0]), doc)
+        self.assertIn('Whiteboard', text)
+
+    def test_render_failure_cannot_publish_receipt(self):
+        self.board.save(0, sketch())
+        with patch('handoff.render_pdf', side_effect=RuntimeError('fixture renderer unavailable')), patch.object(server,'publish') as publish:
+            with self.assertRaises(server.RemoteError):
+                self.board.submit(1)
+            publish.assert_not_called()
+        self.assertIsNone(self.board.load()['receipt'])
 
     def test_failure_retains_draft_without_receipt(self):
         self.board.save(0, sketch())
@@ -134,7 +176,7 @@ class BoardTests(unittest.TestCase):
     def test_note_only_submission(self):
         self.board.save(0, dict(server.EMPTY, note='Adjust the line spacing.'))
         send = server.publish
-        with patch.object(server, 'publish', side_effect=lambda doc: send(doc, RepositoryFixture())):
+        with patch.object(server, 'publish', side_effect=lambda doc, pdf: send(doc, pdf, RepositoryFixture())):
             self.assertEqual(self.board.submit(1)['number'], 1)
 
     def test_private_http_origins(self):

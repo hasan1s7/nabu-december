@@ -3,51 +3,50 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Nabu · Patrick’s whiteboard</title>
+  <title>Patrick’s sandbox · Nabu</title>
   <link rel="stylesheet" href="/style.css">
   <script src="/app.js" defer></script>
 </head>
 <body>
-  <header>
-    <div class="brand">nabu<span> / </span>studio</div>
-    <span id="status" role="status">Opening draft…</span>
-  </header>
+  <header><div class="brand">nabu<span> / </span>studio</div><span id="status" role="status">Opening draft…</span></header>
   <main>
-    <div class="top">
-      <h1>Patrick’s whiteboard</h1>
-      <button id="download">Download drawing</button>
-    </div>
+    <div class="top"><h1>Patrick’s sandbox</h1></div>
     <div class="desk">
-      <section class="paper" aria-label="Drawing">
+      <section class="paper" aria-label="Whiteboard">
         <div class="tools">
+          <label>Tool <select id="tool" aria-label="Tool"><option>Pen</option><option>Arrow</option><option>Rectangle</option><option>Ellipse</option></select></label>
           <fieldset><legend>Ink</legend><div id="colors"></div></fieldset>
-          <label class="weight">Stroke
-            <select id="width">
-              <option value="3">Fine</option><option value="7">Medium</option><option value="14">Bold</option>
-            </select>
-          </label>
-          <button id="undo" disabled>Undo</button>
-          <button id="redo" disabled>Redo</button>
+          <label>Stroke <select id="width" aria-label="Stroke"><option value="3">Fine</option><option value="7">Medium</option><option value="14">Bold</option></select></label>
+          <button id="undo" disabled>Undo</button><button id="redo" disabled>Redo</button>
         </div>
-        <canvas id="pad" width="1200" height="720" aria-label="Draw with a mouse, pen or finger. Use the brief for a text-only request."></canvas>
+        <canvas id="pad" width="1200" height="720" aria-label="Draw with a mouse, pen or finger, or describe the idea in the brief."></canvas>
+        <div class="drawing-footer"><span>Whiteboard</span><button id="download">Download drawing</button></div>
       </section>
       <aside>
         <h2>The brief</h2>
         <div id="fields" hidden>
-        <label>Working title
-          <input id="title" maxlength="100" placeholder="What are we building?">
-        </label>
-        <label>Note for Hasan
-          <textarea id="note" maxlength="4000" rows="7" placeholder="What should happen? What should it feel like?"></textarea>
-        </label>
+          <label>Working title<input id="title" maxlength="100" dir="auto" placeholder="What are we building?"></label>
+          <label>Note for Hasan<textarea id="note" maxlength="4000" rows="8" dir="auto" placeholder="What should happen? What should it feel like?"></textarea></label>
         </div>
-        <button id="submit" disabled>Make it real, Hasan</button>
-        <p class="caption">Send Hasan this drawing and note in the private Nabu repository.</p>
-        <div id="receipt" role="status"></div>
-        <button id="new" hidden>Start a new sketch</button>
-        <button id="resolve" hidden>Download my copy and open saved board</button>
       </aside>
     </div>
+    <section id="ideas" aria-labelledby="ideas-title">
+      <div class="section-head"><h2 id="ideas-title">Idea cards</h2><div class="add-tools">
+        <label for="kind">Card type</label>
+        <select id="kind"><option>Screen</option><option>Interaction</option><option>Question</option><option>Task</option></select>
+        <button id="add" disabled>Add card</button>
+      </div></div>
+      <p id="empty">Sketch a screen, spell out an interaction, or leave Hasan a question.</p>
+      <ol id="cards"></ol>
+    </section>
+    <footer>
+      <div><h2>Send to Hasan</h2><p>The PDF includes your whiteboard, brief, and every card in order.</p>
+        <div id="delivery" aria-live="polite"></div><div id="receipt" role="status"></div>
+        <button id="new" hidden>Start a new sketch</button>
+        <button id="resolve" hidden>Download my copy and open saved board</button></div>
+      <div class="send-tools"><button id="preview" disabled>Download PDF</button>
+        <button id="submit" disabled>Make it real, Hasan</button></div>
+    </footer>
   </main>
 </body>
 </html>

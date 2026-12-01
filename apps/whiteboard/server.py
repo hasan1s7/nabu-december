@@ -2,6 +2,8 @@
 import base64
 import hashlib
 import html
+import io
+import re
 import json
 import os
 import sqlite3
@@ -24,11 +26,22 @@ def encoded(x):
     return json.dumps(x, ensure_ascii=False, sort_keys=True, separators=(',', ':')).encode()
 
 def validate(d):
-    if not isinstance(d, dict) or set(d) != set(EMPTY):
+    if not isinstance(d, dict) or set(d) not in (set(EMPTY), set(EMPTY) | {'cards'}):
         raise ValueError('Invalid sketch.')
     for key, limit in [('title', 100), ('note', 4000)]:
         if not isinstance(d[key], str) or len(d[key]) > limit or any((ord(c) < 32 and c not in '\n\t' for c in d[key])):
             raise ValueError('Invalid text.')
+    cards = d.get('cards', [])
+    if not isinstance(cards, list) or len(cards) > 48:
+        raise ValueError('At most 48 cards fit in a workspace.')
+    for card in cards:
+        if not isinstance(card, dict) or set(card) != {'kind', 'status', 'text'}:
+            raise ValueError('Invalid card.')
+        if card['kind'] not in ('Screen', 'Interaction', 'Question', 'Task') or card['status'] not in ('Open', 'Try next', 'Done'):
+            raise ValueError('Invalid card type or status.')
+        value = card['text']
+        if not isinstance(value, str) or len(value) > 2000 or any(ord(c) < 32 and c not in '\n\t' for c in value):
+            raise ValueError('Invalid card text.')
     strokes = d['strokes']
     if not isinstance(strokes, list) or len(strokes) > 2000:
         raise ValueError('The board is full.')
@@ -83,38 +96,66 @@ def api(path, method='GET', body=None):
     except (TimeoutError, URLError):
         raise RemoteError('GitHub did not confirm delivery. Retry this sketch.')
 
-def publish(d, call=api):
-    ident = hashlib.sha256(encoded(d)).hexdigest()[:27]
+def report_id(doc):
+    return hashlib.sha256(b'workspace-pdf-v1\0' + encoded(doc)).hexdigest()[:27]
+
+
+def publish(doc, pdf_bytes, call=api):
+    ident = report_id(doc)
     branch = 'whiteboards/' + ident
-    path = f'reports/{ident}/sketch.svg'
+    path = f'reports/{ident}/handoff.pdf'
     query = f'pulls?state=all&head=hasan1s7:{branch}&base={BASE}'
 
-    def receipt(pr):
+    def receipt(pr, commit):
+        if not re.fullmatch(r'[0-9a-f]{40}', commit):
+            raise RemoteError('GitHub has not confirmed the PDF commit.')
         number = int(pr['number'])
-        return {'id': ident, 'number': number, 'url': f'https://github.com/{REPO}/pull/{number}'}
+        return {'id': ident, 'number': number, 'url': f'https://github.com/{REPO}/pull/{number}',
+                'pdf_url': f'https://github.com/{REPO}/blob/{commit}/{path}'}
+
+    def saved_pdf(commit):
+        file = call('contents/' + path + '?ref=' + commit)
+        expected = hashlib.sha1(b'blob ' + str(len(pdf_bytes)).encode() + b'\0' + pdf_bytes).hexdigest()
+        if file['sha'] == expected:
+            return
+        # Different font or renderer versions can print the same immutable draft.
+        # Read the embedded workspace before reusing a file from another machine.
+        from pypdf import PdfReader
+        blob = call('git/blobs/' + file['sha'])
+        try:
+            source = PdfReader(io.BytesIO(base64.b64decode(blob['content']))).attachments['workspace.json']
+            if len(source) == 1 and encoded(json.loads(source[0])) == encoded(doc):
+                return
+        except Exception:
+            pass
+        raise RemoteError('A different PDF occupies this report path.')
+
     existing = call(query)
     if existing:
-        return receipt(existing[0])
+        pr = existing[0]
+        pinned = re.search(re.escape(f'https://github.com/{REPO}/blob/') + r'([0-9a-f]{40})/' + re.escape(path) + r'\)', pr.get('body', ''))
+        if not pinned:
+            raise RemoteError('The previous report does not contain a verified PDF link.')
+        commit = pinned.group(1)
+        saved_pdf(commit)
+        return receipt(pr, commit)
     try:
-        call('git/ref/heads/' + branch)
+        commit = call('git/ref/heads/' + branch)['object']['sha']
     except Missing:
-        base = call('git/ref/heads/' + BASE)['object']['sha']
-        call('git/refs', 'POST', {'ref': 'refs/heads/' + branch, 'sha': base})
-    raw = svg(d).encode()
+        commit = call('git/ref/heads/' + BASE)['object']['sha']
+        call('git/refs', 'POST', {'ref': 'refs/heads/' + branch, 'sha': commit})
     try:
-        commit_sha = call('git/ref/heads/' + branch)['object']['sha']
-        existing_file = call('contents/' + path + '?ref=' + commit_sha)
-        expected = hashlib.sha1(b'blob ' + str(len(raw)).encode() + b'\x00' + raw).hexdigest()
-        if existing_file['sha'] != expected:
-            raise RemoteError('A different drawing occupies this report path.')
+        saved_pdf(commit)
     except Missing:
-        result = call('contents/' + path, 'PUT', {'message': 'Save whiteboard sketch ' + ident, 'branch': branch, 'content': base64.b64encode(raw).decode()})
-        commit_sha = result['commit']['sha']
-    url = f'https://github.com/{REPO}/blob/{commit_sha}/{path}'
-    note = '\n'.join(('    ' + line for line in (d['note'].strip() or 'Sketch only.').splitlines()))
-    title = ' '.join(d['title'].split()) or 'Untitled sketch'
-    pr = call('pulls', 'POST', {'title': 'Whiteboard handoff · ' + title, 'body': f'@hasan1s7 — a whiteboard request is ready.\n\n[Open the full drawing]({url})\n\n{note}\n\nSketch ID: `{ident}`', 'head': branch, 'base': BASE, 'draft': True})
-    return receipt(pr)
+        result = call('contents/' + path, 'PUT', {'message': f'Save workspace PDF {ident}', 'branch': branch,
+                      'content': base64.b64encode(pdf_bytes).decode()})
+        commit = result['commit']['sha']
+    pdf_url = f'https://github.com/{REPO}/blob/{commit}/{path}'
+    title = ' '.join(doc['title'].split()) or 'Untitled workspace'
+    body = f'@hasan1s7 — Patrick’s sandbox has a PDF for you.\n\n[Open the workspace PDF]({pdf_url})\n\nSketch ID: `{ident}`'
+    pr = call('pulls', 'POST', {'title': 'Whiteboard handoff · ' + title, 'body': body,
+              'head': branch, 'base': BASE, 'draft': True})
+    return receipt(pr, commit)
 
 class Stale(Exception):
     pass
@@ -127,11 +168,12 @@ class Board:
             c.execute('CREATE TABLE IF NOT EXISTS board(id INTEGER PRIMARY KEY, rev INTEGER, doc BLOB)')
             c.execute('INSERT OR IGNORE INTO board VALUES(1,0,?)', (encoded(EMPTY),))
             c.execute('CREATE TABLE IF NOT EXISTS receipts(id TEXT PRIMARY KEY, result BLOB)')
+            c.execute('CREATE TABLE IF NOT EXISTS pdf_cache(id INTEGER PRIMARY KEY, sketch TEXT, content BLOB)')
 
     def load(self):
         with closing(sqlite3.connect(self.path)) as c:
             rev, doc = c.execute('SELECT rev,doc FROM board WHERE id=1').fetchone()
-            ident = hashlib.sha256(doc).hexdigest()[:27]
+            ident = report_id(json.loads(doc))
             row = c.execute('SELECT result FROM receipts WHERE id=?', (ident,)).fetchone()
             return {'rev': rev, 'doc': json.loads(doc), 'receipt': json.loads(row[0]) if row else None}
 
@@ -147,20 +189,39 @@ class Board:
             c.execute('UPDATE board SET rev=rev+1,doc=? WHERE id=1', (raw,))
             return current + 1
 
+    def pdf(self, doc):
+        ident = report_id(doc)
+        with closing(sqlite3.connect(self.path)) as c:
+            row = c.execute('SELECT content FROM pdf_cache WHERE id=1 AND sketch=?', (ident,)).fetchone()
+            if row:
+                return row[0]
+        try:
+            from handoff import render_pdf
+            result = render_pdf(doc, svg(doc))
+        except Exception as exc:
+            raise RemoteError('The PDF renderer is unavailable. Your workspace is saved. Rebuild the sandbox container and retry.') from exc
+        with closing(sqlite3.connect(self.path)) as c, c:
+            c.execute('INSERT OR REPLACE INTO pdf_cache VALUES(1,?,?)', (ident, result))
+        return result
+
+    def current(self, rev):
+        snap = self.load()
+        if snap['rev'] != rev:
+            raise Stale()
+        doc = snap['doc']
+        if not (doc['title'].strip() or doc['strokes'] or doc['note'].strip() or doc.get('cards')):
+            raise ValueError('Add an idea first.')
+        return doc
+
     def submit(self, rev):
         with LOCK:
-            snap = self.load()
-            if snap['rev'] != rev:
-                raise Stale()
-            d = snap['doc']
-            if not d['strokes'] and (not d['note'].strip()):
-                raise ValueError('Draw or add a note first.')
-            ident = hashlib.sha256(encoded(d)).hexdigest()[:27]
+            d = self.current(rev)
+            ident = report_id(d)
             with closing(sqlite3.connect(self.path)) as c, c:
                 row = c.execute('SELECT result FROM receipts WHERE id=?', (ident,)).fetchone()
                 if row:
                     return json.loads(row[0])
-                receipt = publish(d)
+                receipt = publish(d, self.pdf(d))
                 c.execute('INSERT INTO receipts VALUES(?,?)', (ident, encoded(receipt)))
                 return receipt
 
@@ -206,7 +267,7 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         if not self.allowed(True):
             return self.reply(403, {'error': 'Open the private board in its own tab.'})
-        if self.path not in ('/api/draft', '/api/report'):
+        if self.path not in ('/api/draft', '/api/report', '/api/pdf'):
             return self.reply(404, {})
         try:
             size = int(self.headers.get('Content-Length', '0'))
@@ -217,6 +278,10 @@ class Handler(BaseHTTPRequestHandler):
                 raise ValueError('Invalid revision.')
             if self.path == '/api/draft':
                 return self.reply(200, {'rev': self.server.board.save(body['rev'], body.get('doc'))})
+            if self.path == '/api/pdf':
+                with LOCK:
+                    doc = self.server.board.current(body['rev'])
+                    return self.reply(200, self.server.board.pdf(doc), 'application/pdf')
             self.reply(200, self.server.board.submit(body['rev']))
         except Stale:
             self.reply(409, {'error': 'Another tab saved a newer draft. Download your sketch before reloading.'})

@@ -15,13 +15,17 @@ let saving = Promise.resolve();
 
 function status(message) {
   byId('status').textContent = message;
+  byId('delivery').textContent = sending && message !== 'Report sent' ? message : '';
 }
 
 function buttons() {
   const locked = !draft || sending || conflict;
   byId('undo').disabled = locked || !draft.strokes.length;
   byId('redo').disabled = locked || !undone.length;
-  byId('submit').disabled = locked || (!draft.strokes.length && !draft.note.trim());
+  const empty = !draft || !(draft.title.trim() || draft.note.trim() || draft.strokes.length || draft.cards?.length);
+  byId('submit').disabled = byId('preview').disabled = locked || empty;
+  byId('add').disabled = locked || (draft?.cards?.length || 0) >= 48;
+  byId('ideas').inert = locked;
   byId('fields').hidden = !draft;
   for (const field of ['title', 'note']) byId(field).setAttribute('aria-readonly', String(locked));
   byId('resolve').hidden = !conflict;
@@ -115,23 +119,48 @@ function point(event) {
   ];
 }
 
+let startPoint, drawingTool;
+function updateStroke(next) {
+  const [x, y] = startPoint;
+  const [endX, endY] = next;
+  const dx = endX - x, dy = endY - y;
+  if (drawingTool === 'Pen') {
+    const last = stroke.points.at(-1);
+    if (endX !== last[0] || endY !== last[1]) stroke.points.push(next);
+  } else if (drawingTool === 'Rectangle') {
+    stroke.points = [startPoint, [endX, y], next, [x, endY], startPoint];
+  } else if (drawingTool === 'Ellipse') {
+    stroke.points = Array.from({length: 65}, (_, i) => {
+      const angle = i * Math.PI / 32;
+      return [Math.round(x + dx * (1 + Math.cos(angle)) / 2), Math.round(y + dy * (1 + Math.sin(angle)) / 2)];
+    });
+  } else {
+    const angle = Math.atan2(dy, dx);
+    const size = Math.min(28, Math.hypot(dx, dy) * .35);
+    function wing(turn) {
+      return [Math.max(0, Math.min(1200, Math.round(endX - size * Math.cos(angle + turn)))),
+              Math.max(0, Math.min(720, Math.round(endY - size * Math.sin(angle + turn))))];
+    }
+    stroke.points = [startPoint, next, wing(.55), next, wing(-.55)];
+  }
+}
 canvas.onpointerdown = event => {
   if (!draft || sending || conflict || stroke || event.button !== 0) return;
   pointer = event.pointerId;
   canvas.setPointerCapture(pointer);
-  stroke = {color, width: Number(byId('width').value), points: [point(event)]};
+  startPoint = point(event);
+  drawingTool = byId('tool').value;
+  stroke = {color, width: Number(byId('width').value), points: [startPoint]};
   redraw();
 };
 canvas.onpointermove = event => {
   if (!stroke || pointer !== event.pointerId) return;
-  const next = point(event);
-  const last = stroke.points.at(-1);
-  if (next[0] === last[0] && next[1] === last[1]) return;
-  stroke.points.push(next);
+  updateStroke(point(event));
   redraw();
 };
 function finishStroke(event) {
   if (!stroke || pointer !== event.pointerId) return;
+  if (event.type === 'pointerup') updateStroke(point(event));
   draft.strokes.push(stroke);
   stroke = pointer = null;
   undone = [];
@@ -163,6 +192,58 @@ for (const key of ['title', 'note']) {
     edited();
   };
 }
+
+function renderCards(focusIndex) {
+  const list = byId('cards');
+  const cards = draft.cards || [];
+  list.replaceChildren();
+  byId('empty').hidden = cards.length > 0;
+  cards.forEach((card, index) => {
+    const item = document.createElement('li');
+    item.className = 'card';
+    item.dataset.kind = card.kind;
+    const top = document.createElement('div');
+    top.className = 'card-top';
+    const label = document.createElement('label');
+    label.append((index + 1) + '. ' + card.kind);
+    const state = document.createElement('select');
+    state.setAttribute('aria-label', 'Status for card ' + (index + 1));
+    for (const value of ['Open', 'Try next', 'Done']) state.add(new Option(value, value));
+    state.value = card.status;
+    state.onchange = () => { card.status = state.value; edited(); };
+    label.append(state);
+    const actions = document.createElement('div');
+    actions.className = 'card-actions';
+    function action(name, disabled, run) {
+      const button = document.createElement('button');
+      button.textContent = name;
+      button.disabled = disabled;
+      button.setAttribute('aria-label', name + ' card ' + (index + 1));
+      button.onclick = () => { run(); renderCards(); edited(); };
+      actions.append(button);
+    }
+    function move(offset) { [cards[index], cards[index + offset]] = [cards[index + offset], cards[index]]; }
+    action('Move up', index === 0, () => move(-1));
+    action('Move down', index === cards.length - 1, () => move(1));
+    action('Remove', false, () => cards.splice(index, 1));
+    top.append(label, actions);
+    const text = document.createElement('textarea');
+    text.setAttribute('aria-label', card.kind + ' card ' + (index + 1));
+    text.rows = 2;
+    text.dir = 'auto';
+    text.maxLength = 2000;
+    text.value = card.text;
+    text.oninput = () => { card.text = text.value; edited(); };
+    item.append(top, text);
+    list.append(item);
+    if (index === focusIndex) text.focus();
+  });
+}
+byId('add').onclick = () => {
+  (draft.cards ??= []).push({kind: byId('kind').value, status: 'Open', text: ''});
+  renderCards(draft.cards.length - 1);
+  edited();
+};
 
 function download(url, name) {
   const link = document.createElement('a');
@@ -203,29 +284,52 @@ function showReceipt(report) {
   link.rel = 'noopener';
   link.textContent = 'Open report #' + report.number;
   byId('receipt').replaceChildren('Received by GitHub. ', link);
+  if (report.pdf_url) {
+    const pdf = link.cloneNode();
+    pdf.href = report.pdf_url;
+    pdf.textContent = 'Open submitted PDF';
+    byId('receipt').append(pdf);
+  }
   byId('new').hidden = false;
 }
 
-byId('submit').onclick = async () => {
+async function handoff(preview) {
   if (sending || stroke) return;
   sending = true;
   clearTimeout(timer);
   buttons();
   try {
     await queueSave();
-    status('Sending to Hasan…');
-    showReceipt(await api('report', {rev: revision}));
-    status('Report sent');
+    if (preview) {
+      status('Preparing PDF…');
+      const response = await fetch('/api/pdf', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({rev: revision})});
+      if (!response.ok) {
+        if (response.status === 409) conflict = true;
+        throw Error((await response.json()).error);
+      }
+      const url = URL.createObjectURL(await response.blob());
+      download(url, 'Nabu-workspace.pdf');
+      setTimeout(() => URL.revokeObjectURL(url), 30000);
+      status('PDF downloaded');
+    } else {
+      status('Sending PDF to Hasan…');
+      showReceipt(await api('report', {rev: revision}));
+      status('Report sent');
+    }
   } catch (error) {
     status(error.message);
   } finally {
     sending = false;
     buttons();
   }
-};
+}
+byId('submit').onclick = () => handoff(false);
+byId('preview').onclick = () => handoff(true);
+
 byId('new').onclick = () => {
   if (sending || conflict) return;
-  draft = {title: '', note: '', strokes: []};
+  draft = {title: '', note: '', strokes: [], cards: []};
+  renderCards();
   undone = [];
   byId('title').value = byId('note').value = '';
   edited();
@@ -235,6 +339,7 @@ byId('new').onclick = () => {
 function adopt(saved) {
   revision = saved.rev;
   draft = saved.doc;
+  renderCards();
   byId('title').value = draft.title;
   byId('note').value = draft.note;
   byId('receipt').replaceChildren();
@@ -248,11 +353,13 @@ async function openBoard() {
   let cached;
   try { cached = JSON.parse(localStorage.getItem(cacheKey)); } catch {}
   const same = cached && cached.draft.title === draft.title && cached.draft.note === draft.note
-    && JSON.stringify(cached.draft.strokes) === JSON.stringify(draft.strokes);
+    && JSON.stringify(cached.draft.strokes) === JSON.stringify(draft.strokes)
+    && JSON.stringify((cached.draft.cards || []).map(c => [c.kind,c.status,c.text])) === JSON.stringify((draft.cards || []).map(c => [c.kind,c.status,c.text]));
   if (cached && !same) {
     byId('receipt').replaceChildren();
     byId('new').hidden = true;
     draft = cached.draft;
+    renderCards();
     if (cached.revision === revision) dirty = true;
     else conflict = true;
   }

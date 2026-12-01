@@ -1,24 +1,28 @@
-# Patrick’s whiteboard
+# Patrick’s sandbox
 
-[Open or resume the whiteboard in GitHub Codespaces](https://codespaces.new/hasan1s7/nabu-december/tree/sandbox/patrick-whiteboard?quickstart=1). Choose the Patrick’s whiteboard port (8787) if the drawing tab does not open automatically. Use the same private codespace to resume a draft.
+[Open a sandbox from the current branch](https://codespaces.new/hasan1s7/nabu-december/tree/sandbox/patrick-whiteboard). Open **Patrick’s whiteboard** on port 8787 if the drawing tab does not open automatically. To upgrade an older codespace, pull this branch and run **Codespaces: Rebuild Container**. Keep the same codespace to resume its drafts.
 
-Draw with a finger, pen or mouse. Add a working title or a note. **Draft saved** means the codespace has stored the drawing and text. A draft survives browser and server restarts while the codespace exists. Download drawing saves a PNG.
+Draw freehand or choose an arrow, rectangle, or ellipse. Write the brief and add screen, interaction, question, or task cards. Cards retain their order and status. **Draft saved** means this codespace has stored the workspace. It survives closing the tab and restarting the server.
 
-**Make it real, Hasan** opens a private draft pull request with the note, a permanent link to this version of the drawing, and a mention of @hasan1s7. The report number appears once GitHub acknowledges the request. Retrying an identical submission returns its original receipt. Edit to send a revision or choose **Start a new sketch** after a successful handoff. Submitted reports survive deletion of a codespace.
+At the bottom, **Download PDF** gives Patrick a copy. **Make it real, Hasan** saves the current edit, generates the same PDF, and opens a private draft pull request mentioning Hasan. The receipt links to the committed PDF. Retrying the same version reuses its report. A deliberate edit produces a new version. Each PDF contains the visible drawing, title, full brief, and ordered cards as well as an embedded workspace.json with the editable source. Deleting a draft item removes it from the next PDF.
 
-## Local use
+## Run locally
 
-Run the following from the repository root, then open http://127.0.0.1:8787. Drawing and saving require only Python 3.10 or later. Submitting a report uses the server’s authenticated GitHub CLI session or its GH_TOKEN/GITHUB_TOKEN. The signed-in account needs repository contents and pull-request write access. Keep the forwarded port private.
+From the repository root in an environment with Python 3.10+ and system fonts for the scripts you use:
 
 ```sh
+python -m pip install -r .devcontainer/requirements.txt
+python -m playwright install --with-deps --only-shell chromium
 python apps/whiteboard/server.py
 ```
 
-## Verification
+Open http://127.0.0.1:8787. Local drafting and PDF downloads work offline once the renderer is installed. A GitHub handoff uses server-side GitHub CLI credentials, GH_TOKEN, or GITHUB_TOKEN with contents and pull-request write access to the private repository. Keep the forwarded port private. The dev container installs the renderer and fonts during its build.
+
+## Verify
 
 ```sh
 python -m unittest discover -s apps/whiteboard -v
-python apps/whiteboard/browser_check.py --chromium /path/to/chromium
+python apps/whiteboard/browser_check.py
 ```
 
-The second command uses Python Playwright. Both suites use a disposable SQLite database and a simulated GitHub transport. They create no live pull requests.
+Set NABU_PDF_CHROMIUM to use an existing Chromium executable for PDF generation and pass the same path via --chromium for the UI test. The tests create their own SQLite databases. The browser walkthrough generates a real PDF, compares its bytes with the copy sent to a simulated GitHub repository, and tests reload, touch, retry, and conflicting edits.

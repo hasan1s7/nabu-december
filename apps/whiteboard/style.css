@@ -41,3 +41,26 @@ main { padding:16px }
 .top { margin:4px 0 14px }
  }
 #new, #resolve { margin-top: 12px; }
+.tools label,.add-tools { display:flex; align-items:center; gap:8px; font-size:14px }
+.desk { grid-template-columns:minmax(0,2.1fr) minmax(260px,1fr) }
+.drawing-footer,.section-head,footer { display:flex; align-items:center; justify-content:space-between; gap:16px }
+.drawing-footer { border-top:1px solid #d5ddce; padding:8px 14px; color:#52665a; font-size:14px }
+.drawing-footer button,.card-actions button { padding:4px 8px; font-size:13px }
+#ideas { margin:22px 0; border:1px solid #cdd7c9; padding:20px 22px; border-radius:14px; background:#fafbf6 }
+.section-head h2,footer h2 { margin:0 }
+#cards { list-style:none; display:grid; gap:12px; margin:0; padding:0 }
+#cards:not(:empty) { margin:16px 0 2px }
+#empty,footer p { margin:8px 0 0; color:#4d6258 }
+.card { border-left:4px solid #a97449; padding:12px 14px; background:#fffefa; border-radius:0 8px 8px 0 }
+.card[data-kind="Interaction"] { border-left-color:#417957 }
+.card[data-kind="Question"] { border-left-color:#5477a4 }
+.card[data-kind="Task"] { border-left-color:#a99953 }
+.card-top { display:flex; gap:8px; align-items:center; justify-content:space-between; margin-bottom:8px }
+.card-top label,.card-actions { display:flex; flex-wrap:wrap; align-items:center; gap:6px }
+.card-top select { font-size:14px; padding:4px }
+footer { border-top:1px solid #b5c5b7; margin:20px 0 24px; padding:18px 0; flex-wrap:wrap }
+.send-tools { display:flex; flex-wrap:wrap; gap:10px; align-items:center }
+#submit { width:auto; padding:11px 20px }
+#receipt:not(:empty) { margin-top:9px }
+#receipt a { margin-right:12px }
+@media (max-width:850px) { .desk {grid-template-columns:1fr} .section-head,.card-top {align-items:start; flex-direction:column} }

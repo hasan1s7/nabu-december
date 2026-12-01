@@ -1,6 +1,8 @@
 """Run against a disposable board and a simulated GitHub transport."""
 import argparse
 import json
+from io import BytesIO
+from pypdf import PdfReader
 import tempfile
 import threading
 from pathlib import Path
@@ -30,7 +32,7 @@ def run(chromium):
         github.lose_reply = True
         send = server.publish
         try:
-            with patch.object(server, 'publish', side_effect=lambda doc: send(doc, github)), sync_playwright() as playwright:
+            with patch.object(server, 'publish', side_effect=lambda doc, pdf: send(doc, pdf, github)), sync_playwright() as playwright:
                 browser = playwright.chromium.launch(executable_path=chromium)
                 origin = f'http://127.0.0.1:{http.server_port}'
                 page = browser.new_page(viewport={'width': 1250, 'height': 800})
@@ -47,13 +49,36 @@ def run(chromium):
                 page.mouse.down()
                 page.mouse.move(x + 120, y + 80, steps=7)
                 page.mouse.up()
+                page.get_by_label('Tool', exact=True).select_option('Rectangle')
+                page.mouse.move(x + 20, y + 30)
+                page.mouse.down()
+                page.mouse.move(x + 95, y + 75, steps=3)
+                page.mouse.up()
                 page.get_by_role('button', name='Undo').click()
                 page.get_by_role('button', name='Redo').click()
                 expect(page.locator('#status')).to_have_text('Draft saved')
                 draft = http.board.load()['doc']
                 assert draft['strokes'][0]['color'] == '#d35832' and len(draft['strokes'][0]['points']) > 1
+                page.get_by_role('button', name='Add card').click()
+                type_field(page, 'Screen card 1', 'Return to the sentence.')
+                page.get_by_label('Card type').select_option('Question')
+                page.get_by_role('button', name='Add card').click()
+                type_field(page, 'Question card 2', 'Should the drawer stay open?')
+                page.get_by_label('Status for card 2').select_option('Try next')
+                page.get_by_role('button', name='Move up card 2').click()
+                expect(page.locator('#status')).to_have_text('Draft saved')
                 page.reload()
+                expect(page.get_by_label('Question card 1')).to_have_value('Should the drawer stay open?')
                 expect(page.get_by_label('Note for Hasan')).to_have_value(draft['note'])
+                assert page.locator('footer #submit').count() == 1
+                with page.expect_download() as preview:
+                    page.get_by_role('button', name='Download PDF').click()
+                preview_bytes = Path(preview.value.path()).read_bytes()
+                pdf = PdfReader(BytesIO(preview_bytes))
+                editable = json.loads(pdf.attachments['workspace.json'][0])
+                assert editable == http.board.load()['doc'] and len(editable['strokes']) == 2
+                assert editable['cards'][0]['status'] == 'Try next'
+                assert len(github.pulls) == 0
                 with page.expect_download() as download:
                     page.get_by_role('button', name='Download drawing').click()
                 assert Path(download.value.path()).read_bytes().startswith(b'\x89PNG')
@@ -68,6 +93,8 @@ def run(chromium):
                 send_button.click()
                 expect(page.locator('#status')).to_have_text('Report sent')
                 assert len(github.pulls) == 1
+                expect(page.get_by_role('link', name='Open submitted PDF')).to_have_attribute('href', github.pulls[0]['body'].split('](')[1].split(')')[0])
+                assert next(iter(github.files.values()))[0] == preview_bytes
                 mobile = browser.new_page(viewport={'width': 390, 'height': 844}, has_touch=True)
                 mobile.goto(origin)
                 expect(mobile.get_by_label('Working title')).to_have_value(draft['title'])
@@ -97,7 +124,7 @@ def run(chromium):
             http.shutdown()
             http.server_close()
             thread.join()
-    print('PASS desktop and touch: draw, autosave, reload, undo/redo, PNG, retry, receipt, new sketch and conflict recovery.')
+    print('PASS desktop and touch: sketch, card order and status, PDF preview matches submitted bytes, retry, reload and conflict recovery.')
 
 
 if __name__ == '__main__':
