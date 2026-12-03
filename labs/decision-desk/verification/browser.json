@@ -1,0 +1,42 @@
+{
+  "engine": "Qt WebEngine (Chromium), software offscreen",
+  "desktopViewport": [
+    1160,
+    850
+  ],
+  "phoneViewport": [
+    393,
+    800
+  ],
+  "observations": [
+    {
+      "mapNodes": 6,
+      "sectors": [
+        "Military language education",
+        "Finance",
+        "Government",
+        "Education",
+        "Linguistics",
+        "Machine learning",
+        "Research",
+        "Executive decisions"
+      ],
+      "first": "Matches this source version",
+      "stale": true,
+      "scope": true
+    },
+    {
+      "lens": true,
+      "localCards": 4
+    },
+    {
+      "viewport": 393,
+      "docWidth": 378,
+      "mainVisible": true
+    },
+    {
+      "sourceFocus": "قريب من المحطة",
+      "readback": true
+    }
+  ]
+}

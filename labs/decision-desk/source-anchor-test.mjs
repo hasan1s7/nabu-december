@@ -1,0 +1,23 @@
+import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+import {locateOccurrence} from "./source-anchor.mjs";
+const sample=JSON.parse(readFileSync(new URL("./catalogue-excerpt.json",import.meta.url))).item;
+const ref={contentId:sample.id,version:sample.version,annotationId:"a2"};
+const loc=locateOccurrence(sample,ref);
+assert.equal(loc.quote,"قريب من المحطة");
+assert.deepEqual(loc.scalar,[29,43]);
+assert.equal(loc.conceptId,null);
+assert.equal(sample.segments[1].text.slice(...loc.utf16),loc.quote);
+assert.equal(locateOccurrence(sample,{...ref,version:2}).status,"different_source_version");
+assert.equal(locateOccurrence(sample,{...ref,annotationId:"unknown"}).status,"unknown_occurrence");
+const revised=structuredClone(sample);revised.segments[1].text="X"+revised.segments[1].text;
+assert.equal(locateOccurrence(revised,ref).status,"source_changed");
+const wide={id:"media",version:2,segments:[{id:"line",text:"🗝 𠮷 A 𠮷 B"}],
+ annotations:[{id:"two",segmentId:"line",quote:"𠮷",start:6,end:7,prefix:" A ",suffix:" B"}]};
+const wr={contentId:"media",version:2,annotationId:"two"};
+const spanning=locateOccurrence(wide,wr);
+assert.equal(spanning.status,"located");assert.deepEqual(spanning.utf16,[8,10]);
+wide.annotations[0].end=70;assert.equal(locateOccurrence(wide,wr).status,"invalid_span");
+wide.annotations.push({...wide.annotations[0]});assert.equal(locateOccurrence(wide,wr).status,"unknown_occurrence");
+wide.annotations.pop();wide.segments=[];assert.equal(locateOccurrence(wide,wr).status,"unknown_segment");
+console.log("Catalogue excerpt, source version, missing or duplicate anchor, textual drift, repeated astral character, invalid range and segment checked.");

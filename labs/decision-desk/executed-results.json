@@ -1,0 +1,199 @@
+{
+  "dataset": "authored contract fixtures, no human users",
+  "method": "Checks known structured meanings; no automatic open-text extraction or independent linguistic validation.",
+  "languages": 12,
+  "languageSceneConfigurations": 108,
+  "sectorCount": 8,
+  "sourceLanguageTracks": 16,
+  "versionedInstitutionalTexts": 64,
+  "institutionalStatusChecks": 112,
+  "identicalEnglishWordInventoryPairs": 8,
+  "amendmentReplay": {
+    "fullFieldReentry": 16,
+    "selectiveFieldReentry": 8,
+    "carriedFields": 8,
+    "wordingOnlyControls": {
+      "cases": 8,
+      "reenteredFields": 0,
+      "explicitConfirmations": 8
+    },
+    "balancedSuite": {
+      "amendments": 16,
+      "fullFieldReentry": 32,
+      "selectiveFieldReentry": 8,
+      "confirmationsRequired": 16
+    },
+    "unit": "structured answer fields for the eight v1-to-v2 amendments; human time unmeasured"
+  },
+  "otherRegressionGroups": [
+    "Retries are idempotent; conflicting payload under same ID is rejected",
+    "A practiced or assisted answer cannot eliminate a shortcut",
+    "Receiver-first retelling disrupts a last-mentioned-recipient heuristic",
+    "The recommendation excludes every previously exposed wording and abstains when exhausted",
+    "Only unchanged, previously matched fields can be carried; stale sources remain stale",
+    "Input adapters reject malformed name forms and unsupported node IDs",
+    "A new data pack can add a variety without registering a grader",
+    "Multiple readings of a case do not share source IDs across institutions",
+    "The browser decision record can be consumed directly by the machine CLI"
+  ],
+  "sectorResults": [
+    {
+      "sector": "Military language education",
+      "sourceLocales": [
+        "en",
+        "ar-LB"
+      ],
+      "snapshots": 4,
+      "englishV1V2SameWordInventory": true,
+      "statusChecks": 14,
+      "responsesToReenter": 1,
+      "unchangedFieldsCarried": 1
+    },
+    {
+      "sector": "Finance",
+      "sourceLocales": [
+        "en",
+        "es"
+      ],
+      "snapshots": 4,
+      "englishV1V2SameWordInventory": true,
+      "statusChecks": 14,
+      "responsesToReenter": 1,
+      "unchangedFieldsCarried": 1
+    },
+    {
+      "sector": "Government",
+      "sourceLocales": [
+        "en",
+        "fr"
+      ],
+      "snapshots": 4,
+      "englishV1V2SameWordInventory": true,
+      "statusChecks": 14,
+      "responsesToReenter": 1,
+      "unchangedFieldsCarried": 1
+    },
+    {
+      "sector": "Education",
+      "sourceLocales": [
+        "en",
+        "tr"
+      ],
+      "snapshots": 4,
+      "englishV1V2SameWordInventory": true,
+      "statusChecks": 14,
+      "responsesToReenter": 1,
+      "unchangedFieldsCarried": 1
+    },
+    {
+      "sector": "Linguistics",
+      "sourceLocales": [
+        "en",
+        "zh-Hans"
+      ],
+      "snapshots": 4,
+      "englishV1V2SameWordInventory": true,
+      "statusChecks": 14,
+      "responsesToReenter": 1,
+      "unchangedFieldsCarried": 1
+    },
+    {
+      "sector": "Machine learning",
+      "sourceLocales": [
+        "en",
+        "ja"
+      ],
+      "snapshots": 4,
+      "englishV1V2SameWordInventory": true,
+      "statusChecks": 14,
+      "responsesToReenter": 1,
+      "unchangedFieldsCarried": 1
+    },
+    {
+      "sector": "Research",
+      "sourceLocales": [
+        "en",
+        "de"
+      ],
+      "snapshots": 4,
+      "englishV1V2SameWordInventory": true,
+      "statusChecks": 14,
+      "responsesToReenter": 1,
+      "unchangedFieldsCarried": 1
+    },
+    {
+      "sector": "Executive decisions",
+      "sourceLocales": [
+        "en",
+        "ru"
+      ],
+      "snapshots": 4,
+      "englishV1V2SameWordInventory": true,
+      "statusChecks": 14,
+      "responsesToReenter": 1,
+      "unchangedFieldsCarried": 1
+    }
+  ],
+  "graphResults": [
+    {
+      "pack": "ar-LB",
+      "neighbors": 5,
+      "version": "typed-incidence-v1"
+    },
+    {
+      "pack": "zh-Hans",
+      "neighbors": 5,
+      "version": "typed-incidence-v1"
+    },
+    {
+      "pack": "ru",
+      "neighbors": 5,
+      "version": "typed-incidence-v1"
+    },
+    {
+      "pack": "ja",
+      "neighbors": 5,
+      "version": "typed-incidence-v1"
+    },
+    {
+      "pack": "ko",
+      "neighbors": 5,
+      "version": "typed-incidence-v1"
+    },
+    {
+      "pack": "tr",
+      "neighbors": 5,
+      "version": "typed-incidence-v1"
+    },
+    {
+      "pack": "de",
+      "neighbors": 5,
+      "version": "typed-incidence-v1"
+    },
+    {
+      "pack": "en",
+      "neighbors": 5,
+      "version": "typed-incidence-v1"
+    },
+    {
+      "pack": "es",
+      "neighbors": 5,
+      "version": "typed-incidence-v1"
+    },
+    {
+      "pack": "fr",
+      "neighbors": 5,
+      "version": "typed-incidence-v1"
+    },
+    {
+      "pack": "it",
+      "neighbors": 5,
+      "version": "typed-incidence-v1"
+    },
+    {
+      "pack": "pt-BR",
+      "neighbors": 5,
+      "version": "typed-incidence-v1"
+    }
+  ]
+}

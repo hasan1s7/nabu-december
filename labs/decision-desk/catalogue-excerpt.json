@@ -1,0 +1,51 @@
+{
+  "repository": "hasan1s7/nabu-december",
+  "path": "public/nabu-content-catalogue.js",
+  "blob": "a8abd04893830a3f69cdb9608dfb6b6b507c4f20",
+  "item": {
+    "id": "a-little-later",
+    "version": 1,
+    "title": "نلتقي بعد قليل",
+    "titleTranslation": "A little later",
+    "language": "ar",
+    "translationLanguage": "en",
+    "register": "Modern Standard Arabic",
+    "creator": "Nabu editorial draft",
+    "editorialStatus": "Original AI-assisted text, translation and annotations; not instructor-reviewed.",
+    "rights": {
+      "text": "Original material created for this Nabu release; no third-party literary excerpt.",
+      "translation": "Original Nabu English translation.",
+      "audio": "No recording included; optional device speech is synthetic.",
+      "images": "No new artwork used; existing concept assets retain their own license."
+    },
+    "segments": [
+      {
+        "id": "s4",
+        "text": "أي مقهى تقصدين؟ هناك مقهيان قرب المحطة.",
+        "translation": "Which café do you mean? There are two near the station.",
+        "speaker": "سامر"
+      },
+      {
+        "id": "s5",
+        "text": "المقهى الذي أمام المكتبة. هو قريب من المحطة، وفيه مكان هادئ.",
+        "translation": "The café opposite the bookshop. It is near the station, and it has a quiet place to sit.",
+        "speaker": "ليلى"
+      }
+    ],
+    "annotations": [
+      {
+        "id": "a2",
+        "segmentId": "s5",
+        "quote": "قريب من المحطة",
+        "start": 29,
+        "end": 43,
+        "prefix": "ى الذي أمام المكتبة. هو ",
+        "suffix": "، وفيه مكان هادئ.",
+        "meaning": "near the station",
+        "usage": "قريب من expresses spatial closeness here, not a promise about timing.",
+        "conceptId": "",
+        "editorialStatus": "AI-assisted draft; not instructor-reviewed"
+      }
+    ]
+  }
+}
