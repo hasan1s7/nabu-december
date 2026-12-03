@@ -1,0 +1,13 @@
+PASS Lens help, save and selected-node evidence
+PASS Edit the world or retell it; edited packets keep their status
+PASS The deliberately incomplete message rewards asking and records the supported repair
+PASS Free name recall with covered/source-separated context
+PASS Unknown names await review; no spelling-as-error shortcut
+PASS Reader choice is separate from UI/meaning language
+PASS Switch seats isolates the secret; target-language confirmation precedes a partner report
+PASS English synthetic audio gates first listening response and restores the anchor
+PASS Selective reconfirmation, stale receipt, ambiguity, bilingual institutional source
+PASS Wording-only amendment carries both fields and still requires human confirmation
+PASS Opt-in journal and withdrawal; no judgement for skipping
+PASS Product catalogue excerpt returns to its precise source words, preserves first response and keeps new comprehension separate
+12 interaction sequences verified in DOM harness.

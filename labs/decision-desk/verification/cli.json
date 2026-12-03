@@ -1,0 +1,19 @@
+{
+  "schema": "nabu.handoff-result/v1",
+  "sourceId": "ml",
+  "version": 2,
+  "judgment": {
+    "status": "stale",
+    "diff": []
+  },
+  "authorizationGranted": false,
+  "nextReview": {
+    "preserved": [
+      "scope"
+    ],
+    "recheck": [
+      "target"
+    ],
+    "unresolved": []
+  }
+}

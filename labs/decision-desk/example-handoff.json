@@ -1,0 +1,29 @@
+{
+  "schema": "nabu.handoff-check/v1",
+  "previous": {
+    "sourceId": "ml",
+    "version": 1,
+    "expected": {
+      "target": "gold",
+      "scope": "evaluation only"
+    }
+  },
+  "current": {
+    "sourceId": "ml",
+    "version": 2,
+    "expected": {
+      "target": "blue",
+      "scope": "evaluation only"
+    }
+  },
+  "receipt": {
+    "sourceId": "ml",
+    "version": 1,
+    "kind": "answer",
+    "fields": {
+      "target": "gold",
+      "scope": "evaluation only"
+    },
+    "assisted": false
+  }
+}

@@ -1,0 +1,527 @@
+[
+ {
+  "format": "nabu.keyroom/1",
+  "id": "ar-LB",
+  "title": "العربية اللبنانية",
+  "dir": "rtl",
+  "actors": [
+   {
+    "base": "مايا"
+   },
+   {
+    "base": "نورا"
+   },
+   {
+    "base": "سارة"
+   },
+   {
+    "base": "ريتا"
+   }
+  ],
+  "terms": {
+   "transfer": "مين أخد المفتاح؟",
+   "give": "عطت",
+   "receive": "أخدت",
+   "key": "المفتاح",
+   "people": "الأشخاص",
+   "question": "مين؟"
+  },
+  "frames": {
+   "give": "{g} [give|عطت] {r} [key|المفتاح].",
+   "receive": "{r} [receive|أخدت] [key|المفتاح] من {g}.",
+   "open": "{g} و{r} التقوا. وحدة منّن [give|عطت] التانية [key|المفتاح]."
+  },
+  "roman": {
+   "actors": [
+    {
+     "base": "Māya"
+    },
+    {
+     "base": "Nūra"
+    },
+    {
+     "base": "Sāra"
+    },
+    {
+     "base": "Rīta"
+    }
+   ],
+   "frames": {
+    "give": "{g} ʿaṭit {r} l-miftēḥ.",
+    "receive": "{r} akhadit l-miftēḥ min {g}.",
+    "open": "{g} w-{r} ltaʾo. Waḥde mennon ʿaṭit et-tēnye l-miftēḥ."
+   }
+  }
+ },
+ {
+  "format": "nabu.keyroom/1",
+  "id": "zh-Hans",
+  "title": "中文（普通话）",
+  "dir": "ltr",
+  "actors": [
+   {
+    "base": "玛雅"
+   },
+   {
+    "base": "诺拉"
+   },
+   {
+    "base": "萨拉"
+   },
+   {
+    "base": "丽塔"
+   }
+  ],
+  "terms": {
+   "transfer": "交接",
+   "give": "给",
+   "receive": "收到",
+   "key": "钥匙",
+   "people": "人物",
+   "question": "谁？"
+  },
+  "frames": {
+   "give": "{g}把[key|钥匙][give|给了]{r}。",
+   "receive": "{r}从{g}那里[receive|收到了][key|钥匙]。",
+   "open": "{g}和{r}见了面。其中一个人把[key|钥匙][give|给了]另一个人。"
+  },
+  "roman": {
+   "actors": [
+    {
+     "base": "Mǎyǎ"
+    },
+    {
+     "base": "Nuòlā"
+    },
+    {
+     "base": "Sàlā"
+    },
+    {
+     "base": "Lìtǎ"
+    }
+   ],
+   "frames": {
+    "give": "{g} bǎ yàoshi gěi le {r}.",
+    "receive": "{r} cóng {g} nàli shōudào le yàoshi.",
+    "open": "{g} hé {r} jiàn le miàn. Qízhōng yí ge rén bǎ yàoshi gěi le lìng yí ge rén."
+   }
+  }
+ },
+ {
+  "format": "nabu.keyroom/1",
+  "id": "ru",
+  "title": "Русский",
+  "dir": "ltr",
+  "actors": [
+   {
+    "base": "Майя",
+    "dat": "Майе",
+    "gen": "Майи"
+   },
+   {
+    "base": "Нора",
+    "dat": "Норе",
+    "gen": "Норы"
+   },
+   {
+    "base": "Сара",
+    "dat": "Саре",
+    "gen": "Сары"
+   },
+   {
+    "base": "Рита",
+    "dat": "Рите",
+    "gen": "Риты"
+   }
+  ],
+  "terms": {
+   "transfer": "Передача",
+   "give": "передала",
+   "receive": "получила",
+   "key": "ключ",
+   "people": "люди",
+   "question": "кто?"
+  },
+  "frames": {
+   "give": "{g} [give|передала] [key|ключ] {r.dat}.",
+   "receive": "{r} [receive|получила] [key|ключ] от {g.gen}.",
+   "open": "{g} и {r} встретились. Одна из них [give|передала] другой [key|ключ]."
+  },
+  "roman": {
+   "actors": [
+    {
+     "base": "Mayya",
+     "dat": "Mayye",
+     "gen": "Mayi"
+    },
+    {
+     "base": "Nora",
+     "dat": "Nore",
+     "gen": "Nory"
+    },
+    {
+     "base": "Sara",
+     "dat": "Sare",
+     "gen": "Sary"
+    },
+    {
+     "base": "Rita",
+     "dat": "Rite",
+     "gen": "Rity"
+    }
+   ],
+   "frames": {
+    "give": "{g} peredala klyuch {r.dat}.",
+    "receive": "{r} poluchila klyuch ot {g.gen}.",
+    "open": "{g} i {r} vstretilisʹ. Odna iz nikh peredala drugoy klyuch."
+   }
+  }
+ },
+ {
+  "format": "nabu.keyroom/1",
+  "id": "ja",
+  "title": "日本語",
+  "dir": "ltr",
+  "actors": [
+   {
+    "base": "マヤ"
+   },
+   {
+    "base": "ノラ"
+   },
+   {
+    "base": "サラ"
+   },
+   {
+    "base": "リタ"
+   }
+  ],
+  "terms": {
+   "transfer": "受け渡し",
+   "give": "渡した",
+   "receive": "受け取った",
+   "key": "鍵",
+   "people": "人物",
+   "question": "誰？"
+  },
+  "frames": {
+   "give": "{g}が{r}に[key|鍵]を[give|渡した]。",
+   "receive": "{r}が{g}から[key|鍵]を[receive|受け取った]。",
+   "open": "{g}と{r}が会った。どちらかがもう一人に[key|鍵]を[give|渡した]。"
+  },
+  "roman": {
+   "actors": [
+    {
+     "base": "Maya"
+    },
+    {
+     "base": "Nora"
+    },
+    {
+     "base": "Sara"
+    },
+    {
+     "base": "Rita"
+    }
+   ],
+   "frames": {
+    "give": "{g} ga {r} ni kagi o watashita.",
+    "receive": "{r} ga {g} kara kagi o uketotta.",
+    "open": "{g} to {r} ga atta. Dochira ka ga mō hitori ni kagi o watashita."
+   }
+  }
+ },
+ {
+  "format": "nabu.keyroom/1",
+  "id": "ko",
+  "title": "한국어",
+  "dir": "ltr",
+  "actors": [
+   {
+    "base": "마야"
+   },
+   {
+    "base": "노라"
+   },
+   {
+    "base": "사라"
+   },
+   {
+    "base": "리타"
+   }
+  ],
+  "terms": {
+   "transfer": "열쇠 전달",
+   "give": "건넸어요",
+   "receive": "받았어요",
+   "key": "열쇠",
+   "people": "사람",
+   "question": "누구?"
+  },
+  "frames": {
+   "give": "{g}가 {r}에게 [key|열쇠]를 [give|건넸어요].",
+   "receive": "{r}가 {g}에게서 [key|열쇠]를 [receive|받았어요].",
+   "open": "{g}와 {r}가 만났어요. 둘 중 한 사람이 다른 사람에게 [key|열쇠]를 [give|건넸어요]."
+  },
+  "roman": {
+   "actors": [
+    {
+     "base": "Maya"
+    },
+    {
+     "base": "Nora"
+    },
+    {
+     "base": "Sara"
+    },
+    {
+     "base": "Rita"
+    }
+   ],
+   "frames": {
+    "give": "{g}-ga {r}-ege yeolsoereul geonneosseoyo.",
+    "receive": "{r}-ga {g}-egeseo yeolsoereul badasseoyo.",
+    "open": "{g}-wa {r}-ga mannasseoyo. Dul jung han sarami dareun saramege yeolsoereul geonneosseoyo."
+   }
+  }
+ },
+ {
+  "format": "nabu.keyroom/1",
+  "id": "tr",
+  "title": "Türkçe",
+  "dir": "ltr",
+  "actors": [
+   {
+    "base": "Maya",
+    "dat": "Maya’ya",
+    "abl": "Maya’dan"
+   },
+   {
+    "base": "Nora",
+    "dat": "Nora’ya",
+    "abl": "Nora’dan"
+   },
+   {
+    "base": "Sara",
+    "dat": "Sara’ya",
+    "abl": "Sara’dan"
+   },
+   {
+    "base": "Rita",
+    "dat": "Rita’ya",
+    "abl": "Rita’dan"
+   }
+  ],
+  "terms": {
+   "transfer": "Devir",
+   "give": "verdi",
+   "receive": "aldı",
+   "key": "anahtar",
+   "people": "kişiler",
+   "question": "kim?"
+  },
+  "frames": {
+   "give": "{g} [key|anahtarı] {r.dat} [give|verdi].",
+   "receive": "{r} [key|anahtarı] {g.abl} [receive|aldı].",
+   "open": "{g} ve {r} buluştu. Biri [key|anahtarı] diğerine [give|verdi]."
+  }
+ },
+ {
+  "format": "nabu.keyroom/1",
+  "id": "de",
+  "title": "Deutsch",
+  "dir": "ltr",
+  "actors": [
+   {
+    "base": "Maya"
+   },
+   {
+    "base": "Nora"
+   },
+   {
+    "base": "Sara"
+   },
+   {
+    "base": "Rita"
+   }
+  ],
+  "terms": {
+   "transfer": "Übergabe",
+   "give": "gab",
+   "receive": "bekam",
+   "key": "Schlüssel",
+   "people": "Personen",
+   "question": "wer?"
+  },
+  "frames": {
+   "give": "{g} [give|gab] {r} [key|den Schlüssel].",
+   "receive": "{r} [receive|bekam] [key|den Schlüssel] von {g}.",
+   "open": "{g} und {r} trafen sich. Eine von beiden [give|gab] der anderen [key|den Schlüssel]."
+  }
+ },
+ {
+  "format": "nabu.keyroom/1",
+  "id": "en",
+  "title": "English",
+  "dir": "ltr",
+  "actors": [
+   {
+    "base": "Maya"
+   },
+   {
+    "base": "Nora"
+   },
+   {
+    "base": "Sara"
+   },
+   {
+    "base": "Rita"
+   }
+  ],
+  "terms": {
+   "transfer": "Handoff",
+   "give": "gave",
+   "receive": "received",
+   "key": "key",
+   "people": "people",
+   "question": "who?"
+  },
+  "frames": {
+   "give": "{g} [give|gave] {r} [key|the key].",
+   "receive": "{r} [receive|received] [key|the key] from {g}.",
+   "open": "{g} and {r} met. One of them [give|gave] the other [key|the key]."
+  }
+ },
+ {
+  "format": "nabu.keyroom/1",
+  "id": "es",
+  "title": "Español",
+  "dir": "ltr",
+  "actors": [
+   {
+    "base": "Maya"
+   },
+   {
+    "base": "Nora"
+   },
+   {
+    "base": "Sara"
+   },
+   {
+    "base": "Rita"
+   }
+  ],
+  "terms": {
+   "transfer": "Entrega",
+   "give": "dio",
+   "receive": "recibió",
+   "key": "llave",
+   "people": "personas",
+   "question": "¿quién?"
+  },
+  "frames": {
+   "give": "{g} le [give|dio] [key|la llave] a {r}.",
+   "receive": "{r} [receive|recibió] [key|la llave] de {g}.",
+   "open": "{g} y {r} se encontraron. Una le [give|dio] [key|la llave] a la otra."
+  }
+ },
+ {
+  "format": "nabu.keyroom/1",
+  "id": "fr",
+  "title": "Français",
+  "dir": "ltr",
+  "actors": [
+   {
+    "base": "Maya"
+   },
+   {
+    "base": "Nora"
+   },
+   {
+    "base": "Sara"
+   },
+   {
+    "base": "Rita"
+   }
+  ],
+  "terms": {
+   "transfer": "Remise",
+   "give": "a donné",
+   "receive": "a reçu",
+   "key": "clé",
+   "people": "personnes",
+   "question": "qui ?"
+  },
+  "frames": {
+   "give": "{g} [give|a donné] [key|la clé] à {r}.",
+   "receive": "{r} [receive|a reçu] [key|la clé] de {g}.",
+   "open": "{g} et {r} se sont retrouvées. L’une [give|a donné] [key|la clé] à l’autre."
+  }
+ },
+ {
+  "format": "nabu.keyroom/1",
+  "id": "it",
+  "title": "Italiano",
+  "dir": "ltr",
+  "actors": [
+   {
+    "base": "Maya"
+   },
+   {
+    "base": "Nora"
+   },
+   {
+    "base": "Sara"
+   },
+   {
+    "base": "Rita"
+   }
+  ],
+  "terms": {
+   "transfer": "Consegna",
+   "give": "ha dato",
+   "receive": "ha ricevuto",
+   "key": "chiave",
+   "people": "persone",
+   "question": "chi?"
+  },
+  "frames": {
+   "give": "{g} [give|ha dato] [key|la chiave] a {r}.",
+   "receive": "{r} [receive|ha ricevuto] [key|la chiave] da {g}.",
+   "open": "{g} e {r} si sono incontrate. Una [give|ha dato] [key|la chiave] all’altra."
+  }
+ },
+ {
+  "format": "nabu.keyroom/1",
+  "id": "pt-BR",
+  "title": "Português (Brasil)",
+  "dir": "ltr",
+  "actors": [
+   {
+    "base": "Maya"
+   },
+   {
+    "base": "Nora"
+   },
+   {
+    "base": "Sara"
+   },
+   {
+    "base": "Rita"
+   }
+  ],
+  "terms": {
+   "transfer": "Entrega",
+   "give": "deu",
+   "receive": "recebeu",
+   "key": "chave",
+   "people": "pessoas",
+   "question": "quem?"
+  },
+  "frames": {
+   "give": "{g} [give|deu] [key|a chave] para {r}.",
+   "receive": "{r} [receive|recebeu] [key|a chave] de {g}.",
+   "open": "{g} e {r} se encontraram. Uma delas [give|deu] [key|a chave] à outra."
+  }
+ }
+]

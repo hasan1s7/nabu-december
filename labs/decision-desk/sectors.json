@@ -1,0 +1,250 @@
+[
+ {
+  "id": "school",
+  "sector": "Military language education",
+  "title": "Who leads the listening class?",
+  "buyer": "Military language-school course director",
+  "question": "Who leads Thursday’s listening class?",
+  "targets": [
+   "Lina",
+   "Rami"
+  ],
+  "limit": "Thursday’s listening class only",
+  "bad": "The entire program",
+  "local": "ar-LB",
+  "copy": {
+   "en": [
+    "For Thursday’s listening class, Lina teaches and Rami observes.",
+    "For Thursday’s listening class, Rami teaches and Lina observes.",
+    "Lina and Rami will attend Thursday’s listening class. The teaching assignment is still open."
+   ],
+   "ar-LB": [
+    "بصفّ الاستماع نهار الخميس، لينا بتدرّس ورامي بيراقب.",
+    "بصفّ الاستماع نهار الخميس، رامي بيدرّس ولينا بتراقب.",
+    "لينا ورامي رح يحضروا صفّ الاستماع نهار الخميس. بعد ما تحدّد مين رح يدرّس."
+   ]
+  },
+  "value": "Minutes of class preparation lost to an ambiguous teaching assignment.",
+  "restatement": {
+   "en": "Lina is the teacher for Thursday’s listening class; Rami will be its observer.",
+   "ar-LB": "رامي رح يحضر كمراقب بصفّ الاستماع نهار الخميس. المعلّمة هي لينا."
+  }
+ },
+ {
+  "id": "finance",
+  "sector": "Finance",
+  "title": "Who checks the reconciliation?",
+  "buyer": "Reconciliation operations lead",
+  "question": "Who checks the reconciliation?",
+  "targets": [
+   "Inez",
+   "Omar"
+  ],
+  "limit": "Check the document before routing",
+  "bad": "Release a payment",
+  "local": "es",
+  "copy": {
+   "en": [
+    "Before routing, Inez checks the reconciliation and Omar checks the exception log.",
+    "Before routing, Omar checks the reconciliation and Inez checks the exception log.",
+    "Inez and Omar will check the reconciliation and the exception log before routing. Their assignments are pending."
+   ],
+   "es": [
+    "Antes de remitir los documentos, Inés revisa la conciliación y Omar revisa el registro de excepciones.",
+    "Antes de remitir los documentos, Omar revisa la conciliación e Inés revisa el registro de excepciones.",
+    "Inés y Omar revisarán la conciliación y el registro de excepciones antes de remitirlos. Falta repartir las tareas."
+   ]
+  },
+  "value": "Time spent rerouting a review; payment release stays outside the exercise.",
+  "restatement": {
+   "en": "The exception log goes to Omar for checking; the reconciliation goes to Inez. Both checks precede routing.",
+   "es": "Omar comprueba el registro de excepciones e Inés, la conciliación. Ambas revisiones preceden al envío."
+  }
+ },
+ {
+  "id": "gov",
+  "sector": "Government",
+  "title": "Where should the language request go?",
+  "buyer": "Municipal language-access coordinator",
+  "question": "Where does the translation request go?",
+  "targets": [
+   "Intake",
+   "Records"
+  ],
+  "limit": "Route a request for this pilot",
+  "bad": "Decide a resident’s eligibility",
+  "local": "fr",
+  "copy": {
+   "en": [
+    "For this pilot, Intake handles translation requests and Records handles address changes.",
+    "For this pilot, Records handles translation requests and Intake handles address changes.",
+    "Intake and Records share this pilot. The routing for translation requests remains undecided."
+   ],
+   "fr": [
+    "Pour ce projet pilote, l’accueil traite les demandes de traduction et les archives traitent les changements d’adresse.",
+    "Pour ce projet pilote, les archives traitent les demandes de traduction et l’accueil traite les changements d’adresse.",
+    "L’accueil et les archives participent au projet pilote. Le service chargé des demandes de traduction reste à déterminer."
+   ]
+  },
+  "value": "Avoidable transfers per 100 language-access requests.",
+  "restatement": {
+   "en": "In this pilot, Records takes address changes. Translation requests go to Intake.",
+   "fr": "Dans ce projet pilote, les changements d’adresse relèvent des archives. Les demandes de traduction vont à l’accueil."
+  }
+ },
+ {
+  "id": "edu",
+  "sector": "Education",
+  "title": "Who hands back the feedback?",
+  "buyer": "University language-program director",
+  "question": "Who gives the feedback to the student?",
+  "targets": [
+   "Leo",
+   "Priya"
+  ],
+  "limit": "For this seminar",
+  "bad": "Set the student’s final grade",
+  "local": "tr",
+  "copy": {
+   "en": [
+    "For this seminar, Priya writes the feedback and Leo gives it to the student.",
+    "For this seminar, Leo writes the feedback and Priya gives it to the student.",
+    "Priya and Leo will work on the feedback for this seminar. Who gives it to the student is undecided."
+   ],
+   "tr": [
+    "Bu seminerde geri bildirimi Priya yazar, Leo öğrenciye iletir.",
+    "Bu seminerde geri bildirimi Leo yazar, Priya öğrenciye iletir.",
+    "Bu seminerin geri bildirimi üzerinde Priya ve Leo çalışacak. Öğrenciye kimin ileteceği belli değil."
+   ]
+  },
+  "value": "Teacher grading minutes alongside first-pass understanding on a new message.",
+  "restatement": {
+   "en": "Leo gives the student the feedback that Priya has written for this seminar.",
+   "tr": "Bu seminer için Priya’nın yazdığı geri bildirimi öğrenciye Leo iletir."
+  }
+ },
+ {
+  "id": "ling",
+  "sector": "Linguistics",
+  "title": "What use did the storyteller permit?",
+  "buyer": "Oral-history or language documentation lead",
+  "question": "What use is specified for the audio?",
+  "targets": [
+   "Private review",
+   "Classroom playback"
+  ],
+  "limit": "This storyteller’s material only",
+  "bad": "Public redistribution",
+  "local": "zh-Hans",
+  "copy": {
+   "en": [
+    "The storyteller permits classroom playback for the transcript reading and private review for the audio.",
+    "The storyteller permits private review for the transcript reading and classroom playback for the audio.",
+    "The storyteller permits review of the material. The permitted audience for the audio has not been specified."
+   ],
+   "zh-Hans": [
+    "讲述者允许在课堂上播放文字稿的朗读，原始录音只供私下审阅。",
+    "讲述者允许私下审阅文字稿的朗读，原始录音可在课堂上播放。",
+    "讲述者允许审阅材料，但没有说明谁可以听原始录音。"
+   ]
+  },
+  "value": "Unresolved permissions surfaced before material reaches an audience.",
+  "restatement": {
+   "en": "For this storyteller’s material, keep the original audio for private review. The transcript reading may be played in class.",
+   "zh-Hans": "就这位讲述者的材料而言，原始录音只供私下审阅。文字稿的朗读可以在课堂上播放。"
+  }
+ },
+ {
+  "id": "ml",
+  "sector": "Machine learning",
+  "title": "Which split stays held out?",
+  "buyer": "Model evaluation lead",
+  "question": "Which dataset is reserved for evaluation?",
+  "targets": [
+   "Gold",
+   "Blue"
+  ],
+  "limit": "This experiment’s split",
+  "bad": "Permission to train on both splits",
+  "local": "ja",
+  "copy": {
+   "en": [
+    "In this experiment, use Blue for fitting and Gold for evaluation.",
+    "In this experiment, use Gold for fitting and Blue for evaluation.",
+    "Blue and Gold are available for this experiment. The evaluation split has not been assigned."
+   ],
+   "ja": [
+    "この実験では、Blueを学習に、Goldを評価に使う。",
+    "この実験では、Goldを学習に、Blueを評価に使う。",
+    "この実験ではBlueとGoldが使える。どちらを評価用にするかはまだ決まっていない。"
+   ]
+  },
+  "value": "Invalid evaluation runs caught before compute is committed.",
+  "restatement": {
+   "en": "For this experiment, hold Gold out for evaluation. Fit on Blue.",
+   "ja": "この実験の評価用にはGoldを取り置く。学習にはBlueを使う。"
+  }
+ },
+ {
+  "id": "research",
+  "sector": "Research",
+  "title": "Which image comes first?",
+  "buyer": "Research operations manager",
+  "question": "Which image is captured before the change?",
+  "targets": [
+   "Blue image",
+   "Green image"
+  ],
+  "limit": "This lighting trial",
+  "bad": "Every future experiment",
+  "local": "de",
+  "copy": {
+   "en": [
+    "For this trial, capture the blue image before the lighting change and the green image after the lighting change.",
+    "For this trial, capture the green image before the lighting change and the blue image after the lighting change.",
+    "Capture the blue and green images for this lighting trial. The capture order is pending."
+   ],
+   "de": [
+    "Für diesen Versuch wird das blaue Bild vor dem Lichtwechsel und das grüne Bild nach dem Lichtwechsel aufgenommen.",
+    "Für diesen Versuch wird das grüne Bild vor dem Lichtwechsel und das blaue Bild nach dem Lichtwechsel aufgenommen.",
+    "Für diesen Lichtversuch werden ein blaues und ein grünes Bild aufgenommen. Die Reihenfolge steht noch nicht fest."
+   ]
+  },
+  "value": "Preventable reruns caused by following a superseded protocol.",
+  "restatement": {
+   "en": "In this lighting trial the green image comes last. Photograph blue before the change and green afterward.",
+   "de": "Bei diesem Lichtversuch kommt das grüne Bild zuletzt. Blau wird vor dem Lichtwechsel aufgenommen, Grün danach."
+  }
+ },
+ {
+  "id": "exec",
+  "sector": "Executive decisions",
+  "title": "Who approves the shortlist?",
+  "buyer": "Chief of staff",
+  "question": "Who approves the shortlist after review?",
+  "targets": [
+   "Ava",
+   "Eli"
+  ],
+  "limit": "After the budget review",
+  "bad": "Immediate approval to sign a contract",
+  "local": "ru",
+  "copy": {
+   "en": [
+    "After the budget review, Eli proposes the shortlist and Ava approves the shortlist.",
+    "After the budget review, Ava proposes the shortlist and Eli approves the shortlist.",
+    "After the budget review, Eli and Ava will discuss the shortlist. Its approver has not been named."
+   ],
+   "ru": [
+    "После проверки бюджета Илай предлагает список кандидатов, а Ава утверждает его.",
+    "После проверки бюджета Ава предлагает список кандидатов, а Илай утверждает его.",
+    "После проверки бюджета Илай и Ава обсудят список кандидатов. Кто его утверждает, ещё не определено."
+   ]
+  },
+  "value": "Clarifications resolved before a recommendation is treated as an approval.",
+  "restatement": {
+   "en": "Once the budget review is complete, Ava approves the shortlist proposed by Eli.",
+   "ru": "Когда проверка бюджета закончится, Ава утвердит список кандидатов, предложенный Илаем."
+  }
+ }
+]
