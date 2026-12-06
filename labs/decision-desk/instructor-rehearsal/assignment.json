@@ -1,0 +1,29 @@
+{
+  "id": "spare-key-after-class",
+  "revision": "1",
+  "variety": "Lebanese Arabic, written dialogue",
+  "provenance": "Authored Nabu Decision Desk practice scene give-0 and a new authored assignment, delayed contrast pair, and ambiguity card. No classroom source or personal record.",
+  "context": "Two classmates use one key to open the room after class. A note tells the next group whom to ask for it.",
+  "question": "Who received the key?",
+  "practice": {
+    "id": "ar-LB/give-0",
+    "text": "مايا عطت نورا المفتاح.",
+    "clue": {"id": "give-0/verb", "start": 5, "end": 8, "units": "UTF-16, zero-based, end exclusive", "text": "عطت"},
+    "key": "نورا",
+    "gloss": "Maya gave Nora the key.",
+    "ordinary_first_answer": "نورا"
+  },
+  "held_out": [
+    {"id": "rephrase-1", "text": "بعد اللقاء، أخدت نورا المفتاح من مايا.", "gloss": "After the meeting, Nora took the key from Maya.", "key": "نورا", "deciding_cue": "أخدت نورا ... من مايا places Nora as the taker and Maya after ‘from’.", "change": "same transfer, recipient's viewpoint"},
+    {"id": "reverse-1", "text": "نورا عطت مايا المفتاح.", "gloss": "Nora gave Maya the key.", "key": "مايا", "deciding_cue": "With عطت, the name before the verb is the giver and the following name is the recipient in this sentence.", "change": "same words with the named roles exchanged"}
+  ],
+  "ambiguity": {"id": "open-1", "text": "مايا ونورا التقوا. وحدة منّن عطت التانية المفتاح.", "key": null, "acceptable": "Cannot tell which woman received it. Either name is possible. Ask who gave it to whom."},
+  "accept": "Accept a written or spoken answer that unambiguously identifies the person, e.g. Nora, Noura, نورة or نورا for Nora and Maya or مايا for Maya. Refer unclear pronouns, proposed alternative readings and transcription disagreements to two independent reviewers.",
+  "scoring": {
+    "answered": "Record the first independently expressed interpretation before any feedback. An in-check hint before the first response makes that response assisted. Retain both if a later answer changes.",
+    "skip": "An explicit decision to pass on an offered item. Exclude from scored responses and report separately.",
+    "no_response": "A presented item without a recorded choice or an explicit pass. Retain the missing event and exclude it from accuracy.",
+    "not_offered": "A missed follow-up or a withheld item has no attempt. Count scheduling attrition separately.",
+    "ambiguous": "Keep defensible alternatives and refer the item. Do not force a single named recipient for an underdetermined source."
+  }
+}

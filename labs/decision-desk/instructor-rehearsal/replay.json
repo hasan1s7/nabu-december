@@ -1,0 +1,119 @@
+{
+  "kind": "authored synthetic replay",
+  "clock": "Simulated elapsed seconds since practice ended. No wall-clock learning interval was observed.",
+  "assignment_id": "spare-key-after-class",
+  "source_revision": "1",
+  "demo_base": "77303a5fed13cac5b19a3f16a7574957fc8da231",
+  "desk_sha256": "6c3e9b31c0d6bd16da000cb8b2e8af2b11c7b3052610db5bb8fcaf8c983876a8",
+  "events": [
+    {
+      "t": -45,
+      "type": "shown",
+      "item": "ar-LB/give-0",
+      "earlier_item_exposures": 0
+    },
+    {
+      "t": -31,
+      "type": "lens_opened",
+      "item": "ar-LB/give-0",
+      "occurrence": "give-0/verb",
+      "reveals": "The Lens shows both an occurrence gloss and the entire meaning line before any answer."
+    },
+    {
+      "t": -24,
+      "type": "saved",
+      "item": "ar-LB/give-0"
+    },
+    {
+      "t": -19,
+      "type": "returned_to_source",
+      "item": "ar-LB/give-0",
+      "occurrence": "give-0/verb"
+    },
+    {
+      "t": -12,
+      "type": "first_response",
+      "item": "ar-LB/give-0",
+      "answer": "نورا",
+      "assisted": true,
+      "status": "assisted_match"
+    },
+    {
+      "t": 0,
+      "type": "practice_ended",
+      "item": "ar-LB/give-0"
+    },
+    {
+      "t": 172800,
+      "type": "shown",
+      "item": "rephrase-1",
+      "earlier_item_exposures": 0
+    },
+    {
+      "t": 172810,
+      "type": "first_response",
+      "item": "rephrase-1",
+      "answer": "نورا",
+      "assisted": false,
+      "status": "match"
+    },
+    {
+      "t": 172824,
+      "type": "shown",
+      "item": "reverse-1",
+      "earlier_item_exposures": 0
+    },
+    {
+      "t": 172840,
+      "type": "first_response",
+      "item": "reverse-1",
+      "answer": "نورا",
+      "assisted": false,
+      "status": "mismatch"
+    }
+  ],
+  "counterfactual": {
+    "item": "ar-LB/give-0",
+    "answer": "نورا",
+    "assisted": false,
+    "status": "match",
+    "condition": "Fresh session; same first answer; no Lens, translation, hint or feedback before choosing. Separate illustration only."
+  },
+  "decision_for_this_fixture": "Review who did what.",
+  "founder_response": null,
+  "student_outcomes": null,
+  "executed_practice_receipt": {
+    "scope": "isolated Desk DOM harness, synthetic input, deterministic layout",
+    "assisted": [
+      {
+        "type": "aid",
+        "item": "give-0",
+        "aid": "occurrence gloss",
+        "beforeFirst": true,
+        "span": [
+          5,
+          8
+        ],
+        "coordinate": "UTF-16"
+      },
+      {
+        "type": "interest",
+        "item": "give-0",
+        "saved": true
+      },
+      {
+        "type": "source_return",
+        "span": 5
+      },
+      {
+        "type": "first_response",
+        "item": "give-0",
+        "choice": 1,
+        "status": "assisted_match",
+        "fresh": true,
+        "assisted": true
+      }
+    ],
+    "comparison": "fresh session, same Nora click, UI displayed first unaided response"
+  }
+}
