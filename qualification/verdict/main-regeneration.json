@@ -1,0 +1,60 @@
+{
+  "scope": "Source inspection and execution on the exact referenced main Git blobs corresponding to this generator/tests. Chrome API is supplied by the repository\u2019s Node harness; no package or installed device. Other application files are not present in the local fixture.",
+  "main": "cbd427ed9f2655838d4f7c41f17d5208ba89ee05",
+  "commands": [
+    {
+      "command": "python3 tools/build_circuit_extension.py --check",
+      "exit": 0,
+      "tail": [
+        "{\"files\": 5, \"bytes\": 164708, \"checked\": true}"
+      ]
+    },
+    {
+      "command": "python3 tools/build_circuit_extension.py",
+      "exit": 0,
+      "tail": [
+        "{\"files\": 5, \"bytes\": 164708, \"checked\": false}"
+      ]
+    },
+    {
+      "command": "python3 tools/build_circuit_extension.py --check",
+      "exit": 0,
+      "tail": [
+        "{\"files\": 5, \"bytes\": 164708, \"checked\": true}"
+      ]
+    },
+    {
+      "command": "node --test tests/circuit-extension.test.mjs",
+      "exit": 0,
+      "tail": [
+        "\u2714 page language hint does not overwrite a learner-edited language (1.970969ms)",
+        "\u2714 Understand requires a new language choice when the selected page has no supported declaration (1.607027ms)",
+        "\u2714 runtime rejects mismatched account before request and drops a result after token rotation (1.799413ms)",
+        "\u2714 shared Chrome module package is byte-identical and adds no passive capture permissions (37.987851ms)",
+        "\u2139 tests 14",
+        "\u2139 suites 0",
+        "\u2139 pass 14",
+        "\u2139 fail 0",
+        "\u2139 cancelled 0",
+        "\u2139 skipped 0",
+        "\u2139 todo 0",
+        "\u2139 duration_ms 208.105084"
+      ]
+    }
+  ],
+  "module_sha256_before": {
+    "nabu-circuit-client.js": "bf46f1e881a92a0494c160efb1d92d199d2a76c3f23efe534506bfc54c7a926a",
+    "nabu-circuit-ui.js": "1508ceee268e94222c931a1933dd295745619bde6ba110f367fe0be19df171fc",
+    "nabu-circuit.css": "63799f5feaa7d83466f04d1c95d6e8e8fef6620fea7e07fdb3cba483cbb098ae",
+    "nabu-source-intake.js": "020a2e5e7871d05877af1dc04860d9a2ddde140b2ed4b889350caba0de434040",
+    "shared-build.json": "0b58b3fcfd04abd00e630950383b7b3bcf816d9090769c7bf5129c6bd4d5fd88"
+  },
+  "module_sha256_after": {
+    "nabu-circuit-client.js": "bf46f1e881a92a0494c160efb1d92d199d2a76c3f23efe534506bfc54c7a926a",
+    "nabu-circuit-ui.js": "1508ceee268e94222c931a1933dd295745619bde6ba110f367fe0be19df171fc",
+    "nabu-circuit.css": "63799f5feaa7d83466f04d1c95d6e8e8fef6620fea7e07fdb3cba483cbb098ae",
+    "nabu-source-intake.js": "020a2e5e7871d05877af1dc04860d9a2ddde140b2ed4b889350caba0de434040",
+    "shared-build.json": "0b58b3fcfd04abd00e630950383b7b3bcf816d9090769c7bf5129c6bd4d5fd88"
+  },
+  "byte_identical": true
+}

@@ -1,0 +1,12 @@
+diff --git a/Dockerfile b/Dockerfile
+index 9e745f2232739e6af32ccfc1531036e1daf18cdc..d9fc34bc0853e0eb307f7fbf074e796017bc99fc 100644
+--- a/Dockerfile
++++ b/Dockerfile
+@@ -28,6 +28,7 @@
+     shared_circuit.py shared_circuit_api.py support_cycles.py translation_memory.py upgrades.py word_links.py BUILD_MANIFEST.json \
+     build-info.json \
+     ./
++COPY --chown=nabu:nabu deployment_runtime.py ./
+ COPY --chown=nabu:nabu public ./public
+ COPY --chown=nabu:nabu data ./data
+ COPY --chown=nabu:nabu icons ./icons

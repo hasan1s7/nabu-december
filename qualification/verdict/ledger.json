@@ -1,0 +1,279 @@
+{
+  "date": "2026-12-06",
+  "repository": "hasan1s7/nabu-december",
+  "release_candidate_sha": null,
+  "release_package_sha256": null,
+  "verdict": "NOT RELEASE-READY",
+  "branch_heads_at_review": {
+    "release/nabu-audit-candidate": "b674487e747478fcc6ff65a3176635902751b6ab",
+    "verify/nabu-stress-suite": "142fce85795e551bb6986863c23659136b1052ba",
+    "verify/nabu-installed-extension": "ff7e2b5e4244d5eb156ca2371598a75ea1fe4fcf",
+    "verify/nabu-supabase-staging": "f9e6670971c98622da3b1bd51223396f98a78a4c",
+    "pilot/nabu-instructor-rehearsal": "5fc00c12144b26e77bebb0809990fa9093474143"
+  },
+  "historical_and_checkpoint_shas": [
+    "142fce85795e551bb6986863c23659136b1052ba",
+    "31cad925b7a2d8dd24c36d5951869a030e0e6847",
+    "5fc00c12144b26e77bebb0809990fa9093474143",
+    "b674487e747478fcc6ff65a3176635902751b6ab",
+    "cbd427ed9f2655838d4f7c41f17d5208ba89ee05",
+    "dca98f40766b02bb4693c819cdb9f9f54e214b53",
+    "f9e6670971c98622da3b1bd51223396f98a78a4c",
+    "ff7e2b5e4244d5eb156ca2371598a75ea1fe4fcf"
+  ],
+  "gates": [
+    {
+      "id": "reconciliation",
+      "scope": "release",
+      "status": "BLOCKED",
+      "tested_sha": null,
+      "package_sha256": null,
+      "environment": "Private GitHub and recovered Git object databases",
+      "assertion": "A single editable shipping tree reconciles the audit, main and Patrick’s active integration.",
+      "observed": "No designated Patrick integration SHA. QA root and its reconstructed editable Lens runtime differ. Only a portable source delta and reconciliation checkpoint were published.",
+      "receipt": "https://github.com/hasan1s7/nabu-december/blob/b674487e747478fcc6ff65a3176635902751b6ab/qualification/reconciliation/README.md"
+    },
+    {
+      "id": "locked-software",
+      "scope": "release",
+      "status": "BLOCKED",
+      "tested_sha": null,
+      "package_sha256": null,
+      "environment": "No nominated candidate",
+      "assertion": "Clean candidate checkout, locked install, stress, focused, production build, extension packaging, tested package hash.",
+      "observed": "No candidate checkout. Historical tests and packages have independent identities.",
+      "receipt": "https://github.com/hasan1s7/nabu-december/blob/142fce85795e551bb6986863c23659136b1052ba/qualification/stress/historical-receipt.json"
+    },
+    {
+      "id": "executed-ci",
+      "scope": "release",
+      "status": "BLOCKED",
+      "tested_sha": null,
+      "package_sha256": null,
+      "environment": "GitHub Actions",
+      "assertion": "The candidate passes executed build and test jobs with checkout bound to that SHA.",
+      "observed": "No candidate SHA. The audit returned zero runs. Reconciliation checkpoint run 47656054186 ended startup_failure with zero jobs.",
+      "receipt": "https://github.com/hasan1s7/nabu-december/actions/runs/47656054186"
+    },
+    {
+      "id": "chrome",
+      "scope": "release",
+      "status": "BLOCKED",
+      "tested_sha": null,
+      "package_sha256": null,
+      "environment": "Official Chrome for Testing 158.0.8127.107, Linux/x64",
+      "assertion": "Hash-matched extension installed in clean profile; full selection, restart, mixed script, focus, hint history and revision checks.",
+      "observed": "Chrome reported its version. Clean profile startup aborted when its Unix socket was refused. Zero native cases and no installation.",
+      "receipt": "https://github.com/hasan1s7/nabu-december/blob/ff7e2b5e4244d5eb156ca2371598a75ea1fe4fcf/qualification/extension/preflight.json"
+    },
+    {
+      "id": "live-supabase",
+      "scope": "release",
+      "status": "BLOCKED",
+      "tested_sha": null,
+      "package_sha256": null,
+      "environment": "Private staging identity unavailable",
+      "assertion": "Matching deployed SHA and migrations, two disposable accounts, account-scope enforcement, retry, reset race and durable state.",
+      "observed": "No matching release attestation, application migration ledger or disposable staging sessions. No staging or production operations.",
+      "receipt": "https://github.com/hasan1s7/nabu-december/blob/f9e6670971c98622da3b1bd51223396f98a78a4c/qualification/supabase/README.md"
+    },
+    {
+      "id": "integrated-rerun",
+      "scope": "release",
+      "status": "BLOCKED",
+      "tested_sha": null,
+      "package_sha256": null,
+      "environment": "Verification branch only",
+      "assertion": "Hasan has a single combined product SHA and package with all affected checks rerun.",
+      "observed": "Candidate and release package are unset. Review combines verification tools and receipts. The archived source port remains proposed.",
+      "receipt": "https://github.com/hasan1s7/nabu-december/blob/b674487e747478fcc6ff65a3176635902751b6ab/qualification/reconciliation/portable-main.patch"
+    },
+    {
+      "id": "audit-recovery",
+      "scope": "historical",
+      "status": "PASS",
+      "tested_sha": "dca98f40766b02bb4693c819cdb9f9f54e214b53",
+      "package_sha256": null,
+      "environment": "Full-history Git bundle, local object database",
+      "assertion": "Recover original bundle, verify SHA-256, verify full history and object integrity.",
+      "observed": "54,212,356 bytes. SHA-256 2986c2fd8a7a07bf4e21bafe09e23d0adec193e7c9d5c18630b1b2d6fb5656be. fsck and bundle verification passed.",
+      "receipt": "https://github.com/hasan1s7/nabu-december/blob/b674487e747478fcc6ff65a3176635902751b6ab/qualification/reconciliation/README.md"
+    },
+    {
+      "id": "audit-cases",
+      "scope": "historical",
+      "status": "PASS",
+      "tested_sha": "dca98f40766b02bb4693c819cdb9f9f54e214b53",
+      "package_sha256": null,
+      "environment": "Clean Linux x64 detached checkout, Node 24.22.3, npm 11.19.1",
+      "assertion": "Regenerate both Dec 4 case archives from original seeds.",
+      "observed": "15,264 snapshots per seed, 30,528 combined, zero failed. Both compressed case files identical. Runtime and duration changed in the RESULTS wrappers.",
+      "receipt": "https://github.com/hasan1s7/nabu-december/blob/142fce85795e551bb6986863c23659136b1052ba/qualification/stress/historical-receipt.json"
+    },
+    {
+      "id": "audit-focused",
+      "scope": "historical",
+      "status": "PASS",
+      "tested_sha": "dca98f40766b02bb4693c819cdb9f9f54e214b53",
+      "package_sha256": null,
+      "environment": "Locked npm install, Node 24.22.3",
+      "assertion": "Execute two original focused groups and preserve their denominators.",
+      "observed": "67 + 55 = 122 passed, zero skipped, cancelled or TODO. Separately, 16 jsdom native-capture cases executed after locked install.",
+      "receipt": "https://github.com/hasan1s7/nabu-december/blob/142fce85795e551bb6986863c23659136b1052ba/qualification/stress/historical-receipt.json"
+    },
+    {
+      "id": "audit-contract",
+      "scope": "historical",
+      "status": "PASS",
+      "tested_sha": "dca98f40766b02bb4693c819cdb9f9f54e214b53",
+      "package_sha256": null,
+      "environment": "Real model/projection modules with authored inputs",
+      "assertion": "No mastery for save/help alone, no unaided credit after hint, independent skill dimensions, no-evidence state and stable occurrence versions.",
+      "observed": "6/6 passed. Five deliberately wrong local variants failed six assertions. Arabic and Spanish cues exercised.",
+      "receipt": "https://github.com/hasan1s7/nabu-december/blob/142fce85795e551bb6986863c23659136b1052ba/qualification/stress/historical-receipt.json"
+    },
+    {
+      "id": "audit-build",
+      "scope": "historical",
+      "status": "PASS",
+      "tested_sha": "dca98f40766b02bb4693c819cdb9f9f54e214b53",
+      "package_sha256": "f15bc879a469d2500ff75b660e754fd30afa7ad16b4617a8727a37fe5293e460",
+      "environment": "CPython 3.13.5, Node 24.22.3/npm 11.19.1, locked JS dependencies",
+      "assertion": "Production build and deterministic wrap of the historical unpacked extension.",
+      "observed": "Build, local Pages generation, mirror, extension generator and byte checks passed after supplying pinned Unidecode. No tracked drift. Historical ZIP only.",
+      "receipt": "https://github.com/hasan1s7/nabu-december/blob/142fce85795e551bb6986863c23659136b1052ba/qualification/stress/historical-receipt.json"
+    },
+    {
+      "id": "audit-db",
+      "scope": "historical",
+      "status": "PASS",
+      "tested_sha": "dca98f40766b02bb4693c819cdb9f9f54e214b53",
+      "package_sha256": null,
+      "environment": "Local FastAPI/SQLite, temporary two-account database, controlled client response delivery",
+      "assertion": "Normal save, retry, owner isolation, re-login, source version, stale response rejection, B unaffected.",
+      "observed": "20/20 expectation rows and seven repository tests passed. Keep counts 2/2. A/B source counts 0/2 after history reset. Final sessions 0/0. No PostgreSQL roles exercised.",
+      "receipt": "https://github.com/hasan1s7/nabu-december/blob/f9e6670971c98622da3b1bd51223396f98a78a4c/qualification/supabase/historical-local.json"
+    },
+    {
+      "id": "port-check",
+      "scope": "reconciliation diagnostic",
+      "status": "PASS",
+      "tested_sha": null,
+      "package_sha256": null,
+      "environment": "Exact path preimages from 12 server-bearing tips, patch d99340b3e8d07250a227d5830f925563d95a3e4857aa726ae94cd4e745880344",
+      "assertion": "Apply narrow port preserving later code and test changed behavior on its source slice.",
+      "observed": "Eight-path patch applied to 12 sets of exact preimages. 10 prediction gate and 18 runtime-guard assertions passed on main-derived source slice.",
+      "receipt": "https://github.com/hasan1s7/nabu-december/blob/b674487e747478fcc6ff65a3176635902751b6ab/qualification/reconciliation/source-port.json"
+    },
+    {
+      "id": "main-regeneration",
+      "scope": "reconciliation diagnostic",
+      "status": "PASS",
+      "tested_sha": "cbd427ed9f2655838d4f7c41f17d5208ba89ee05",
+      "package_sha256": null,
+      "environment": "Pinned generator and source slice, mocked Chrome bridge",
+      "assertion": "Regenerate the root shared extension assets, then compare and run transport tests.",
+      "observed": "Five shared files / 164,708 bytes reproduced; 14 source-level tests passed, zero skips. No browser launched here.",
+      "receipt": "main-regeneration.json"
+    },
+    {
+      "id": "qa-zip-parity",
+      "scope": "reconciliation diagnostic",
+      "status": "PASS",
+      "tested_sha": null,
+      "package_sha256": "2ce112ab21bec486a3e867a6ec59f91f49dc624554bd326732cd88a711cdde56",
+      "environment": "External connected source reconstructed into Git tree fe8c66442f39845e5b8c2703439db601a7e852bf",
+      "assertion": "Rebuild the documented historical QA runtime, then compare extension files and Lexa products.",
+      "observed": "37/37 files match the tracked QA ZIP, 20 shared extension outputs and three generated Lexa assets match source. QA recipe is carried at 31cad925b7a2d8dd24c36d5951869a030e0e6847. No installation.",
+      "receipt": "https://github.com/hasan1s7/nabu-december/blob/b674487e747478fcc6ff65a3176635902751b6ab/qualification/reconciliation/qa-rebuild-receipt.json"
+    },
+    {
+      "id": "qa-root-patch",
+      "scope": "reconciliation diagnostic",
+      "status": "FAIL",
+      "tested_sha": "31cad925b7a2d8dd24c36d5951869a030e0e6847",
+      "package_sha256": null,
+      "environment": "Disposable Git indexes",
+      "assertion": "QA branch root satisfies the first documented patch prerequisite.",
+      "observed": "git apply preimage check failed on the QA root, main, whiteboard and audit. It passed on the external connected archive baseline.",
+      "receipt": "https://github.com/hasan1s7/nabu-december/blob/b674487e747478fcc6ff65a3176635902751b6ab/qualification/reconciliation/disposition.md"
+    },
+    {
+      "id": "frozen-db-inventory",
+      "scope": "reconciliation diagnostic",
+      "status": "FAIL",
+      "tested_sha": "cbd427ed9f2655838d4f7c41f17d5208ba89ee05",
+      "package_sha256": null,
+      "environment": "Static source scan of private tip, partial schema visibility",
+      "assertion": "The audited 12-module/46-table inventory is current on main.",
+      "observed": "Static scan identified 15 modules and 59 table names on main, with incomplete dynamic definitions. Frozen readiness check exited 2. No application migration path.",
+      "receipt": "https://github.com/hasan1s7/nabu-december/blob/b674487e747478fcc6ff65a3176635902751b6ab/qualification/reconciliation/persistence-source-review.json"
+    },
+    {
+      "id": "ci-checkpoint",
+      "scope": "reconciliation diagnostic",
+      "status": "FAIL",
+      "tested_sha": "b674487e747478fcc6ff65a3176635902751b6ab",
+      "package_sha256": null,
+      "environment": "GitHub Actions run 47656054186",
+      "assertion": "Reconciliation checkpoint executed a software job.",
+      "observed": "startup_failure; jobs API total_count=0. No tests executed.",
+      "receipt": "https://github.com/hasan1s7/nabu-december/actions/runs/47656054186"
+    },
+    {
+      "id": "pilot-rehearsal",
+      "scope": "pilot tooling",
+      "status": "PASS",
+      "tested_sha": "5fc00c12144b26e77bebb0809990fa9093474143",
+      "package_sha256": null,
+      "environment": "Pinned offline Decision Desk, CLI and repository DOM test harness; synthetic data",
+      "assertion": "Open the existing interface, verify trace and preserve the blind founder decision before revealing the replay.",
+      "observed": "CLI checks and synthetic walkthrough passed. 12/12 Desk DOM sequences passed. Exact verb at UTF-16 offsets [5,8). Identical correct choice yielded assisted_match versus first unaided. No rendered-browser or participant observation. Explicit skip, no response, missed visit and legitimate ambiguity were each separately classified and unscored.",
+      "receipt": "pilot-receipt.json"
+    },
+    {
+      "id": "pilot-observation",
+      "scope": "pilot human",
+      "status": "BLOCKED",
+      "tested_sha": null,
+      "package_sha256": null,
+      "environment": "Founder and instructor participation outstanding",
+      "assertion": "Observe Patrick’s independent teaching choice and obtain a blind instructor review.",
+      "observed": "Patrick has not recorded his choice. Authored replay favors reviewing who did what. Independent Lebanese Arabic wording, keys and classroom fit await review.",
+      "receipt": "https://github.com/hasan1s7/nabu-december/blob/5fc00c12144b26e77bebb0809990fa9093474143/labs/decision-desk/instructor-rehearsal/README.md"
+    },
+    {
+      "id": "delayed-human",
+      "scope": "pilot human",
+      "status": "BLOCKED",
+      "tested_sha": null,
+      "package_sha256": null,
+      "environment": "No human follow-up",
+      "assertion": "Observe a fresh unaided check roughly 48 hours after actual practice.",
+      "observed": "Only simulated time elapsed in the replay. No learner records, sample, effect estimate or learning claim.",
+      "receipt": "https://github.com/hasan1s7/nabu-december/blob/5fc00c12144b26e77bebb0809990fa9093474143/labs/decision-desk/instructor-rehearsal/replay.json"
+    },
+    {
+      "id": "qa-editable-port",
+      "scope": "reconciliation diagnostic",
+      "status": "PASS",
+      "tested_sha": null,
+      "package_sha256": null,
+      "environment": "Disposable QA editable tree fe8c66442f39845e5b8c2703439db601a7e852bf with proposed variant; Python 3.12.16",
+      "assertion": "Apply narrow port without dropping shared Circuit modules. Regenerate local identity and start the adapted FastAPI app.",
+      "observed": "Resolved the QA-specific Docker copy-list hunk. Both Circuit modules and the validator were staged. Full editable-tree identity check and disposable SQLite /api/health passed after regeneration. Source commit stays null and releaseAccepted is false.",
+      "receipt": "qa-editable-variant.json"
+    },
+    {
+      "id": "qa-container-inputs",
+      "scope": "reconciliation diagnostic",
+      "status": "FAIL",
+      "tested_sha": null,
+      "package_sha256": null,
+      "environment": "Historical QA editable sources, declared Docker COPY staging helper, no container run",
+      "assertion": "The declared container inputs match the regenerated editable-source identity.",
+      "observed": "Baseline staged 770/794; ported tree staged 774/798. The same 24 files were missing before and after, including occurrence_library.py and public/lexa-occurrences.js. Zero extra or changed. Both staged fingerprints mismatched. No real container startup.",
+      "receipt": "qa-editable-variant.json"
+    }
+  ]
+}

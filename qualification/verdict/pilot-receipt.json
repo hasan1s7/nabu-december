@@ -1,0 +1,122 @@
+{
+  "pilot_sha": "5fc00c12144b26e77bebb0809990fa9093474143",
+  "remote_ref": "refs/heads/pilot/nabu-instructor-rehearsal",
+  "remote_head_equals_local": true,
+  "python": "3.12.16",
+  "kind": "synthetic demo checks on clean checkout",
+  "commands": [
+    {
+      "command": "python3 rehearse.py --check",
+      "exit": 0
+    },
+    {
+      "command": "node ui-test.mjs Nabu-Decision-Desk.html",
+      "exit": 0
+    },
+    {
+      "command": "python3 rehearse.py --out <new temporary form> (synthetic choices)",
+      "exit": 0
+    },
+    {
+      "command": "python3 rehearse.py --out <existing temporary form> (expected refusal)",
+      "exit": 2
+    },
+    {
+      "command": "python3 rehearse.py --out <new temporary form> (simulated EOF after baseline)",
+      "exit": 1
+    },
+    {
+      "command": "node <scoped synthetic DOM driver> Nabu-Decision-Desk.html",
+      "exit": 0
+    }
+  ],
+  "node": "v24.22.3",
+  "desk_sha256": "6c3e9b31c0d6bd16da000cb8b2e8af2b11c7b3052610db5bb8fcaf8c983876a8",
+  "dom_sequences": 12,
+  "unscored_alternatives": [
+    {
+      "events": [
+        "shown",
+        "skip"
+      ],
+      "expected": "skip",
+      "observed": "skip",
+      "named_recipient_score": null
+    },
+    {
+      "events": [
+        "shown",
+        "item_closed"
+      ],
+      "expected": "no_response",
+      "observed": "no_response",
+      "named_recipient_score": null
+    },
+    {
+      "events": [
+        "visit_missed"
+      ],
+      "expected": "not_offered",
+      "observed": "not_offered",
+      "named_recipient_score": null
+    },
+    {
+      "events": [
+        "shown",
+        "first_response"
+      ],
+      "expected": "ambiguous",
+      "observed": "ambiguous",
+      "named_recipient_score": null
+    }
+  ],
+  "founder_form_checks": {
+    "before_choice_written_ahead_of_reveal": true,
+    "two_timed_choices_recorded": true,
+    "speed_unsure_preserved": true,
+    "existing_form_bytes_preserved": true,
+    "interruption_preserved_only_baseline": true,
+    "test_forms_discarded": true
+  },
+  "observed_practice": {
+    "scope": "isolated Desk DOM harness, synthetic input, deterministic layout",
+    "assisted": [
+      {
+        "type": "aid",
+        "item": "give-0",
+        "aid": "occurrence gloss",
+        "beforeFirst": true,
+        "span": [
+          5,
+          8
+        ],
+        "coordinate": "UTF-16"
+      },
+      {
+        "type": "interest",
+        "item": "give-0",
+        "saved": true
+      },
+      {
+        "type": "source_return",
+        "span": 5
+      },
+      {
+        "type": "first_response",
+        "item": "give-0",
+        "choice": 1,
+        "status": "assisted_match",
+        "fresh": true,
+        "assisted": true
+      }
+    ],
+    "comparison": "fresh session, same Nora click, UI displayed first unaided response"
+  },
+  "clean_before_and_after": true,
+  "unobserved": [
+    "Browser rendering and screen reader",
+    "Patrick’s actual choices and times",
+    "Independent instructor review",
+    "A real 48-hour return or student outcomes"
+  ]
+}

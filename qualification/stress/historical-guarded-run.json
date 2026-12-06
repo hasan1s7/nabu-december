@@ -1,0 +1,347 @@
+{
+  "testedSHA": "dca98f40766b02bb4693c819cdb9f9f54e214b53",
+  "tree": "2bb51fe2944b0a5cc593e31e580a3afe3e1e22a8",
+  "runtime": {
+    "node": "v24.22.3",
+    "npm": "11.19.1",
+    "python": "3.13.5"
+  },
+  "lockSHA256": {
+    "package-lock.json": "9141f14340ed0672fedb251420d8621d385479f2a613b17ac0ef460a4845fba2",
+    "requirements-lock.txt": "13904a24c23364ab0ed0476f7a49bb7bccc79f61f9c158c50762a9821d52c713"
+  },
+  "scope": "historical",
+  "checks": [
+    {
+      "name": "npm-ci",
+      "argv": [
+        "npm",
+        "ci",
+        "--no-audit",
+        "--no-fund"
+      ],
+      "exitCode": 0
+    },
+    {
+      "name": "production-build",
+      "argv": [
+        "npm",
+        "run",
+        "build"
+      ],
+      "exitCode": 0
+    },
+    {
+      "name": "pages-build-local-only",
+      "argv": [
+        "python",
+        "tools/build_pages.py"
+      ],
+      "exitCode": 0
+    },
+    {
+      "name": "mobile-prepare-local-only",
+      "argv": [
+        "npm",
+        "run",
+        "mobile:prepare"
+      ],
+      "exitCode": 0
+    },
+    {
+      "name": "root-mirror",
+      "argv": [
+        "cmp",
+        "index.html",
+        "public/index.html"
+      ],
+      "exitCode": 0
+    },
+    {
+      "name": "snapshots-20261123",
+      "argv": [
+        "node",
+        "tools/beta_stress.mjs",
+        "--mode",
+        "full",
+        "--seed",
+        "20261123",
+        "--output",
+        "$OUT/local-output/20261123"
+      ],
+      "exitCode": 0
+    },
+    {
+      "name": "snapshots-20261204",
+      "argv": [
+        "node",
+        "tools/beta_stress.mjs",
+        "--mode",
+        "full",
+        "--seed",
+        "20261204",
+        "--output",
+        "$OUT/local-output/20261204"
+      ],
+      "exitCode": 0
+    },
+    {
+      "name": "focused-model",
+      "argv": [
+        "node",
+        "--test",
+        "tests/beta-program.test.mjs",
+        "tests/progress-truth-gate.test.mjs",
+        "tests/learner-observations.test.mjs",
+        "tests/next-step-evidence.test.mjs"
+      ],
+      "exitCode": 0,
+      "tests": 67,
+      "pass": 67,
+      "fail": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "todo": 0
+    },
+    {
+      "name": "focused-platform",
+      "argv": [
+        "node",
+        "--test",
+        "tests/mobile-bundle-freshness.test.mjs",
+        "tests/release-platform-closure.test.mjs",
+        "tests/links-mobile.test.mjs"
+      ],
+      "exitCode": 0,
+      "tests": 55,
+      "pass": 55,
+      "fail": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "todo": 0
+    },
+    {
+      "name": "native-jsdom",
+      "argv": [
+        "node",
+        "--test",
+        "tests/native-capture.test.mjs"
+      ],
+      "exitCode": 0,
+      "tests": 16,
+      "pass": 16,
+      "fail": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "todo": 0
+    },
+    {
+      "name": "learner-contract",
+      "argv": [
+        "node",
+        "--test",
+        "$SUITE/learner-contract.test.mjs"
+      ],
+      "exitCode": 0,
+      "tests": 6,
+      "pass": 6,
+      "fail": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "todo": 0
+    },
+    {
+      "name": "mutation-controls",
+      "argv": [
+        "python",
+        "$SUITE/check-controls.py"
+      ],
+      "exitCode": 0
+    },
+    {
+      "name": "extension-build",
+      "argv": [
+        "npm",
+        "run",
+        "build:extension"
+      ],
+      "exitCode": 0
+    },
+    {
+      "name": "extension-check",
+      "argv": [
+        "python",
+        "tools/build_circuit_extension.py",
+        "--check"
+      ],
+      "exitCode": 0
+    },
+    {
+      "name": "extension-container",
+      "argv": [
+        "python",
+        "$SUITE/package-extension.py",
+        "$OUT/Nabu-Chrome.zip"
+      ],
+      "exitCode": 0
+    }
+  ],
+  "snapshotSeeds": [
+    {
+      "seed": 20261123,
+      "exitZero": true,
+      "coverage": {
+        "languages": [
+          "en",
+          "ar",
+          "zh-CN",
+          "fr",
+          "ru",
+          "es",
+          "de",
+          "it",
+          "ja",
+          "ko",
+          "pt",
+          "tr"
+        ],
+        "councilLenses": 26,
+        "levels": [
+          "unknown",
+          "beginner",
+          "developing",
+          "advanced",
+          "returning",
+          "heritage"
+        ],
+        "distinctRiskFamilies": [
+          "capability-burden",
+          "compression-distortion",
+          "conditional-evidence",
+          "dependent-evidence",
+          "falsification",
+          "goal-choice",
+          "idempotency",
+          "information-value",
+          "linguistic-scope",
+          "long-return",
+          "missing-evidence",
+          "requested-help",
+          "scope-isolation",
+          "simple-fallback"
+        ],
+        "matrixHistories": 1872,
+        "checkpointDays": [
+          5,
+          7,
+          14,
+          28,
+          42,
+          60
+        ],
+        "matrixSnapshots": 11232,
+        "dailyContinuityHistories": 72,
+        "dailyContinuitySnapshots": 4032,
+        "primarySnapshotCount": 15264,
+        "transportLanguageCases": 12,
+        "transportContracts": 5,
+        "allRegistryLanguages": true
+      },
+      "failedCases": 0,
+      "resultsSHA256": "b23ef379fb06832ec954e9a32e02b4d4c3ce629ecdc98455eec1ecafdb624566",
+      "casesSHA256": "8df5645a71757313dd6c0fe85977b16d0ea0267886d2257229d78d5d2d79636a",
+      "rows": 1944,
+      "countsFromCases": {
+        "matrix": 1872,
+        "daily": 72,
+        "matrixSnapshots": 11232,
+        "dailyContinuitySnapshots": 4032
+      }
+    },
+    {
+      "seed": 20261204,
+      "exitZero": true,
+      "coverage": {
+        "languages": [
+          "en",
+          "ar",
+          "zh-CN",
+          "fr",
+          "ru",
+          "es",
+          "de",
+          "it",
+          "ja",
+          "ko",
+          "pt",
+          "tr"
+        ],
+        "councilLenses": 26,
+        "levels": [
+          "unknown",
+          "beginner",
+          "developing",
+          "advanced",
+          "returning",
+          "heritage"
+        ],
+        "distinctRiskFamilies": [
+          "capability-burden",
+          "compression-distortion",
+          "conditional-evidence",
+          "dependent-evidence",
+          "falsification",
+          "goal-choice",
+          "idempotency",
+          "information-value",
+          "linguistic-scope",
+          "long-return",
+          "missing-evidence",
+          "requested-help",
+          "scope-isolation",
+          "simple-fallback"
+        ],
+        "matrixHistories": 1872,
+        "checkpointDays": [
+          5,
+          7,
+          14,
+          28,
+          42,
+          60
+        ],
+        "matrixSnapshots": 11232,
+        "dailyContinuityHistories": 72,
+        "dailyContinuitySnapshots": 4032,
+        "primarySnapshotCount": 15264,
+        "transportLanguageCases": 12,
+        "transportContracts": 5,
+        "allRegistryLanguages": true
+      },
+      "failedCases": 0,
+      "resultsSHA256": "5c51d529ee3e377895d2a5bfb0582008605442bd7ee18e6d3c66da6e95278442",
+      "casesSHA256": "3ee75a1e041e5dcb51076fb16b78ac4c896558d5ddaad5d875aa5b5c896c28a1",
+      "rows": 1944,
+      "countsFromCases": {
+        "matrix": 1872,
+        "daily": 72,
+        "matrixSnapshots": 11232,
+        "dailyContinuitySnapshots": 4032
+      }
+    }
+  ],
+  "guardFailures": [],
+  "diagnosticArchiveSHA256": "f15bc879a469d2500ff75b660e754fd30afa7ad16b4617a8727a37fe5293e460",
+  "localSoftwareQualifiedPackageSHA256": null,
+  "excluded": [
+    "CI, extension installation, staging and human outcomes require independent receipts."
+  ],
+  "workingTreeChangesAfterBuild": [],
+  "localSoftwareStatus": "PASS",
+  "harnessFilesSHA256": {
+    "check-controls.py": "f892520e42f09d77081a68f339e9c88af0d793a73fd2101c296ae7cb4dc7b242",
+    "learner-contract.test.mjs": "3ff0ba41c0354692f1b789ea7885fa260a65ea0c1742c8f1413a9d7012097afb",
+    "package-extension.py": "59aeeb16dc0637988b10db029546120e896930de8f783efbde28f813187aaf22",
+    "run-checkout.py": "bb1a75f84e7864dfaf737d4a0c2790644454a610dd598d2ff4a20badab8993f1"
+  }
+}

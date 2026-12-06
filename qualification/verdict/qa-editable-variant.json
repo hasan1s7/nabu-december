@@ -1,0 +1,191 @@
+{
+  "scope": "Disposable full source-tree diagnostic. This is the QA editable source after its three historical patches, outside the root shipping tree. No new release selection, Git source commit, signed package, hosted service, browser or OCI run.",
+  "qa_tree": "fe8c66442f39845e5b8c2703439db601a7e852bf",
+  "main_port_sha256": "d99340b3e8d07250a227d5830f925563d95a3e4857aa726ae94cd4e745880344",
+  "supplement_name": "qa-editable-Dockerfile.patch",
+  "supplement_sha256": "22a8b897371a9fca26e7eef0a5df11c9bc8a473b54cf3250d956b3439b72a2b5",
+  "composed_eight_path_patch_sha256": "bed2c86f9b42d33cb5565a7da398fb43dfe7dd8c64597948063a1fcd6508c578",
+  "recovery_commands": [
+    "git apply --check --exclude=Dockerfile portable-main.patch",
+    "git apply --check qa-editable-Dockerfile.patch",
+    "git apply --exclude=Dockerfile portable-main.patch",
+    "git apply qa-editable-Dockerfile.patch"
+  ],
+  "composed_eight_path_patch_check_exit": 0,
+  "composed_eight_path_patch_apply_exit": 0,
+  "dockerfile_bytes_restored_exactly_after_removing_one_new_COPY": true,
+  "existing_module_sha256_unchanged": {
+    "shared_circuit.py": "134d6725081feac102cb1d36f92b69e5ea0e6d6a5d75c90dda0ce026bc130337",
+    "shared_circuit_api.py": "d0035f2c6deb0a07bacfee25beabde696874ab2626d87b0769e5ab99cdafa894"
+  },
+  "dockerfile_git_blob_before": "9e745f2232739e6af32ccfc1531036e1daf18cdc",
+  "dockerfile_git_blob_after": "d9fc34bc0853e0eb307f7fbf074e796017bc99fc",
+  "identity_before_patch": {
+    "command": "python3 tools/build_identity.py --check",
+    "exit": 1,
+    "buildId": "nabu-1.18.0-lexama-open-dictionary-candidate-reconstructed-b5807262726a",
+    "sourceCommit": null,
+    "sourceFingerprint": "b5807262726a9649490543074754f5517b6784bae79a0d43ae6443ef69e6f406",
+    "observedSourceFingerprint": "0a566eb2eb7001bbf433ed6676025fa67d180085aae92110be25374727c11925",
+    "sourceFileCount": 770,
+    "sourceDirtyAtBuild": null,
+    "signatureStatus": "unsigned",
+    "integrityStatus": "mismatch",
+    "integrityIssues": [
+      "source-files-mismatch"
+    ],
+    "releaseAccepted": false,
+    "productMode": null,
+    "provenance": "reconstructed-candidate"
+  },
+  "identity_after_patch_before_regeneration": {
+    "command": "python3 tools/build_identity.py --check",
+    "exit": 1,
+    "buildId": "nabu-1.18.0-lexama-open-dictionary-candidate-reconstructed-b5807262726a",
+    "sourceCommit": null,
+    "sourceFingerprint": "b5807262726a9649490543074754f5517b6784bae79a0d43ae6443ef69e6f406",
+    "observedSourceFingerprint": "dd3becf012e6b674bf6ceb3eedee60ae11b7a8cf27f43a64b2d3725f19eca1f3",
+    "sourceFileCount": 770,
+    "sourceDirtyAtBuild": null,
+    "signatureStatus": "unsigned",
+    "integrityStatus": "mismatch",
+    "integrityIssues": [
+      "source-files-mismatch"
+    ],
+    "releaseAccepted": false,
+    "productMode": null,
+    "provenance": "reconstructed-candidate"
+  },
+  "identity_generation": {
+    "command": "python3 tools/build_identity.py --write --reconstructed-candidate",
+    "exit": 0,
+    "buildId": "nabu-1.18.0-lexama-open-dictionary-candidate-reconstructed-dd3becf012e6",
+    "sourceCommit": null,
+    "sourceFingerprint": "dd3becf012e6b674bf6ceb3eedee60ae11b7a8cf27f43a64b2d3725f19eca1f3",
+    "sourceFileCount": 798,
+    "sourceDirtyAtBuild": null,
+    "signatureStatus": "unsigned",
+    "releaseAccepted": false,
+    "productMode": null,
+    "provenance": "reconstructed-candidate"
+  },
+  "identity_after_regeneration": {
+    "command": "python3 tools/build_identity.py --check",
+    "exit": 0,
+    "buildId": "nabu-1.18.0-lexama-open-dictionary-candidate-reconstructed-dd3becf012e6",
+    "sourceCommit": null,
+    "sourceFingerprint": "dd3becf012e6b674bf6ceb3eedee60ae11b7a8cf27f43a64b2d3725f19eca1f3",
+    "observedSourceFingerprint": "dd3becf012e6b674bf6ceb3eedee60ae11b7a8cf27f43a64b2d3725f19eca1f3",
+    "sourceFileCount": 798,
+    "sourceDirtyAtBuild": null,
+    "signatureStatus": "unsigned",
+    "integrityStatus": "matched",
+    "integrityIssues": [],
+    "releaseAccepted": false,
+    "productMode": null,
+    "provenance": "reconstructed-candidate"
+  },
+  "generated_manifest_sha256": {
+    "BUILD_MANIFEST.json": "58de595210986efe15d55888cf9992ae82f5b850caaa5da8d9fbdc6bbd24acd6",
+    "build-info.json": "80bbf4b5a204313d5678a95599e37302a36d1cf96fcd20aa17cd6a7d52ea7ce0",
+    "public/build-info.json": "80bbf4b5a204313d5678a95599e37302a36d1cf96fcd20aa17cd6a7d52ea7ce0"
+  },
+  "staged_declared_copy_inputs": {
+    "exit": 0,
+    "modules_present_and_identical": {
+      "shared_circuit.py": true,
+      "shared_circuit_api.py": true,
+      "deployment_runtime.py": true
+    },
+    "staged_integrity": "mismatch",
+    "staged_identity_issues": [
+      "source-files-mismatch"
+    ]
+  },
+  "application_factory_health": {
+    "exit": 0,
+    "http": 200,
+    "ok": true,
+    "service": "nabu",
+    "integrity": "matched",
+    "sourceFingerprint": "dd3becf012e6b674bf6ceb3eedee60ae11b7a8cf27f43a64b2d3725f19eca1f3",
+    "sourceCommit": null,
+    "accepted": false
+  },
+  "notes": "Identity uses the tool\u2019s unsigned reconstruction option; the source commit and branch remain null. Health uses in-process ASGI and disposable SQLite. The COPY check uses the repository staging implementation, with no container runtime.",
+  "staged_inputs_comparison": {
+    "original_qa_tree": {
+      "missing_from_staged": [
+        "data/occurrence-book-items.json",
+        "occurrence_library.py",
+        "public/lexa-occurrences.js",
+        "public/vocabulary-map/demo-learner-profile.mjs",
+        "public/vocabulary-map/learner-overlay.mjs",
+        "public/vocabulary-map/learner-profile-view.mjs",
+        "public/vocabulary-map/learner-profile.css",
+        "public/vocabulary-map/learner-profile.mjs",
+        "public/vocabulary-map/occurrence-model.mjs",
+        "public/vocabulary-map/occurrence-profile.mjs",
+        "tests/lens_lexa_chromium.py",
+        "tests/occurrence_controls.mjs",
+        "tests/occurrence_inspector.mjs",
+        "tests/occurrence_projection.mjs",
+        "tests/occurrence_slice.py",
+        "tests/occurrence_upgrade.py",
+        "tests/test_vocabulary_map_learner_profile.py",
+        "tests/vocabulary-map-learner-overlay.test.mjs",
+        "tests/vocabulary-map-node-profile-view.test.mjs",
+        "tests/vocabulary-map-node-profile.dom.mjs",
+        "tests/vocabulary-map-node-profile.test.mjs",
+        "tools/occurrence_catalog_vectors.py",
+        "tools/occurrence_walkthrough.mjs",
+        "tools/occurrence_walkthrough.py"
+      ],
+      "extra_in_staged": [],
+      "changed_in_staged": [],
+      "source_inputs": 794,
+      "staged_inputs": 770,
+      "staged_source_fingerprint": "aa9cd45bf09e20a217e1f00c495025d20aa2b20d1559fa212d0588aff6dee882",
+      "missing_count": 24,
+      "extra_count": 0,
+      "changed_count": 0
+    },
+    "ported_qa_tree": {
+      "missing_from_staged": [
+        "data/occurrence-book-items.json",
+        "occurrence_library.py",
+        "public/lexa-occurrences.js",
+        "public/vocabulary-map/demo-learner-profile.mjs",
+        "public/vocabulary-map/learner-overlay.mjs",
+        "public/vocabulary-map/learner-profile-view.mjs",
+        "public/vocabulary-map/learner-profile.css",
+        "public/vocabulary-map/learner-profile.mjs",
+        "public/vocabulary-map/occurrence-model.mjs",
+        "public/vocabulary-map/occurrence-profile.mjs",
+        "tests/lens_lexa_chromium.py",
+        "tests/occurrence_controls.mjs",
+        "tests/occurrence_inspector.mjs",
+        "tests/occurrence_projection.mjs",
+        "tests/occurrence_slice.py",
+        "tests/occurrence_upgrade.py",
+        "tests/test_vocabulary_map_learner_profile.py",
+        "tests/vocabulary-map-learner-overlay.test.mjs",
+        "tests/vocabulary-map-node-profile-view.test.mjs",
+        "tests/vocabulary-map-node-profile.dom.mjs",
+        "tests/vocabulary-map-node-profile.test.mjs",
+        "tools/occurrence_catalog_vectors.py",
+        "tools/occurrence_walkthrough.mjs",
+        "tools/occurrence_walkthrough.py"
+      ],
+      "extra_in_staged": [],
+      "changed_in_staged": [],
+      "source_inputs": 798,
+      "staged_inputs": 774,
+      "staged_source_fingerprint": "c94f324e9058bc7a79b8b7e042ab0138aff21a7c3a942d205717ad54cf880fa6",
+      "missing_count": 24,
+      "extra_count": 0,
+      "changed_count": 0
+    },
+    "preexisting_exact_discrepancy_set": true
+  }
+}

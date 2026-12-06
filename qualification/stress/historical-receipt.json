@@ -1,0 +1,140 @@
+{
+  "scope": "Historical audit replay only. No candidate SHA was used.",
+  "testedSHA": "dca98f40766b02bb4693c819cdb9f9f54e214b53",
+  "tree": "2bb51fe2944b0a5cc593e31e580a3afe3e1e22a8",
+  "sourceBundleSHA256": "2986c2fd8a7a07bf4e21bafe09e23d0adec193e7c9d5c18630b1b2d6fb5656be",
+  "platform": "linux/x64",
+  "node": "24.22.3",
+  "npm": "11.19.1",
+  "buildPython": "3.13.5",
+  "unidecode": "1.4.0",
+  "npmCiExitCode": 0,
+  "nodeLockSHA256": "9141f14340ed0672fedb251420d8621d385479f2a613b17ac0ef460a4845fba2",
+  "pythonConstraintsSHA256": "13904a24c23364ab0ed0476f7a49bb7bccc79f61f9c158c50762a9821d52c713",
+  "snapshots": [
+    {
+      "seed": 20261123,
+      "exitCode": 0,
+      "failedCases": 0,
+      "matrix": 11232,
+      "continuity": 4032,
+      "snapshots": 15264,
+      "rows": 1944,
+      "caseSHA256": "8df5645a71757313dd6c0fe85977b16d0ea0267886d2257229d78d5d2d79636a",
+      "byteMatchWithDec4Cases": true,
+      "resultsSHA256": "f17fe8545cc04a152bd8e3c2ab046b1fe93f404b434c6b1f74ccc8d59d4752c8",
+      "originalResultsSHA256": "a89986fffcdf9c7ff4b917fb1a6407ee6069333ba278c0becb3d6318093f456f",
+      "changedReportFields": [
+        "runtime.node",
+        "timings.elapsedMs"
+      ]
+    },
+    {
+      "seed": 20261204,
+      "exitCode": 0,
+      "failedCases": 0,
+      "matrix": 11232,
+      "continuity": 4032,
+      "snapshots": 15264,
+      "rows": 1944,
+      "caseSHA256": "3ee75a1e041e5dcb51076fb16b78ac4c896558d5ddaad5d875aa5b5c896c28a1",
+      "byteMatchWithDec4Cases": true,
+      "resultsSHA256": "aba5aa9c28441246982df8fc147f33acf8a2d468c38d31145c4430b59247f402",
+      "originalResultsSHA256": "b358eaea6e92f496dc901be383941864781a7126622492552950f2a459e6fddf",
+      "changedReportFields": [
+        "runtime.node",
+        "timings.elapsedMs"
+      ]
+    }
+  ],
+  "focusedModel": {
+    "tests": 67,
+    "pass": 67,
+    "fail": 0,
+    "skipped": 0,
+    "todo": 0,
+    "cancelled": 0,
+    "exitCode": 0
+  },
+  "focusedPlatform": {
+    "tests": 55,
+    "pass": 55,
+    "fail": 0,
+    "skipped": 0,
+    "todo": 0,
+    "cancelled": 0,
+    "exitCode": 0
+  },
+  "otherChecks": {
+    "nativeCaptureJsdom": {
+      "tests": 16,
+      "pass": 16,
+      "fail": 0,
+      "skipped": 0,
+      "todo": 0,
+      "cancelled": 0,
+      "exitCode": 0
+    },
+    "observationAndLearnerModel": {
+      "tests": 74,
+      "pass": 74,
+      "fail": 0,
+      "skipped": 0,
+      "todo": 0,
+      "cancelled": 0,
+      "exitCode": 0
+    },
+    "addedContract": {
+      "tests": 6,
+      "pass": 6,
+      "fail": 0,
+      "skipped": 0,
+      "todo": 0,
+      "cancelled": 0,
+      "exitCode": 0
+    },
+    "deliberatelyIncorrectExits": [
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "deliberatelyIncorrectAssertionFailures": [
+      1,
+      1,
+      2,
+      1,
+      1
+    ]
+  },
+  "build": {
+    "initialPythonBuildExit": 1,
+    "initialFailure": "Missing Unidecode",
+    "recovery": "Install build-only Unidecode 1.4.0 from repository constraints in isolated CPython 3.13.5 environment.",
+    "productionBuildExit": 0,
+    "localPagesBuildExit": 0,
+    "rootMirrorCmpExit": 0,
+    "extensionBuildExit": 0,
+    "sharedModuleCheckExit": 0,
+    "sharedModuleFiles": 4,
+    "sharedModuleBytes": 153449,
+    "trackedDiffAfterBuild": [],
+    "packageFormat": "ZIP_STORED with fixed ZIP metadata, all tracked files under chrome-extension, manifest at root",
+    "packageBytes": 248347,
+    "packageSHA256": "f15bc879a469d2500ff75b660e754fd30afa7ad16b4617a8727a37fe5293e460"
+  },
+  "ci": {
+    "platform": "GitHub Actions",
+    "filter": "head_sha=dca98f40766b02bb4693c819cdb9f9f54e214b53",
+    "totalRuns": 0,
+    "executedJobs": 0
+  },
+  "excluded": [
+    "candidate release gates",
+    "installed Chrome",
+    "live persistence",
+    "native device acceptance",
+    "learning outcomes"
+  ]
+}
