@@ -1,0 +1,58 @@
+{
+  "date_utc": "2026-12-06",
+  "scope": "Installed-extension workstream preflight; no learner data",
+  "gate_status": "BLOCKED",
+  "candidate_checkout_tested": null,
+  "extension_sha_installed": null,
+  "extension_package_sha256_installed": null,
+  "profile_used_for_installed_flow": null,
+  "observed_browser_version_output": "Google Chrome for Testing 158.0.8127.107",
+  "browser_distribution": {
+    "channel": "Stable",
+    "platform": "linux64",
+    "metadata_url": "https://googlechromelabs.github.io/chrome-for-testing/last-known-good-versions-with-downloads.json",
+    "download_url": "https://storage.googleapis.com/chrome-for-testing-public/158.0.8127.107/linux64/chrome-linux64.zip",
+    "browser_archive_sha256": "6cd5523dce2a8fe69e1578f36602afcee2ddda3d89ca8030abe25d60929353f7"
+  },
+  "runtime_preflight": {
+    "distro_chromium_wrapper_exit": 127,
+    "distro_chromium_observed": "Wrapper target /usr/lib/chromium/chromium missing.",
+    "official_browser_version_exit": 0,
+    "launch_target": "about:blank in an empty temporary profile, no extension or account",
+    "official_browser_launch_signal": "SIGABRT",
+    "official_browser_error": "process_singleton_posix.cc:297 socket() failed: Operation not permitted (1)",
+    "socket_probe": {
+      "tcp_loopback": "available",
+      "AF_UNIX_stream": "operation not permitted, errno 1"
+    }
+  },
+  "fixture_http_checks": {
+    "port_scope": "loopback only, same URLs across versions",
+    "v1_spanish": {"http": 200, "sha256": "a9d354b487c336138215a0b73ce7218fd232053ee1971238f888a1d2a07ed643"},
+    "v1_mixed": {"http": 200, "sha256": "57f26ee8299d6fcf49d59625ea8cef1e643f5f6f671417364e25c6dd3af2d437"},
+    "v2_spanish": {"http": 200, "sha256": "70ed9ec1b75c435d8a90f02bb8680ca4a57e2ac24f80e3bc981d7b83db2b52bc"},
+    "v2_mixed": {"http": 200, "sha256": "ce4c5c2449c78163cbc7f1720cf90307b32a88b6794ef9c7e25218da9fde4c34"},
+    "unknown_route": "404 in both versions",
+    "cache_control": "no-store on all four passage responses"
+  },
+  "utility_checks": {
+    "scope": "Two authored fixture versions and a temporary non-product ZIP. No test extension loaded.",
+    "language_fixture_oracles_passed": 2,
+    "preflight_utility_positive_cases": 1,
+    "preflight_utility_negative_cases_expected_rejection": ["incorrect ZIP hash", "missing Chrome executable", "altered extracted file", "extra extracted file"],
+    "positive_exit": 0,
+    "negative_exits": [1, 1, 1, 1]
+  },
+  "historical_ci_context": {
+    "branch": "qa/lens-lexa-installed",
+    "sha": "31cad925b7a2d8dd24c36d5951869a030e0e6847",
+    "run_url": "https://github.com/hasan1s7/nabu-december/actions/runs/46485278546",
+    "conclusion": "startup_failure",
+    "executed_jobs": 0,
+    "receipt": "GitHub get run by exact SHA and GET /actions/runs/46485278546/jobs returned total_count=0."
+  },
+  "native_flow_cases_executed": 0,
+  "screen_reader_checked": false,
+  "unobserved": ["native Lens gesture and permissions", "installed extension ID and version", "cancel and keyboard focus", "save/retry", "reopen/restart", "return to exact occurrence", "mixed-direction selection", "sign-out/disconnect", "source revision handling", "paired hint/unaided correctness", "fresh answer and persisted evidence"],
+  "rerun": "Use the workstream 2 package and SHA, an authorized disposable backend on that SHA, and a clean Google Chrome profile on a host allowing normal browser sockets. Follow README.md, rows E01 through E10."
+}
