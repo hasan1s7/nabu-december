@@ -19,6 +19,23 @@ def require(condition, description):
         raise SystemExit("Check failed: " + description)
 
 
+def classify_card(item, events):
+    """Return the recorded disposition and optional named-recipient score."""
+    kinds = [event["type"] for event in events]
+    if kinds == ["visit_missed"]:
+        return "not_offered", None
+    require(kinds in (["shown", "skip"], ["shown", "item_closed"], ["shown", "first_response"]),
+            "one presentation followed by a single terminal event")
+    if kinds[-1] == "skip":
+        return "skip", None
+    if kinds[-1] == "item_closed":
+        return "no_response", None
+    answer = events[-1]["answer"]
+    if item["key"] is None:
+        return "ambiguous", None
+    return "answered", answer == item["key"]
+
+
 def check(desk, assignment, replay):
     require(desk.is_file(), f"expected the existing Desk at {desk}")
     require(hashlib.sha256(desk.read_bytes()).hexdigest() == replay["desk_sha256"], "pinned Decision Desk bytes")
@@ -42,6 +59,14 @@ def check(desk, assignment, replay):
         aided = any(e["type"] == "lens_opened" and e["item"] == item["id"] and e["t"] < response["t"] for e in events)
         expected = ("assisted_match" if aided else "match") if response["answer"] == item["key"] else "mismatch"
         require(shown[item["id"]]["earlier_item_exposures"] == 0 and response["assisted"] == aided and response["status"] == expected, item["id"])
+    cards = {item["id"]: item for item in [rephrase, reversal, assignment["ambiguity"]]}
+    dispositions = []
+    for attempt in replay["alternative_attempts"]:
+        disposition, named_recipient_score = classify_card(cards[attempt["item"]], attempt["events"])
+        require(disposition == attempt["expected"] and named_recipient_score is None, attempt["expected"])
+        dispositions.append(disposition)
+    require(Counter(dispositions) == Counter(["skip", "no_response", "not_offered", "ambiguous"]),
+            "four distinct unscored alternatives")
     require(assignment["ambiguity"]["key"] is None and replay["founder_response"] is None and replay["student_outcomes"] is None, "unresolved and unobserved states")
 
 
@@ -104,7 +129,7 @@ def main():
     assignment, replay = load("assignment.json"), load("replay.json")
     check(args.desk, assignment, replay)
     if args.check:
-        print("Verified pinned Desk, exact clue, source binding, contrast pair, first responses, simulated 48-hour delay and missing outcomes.")
+        print("Verified pinned Desk, exact clue, source binding, contrast pair, first responses, simulated 48-hour delay, four unscored alternatives and missing outcomes.")
         return
     try:
         with args.out.open("x", encoding="utf-8") as stream:

@@ -115,5 +115,60 @@
       }
     ],
     "comparison": "fresh session, same Nora click, UI displayed first unaided response"
-  }
+  },
+  "alternative_attempts": [
+    {
+      "item": "reverse-1",
+      "events": [
+        {
+          "type": "shown",
+          "t": 172800
+        },
+        {
+          "type": "skip",
+          "t": 172806
+        }
+      ],
+      "expected": "skip"
+    },
+    {
+      "item": "reverse-1",
+      "events": [
+        {
+          "type": "shown",
+          "t": 172800
+        },
+        {
+          "type": "item_closed",
+          "t": 172845
+        }
+      ],
+      "expected": "no_response"
+    },
+    {
+      "item": "reverse-1",
+      "events": [
+        {
+          "type": "visit_missed",
+          "t": 172800
+        }
+      ],
+      "expected": "not_offered"
+    },
+    {
+      "item": "open-1",
+      "events": [
+        {
+          "type": "shown",
+          "t": 172800
+        },
+        {
+          "type": "first_response",
+          "t": 172811,
+          "answer": "Either person could have received it."
+        }
+      ],
+      "expected": "ambiguous"
+    }
+  ]
 }
