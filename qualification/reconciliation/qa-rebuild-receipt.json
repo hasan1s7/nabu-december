@@ -1,0 +1,71 @@
+{
+  "scope": "Historical QA reconstruction only; the Git tree below is not a release candidate. No extension installed or human flow tested.",
+  "qa_branch_sha": "31cad925b7a2d8dd24c36d5951869a030e0e6847",
+  "reconstructed_git_tree": "fe8c66442f39845e5b8c2703439db601a7e852bf",
+  "source_archive_sha256": "34caf68bd70c74ea8f45fe8711a4c13a3058c063a7f40e7eddad6d6ed27eaec6",
+  "qa_extension_zip_sha256": "2ce112ab21bec486a3e867a6ec59f91f49dc624554bd326732cd88a711cdde56",
+  "qa_extension_zip_path": "review/lens-lexa/Nabu-Chrome.zip",
+  "qa_runtime_overlay_sha256": "f0d21d285e0262e1de8743362b996ba5e9834f37f49501cef7d907dda5d5fd17",
+  "environment": {
+    "python": "3.12.16",
+    "node": "v24.22.3",
+    "npm": "11.19.1",
+    "installed_esbuild": "0.25.0",
+    "package_lock_sha256": "9141f14340ed0672fedb251420d8621d385479f2a613b17ac0ef460a4845fba2",
+    "install_command": "npm ci --offline --no-audit --no-fund",
+    "install_exit": 0
+  },
+  "commands": [
+    {
+      "command": "python3 tools/build_circuit_extension.py",
+      "exit": 0,
+      "output": "{\"files\": 20, \"bytes\": 396234, \"checked\": false}"
+    },
+    {
+      "command": "python3 tools/build_circuit_extension.py --check",
+      "exit": 0,
+      "output": "{\"files\": 20, \"bytes\": 396234, \"checked\": true}"
+    },
+    {
+      "command": "python3 tools/build_lexa.py",
+      "exit": 0,
+      "output": "Lexa reference verified: e482b07f6ba3bcf2755a5d18b83a42333d95ab37193a1e7bd6b38960e66f3316\nLexa public assets built."
+    },
+    {
+      "command": "python3 tools/build_lexa.py --check",
+      "exit": 0,
+      "output": "Lexa reference verified: e482b07f6ba3bcf2755a5d18b83a42333d95ab37193a1e7bd6b38960e66f3316\nLexa public assets verified."
+    }
+  ],
+  "zip_members": 37,
+  "rebuilt_extension_files": 37,
+  "extension_manifest_fingerprint_method": "SHA-256 of sorted UTF-8 lines: relative path, tab, lowercase file SHA-256, LF",
+  "rebuilt_ext_fingerprint": "4ae11b45cbe2055640f8e3e844a54f7d67093ca1d37ba9c9649ca05f34f0f0a2",
+  "qa_zip_ext_fingerprint": "4ae11b45cbe2055640f8e3e844a54f7d67093ca1d37ba9c9649ca05f34f0f0a2",
+  "ext_rebuilt_left_vs_qa_zip_right": {
+    "matching_members": 37,
+    "differences": []
+  },
+  "ext_source_left_vs_rebuilt_right": {
+    "matching_members": 37,
+    "differences": []
+  },
+  "web_lexa_sha256": {
+    "lexa.html": {
+      "source_tree": "f0461171573d6f13dd1f36973fe37c6fd35157ec44d709fbee48364157a29e1f",
+      "rebuilt": "f0461171573d6f13dd1f36973fe37c6fd35157ec44d709fbee48364157a29e1f",
+      "qa_runtime_overlay": "f0461171573d6f13dd1f36973fe37c6fd35157ec44d709fbee48364157a29e1f"
+    },
+    "lexa.css": {
+      "source_tree": "9b289f0dca04ac707255643e1b251eafa86f113ad3a6910346906a0117f458fd",
+      "rebuilt": "9b289f0dca04ac707255643e1b251eafa86f113ad3a6910346906a0117f458fd",
+      "qa_runtime_overlay": null
+    },
+    "lexa.js": {
+      "source_tree": "4e92c08f6b283dbb8af83c14bcd431f0316ab29c08b31fb7631f0c283005eb49",
+      "rebuilt": "4e92c08f6b283dbb8af83c14bcd431f0316ab29c08b31fb7631f0c283005eb49",
+      "qa_runtime_overlay": "4e92c08f6b283dbb8af83c14bcd431f0316ab29c08b31fb7631f0c283005eb49"
+    }
+  },
+  "web_lexa_comment": "The three generated public web Lexa files are compared to the QA runtime overlay if present; their paths are outside the extension ZIP."
+}

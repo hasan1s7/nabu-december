@@ -1,0 +1,426 @@
+diff --git a/.dockerignore b/.dockerignore
+index bbe6c46..75856e5 100644
+--- a/.dockerignore
++++ b/.dockerignore
+@@ -264,6 +264,10 @@ tests/legacy/*
+ !requirements-speech.txt
+ !requirements.txt
+ !research_backend.py
++!deployment_runtime.py
++!tests/test_deployment_runtime.py
++!tests/progress-truth-gate.test.mjs
++!tools/progress_truth_gate.mjs
+ !server.py
+ !social.py
+ !start-local.sh
+diff --git a/Dockerfile b/Dockerfile
+index 343213e..b37399e 100644
+--- a/Dockerfile
++++ b/Dockerfile
+@@ -26,6 +26,7 @@ COPY --chown=nabu:nabu \
+     support_cycles.py translation_memory.py upgrades.py word_links.py BUILD_MANIFEST.json \
+     build-info.json \
+     ./
++COPY --chown=nabu:nabu deployment_runtime.py ./
+ COPY --chown=nabu:nabu public ./public
+ COPY --chown=nabu:nabu data ./data
+ COPY --chown=nabu:nabu icons ./icons
+diff --git a/deployment_runtime.py b/deployment_runtime.py
+new file mode 100644
+index 0000000..798729b
+--- /dev/null
++++ b/deployment_runtime.py
+@@ -0,0 +1,52 @@
++"""Dependency-free guard for the backend's currently supported persistence.
++
++This build opens a SQLite filesystem path. It has no DATABASE_URL adapter and
++must not imply that a PostgreSQL/Supabase deployment or Vercel runtime works.
++The guard checks configuration only; it does not certify storage durability.
++"""
++from __future__ import annotations
++
++import os
++from collections.abc import Mapping
++
++
++def validate_deployment_runtime(
++    *,
++    database: str | os.PathLike[str] | None = None,
++    environ: Mapping[str, str] | None = None,
++) -> None:
++    """Reject unsupported runtime/database settings without exposing values.
++
++    Local, Docker and Render deployments may continue using an actual SQLite
++    path through NABU_DB (or the existing explicit database argument). Nothing
++    here opens a database, writes files, performs network I/O or migrates data.
++    """
++    environment = os.environ if environ is None else environ
++    vercel = environment.get('VERCEL', '').strip().lower()
++    if vercel not in {'', '0', 'false', 'no', 'off'}:
++        raise RuntimeError(
++            'Vercel deployment is not supported by this SQLite backend. '
++            'A persistent database adapter and tested schema/data migration '
++            'are required before enabling that runtime. Setting NABU_DB or '
++            'substituting a temporary SQLite file does not provide that migration.'
++        )
++
++    # No DATABASE_URL scheme is consumed by the current server. Rejecting all
++    # configured values prevents a typo or unfamiliar driver suffix from
++    # silently selecting an unrelated local SQLite database.
++    if environment.get('DATABASE_URL', '').strip():
++        raise RuntimeError(
++            'DATABASE_URL is configured but is not supported by this SQLite '
++            'backend. PostgreSQL/Supabase requires an implemented database '
++            'adapter and tested schema/data migration. This build will not '
++            'ignore DATABASE_URL and fall back to SQLite. For an intended '
++            'SQLite deployment, configure only a persistent NABU_DB path.'
++        )
++
++    selected = database or environment.get('NABU_DB')
++    if selected and '://' in os.fspath(selected):
++        raise RuntimeError(
++            'NABU_DB and the database argument must be SQLite filesystem '
++            'paths, not connection URLs. A database adapter and tested '
++            'schema/data migration are required for a remote database.'
++        )
+diff --git a/docs/progress-truth/README.md b/docs/progress-truth/README.md
+new file mode 100644
+index 0000000..6995825
+--- /dev/null
++++ b/docs/progress-truth/README.md
+@@ -0,0 +1,15 @@
++# Nabu progress truth gate (experimental, additive)
++
++**Question:** Can a versioned prediction of an *unaided first response to a fresh task/source* outperform a declared, pre-response baseline? This gate never updates any learner state and is not a mastery score.
++
++Run `node tools/progress_truth_gate.mjs --output /tmp/nabu-progress-truth.json` for a fully authored 480-row numerical smoke test across every current entry in `public/nabu-core.js`'s `LANGUAGES` registry. Rows use artificial probabilities chosen to expose the scoring rule; the resulting Brier improvement has **no empirical meaning**. The authored fixture's modelVersion explicitly says `authored-fixture-not-real-model`.
++
++Run `node tools/progress_truth_gate.mjs --input heldout.json --output report.json` to evaluate supplied records. JSON input is an **array** of rows with `id`, `learnerId`, `predictionLearnerId`, `taskId`, `predictionTaskId`, `modelVersion`, `language`, `predictionLanguage`, `sourceId` (assessment source), `predictionSourceId` (source of the forecast), `trainingSourceIds` (list), `episodeId`, integer epoch-millisecond `predictedAt` and `respondedAt`, `prediction` and `baseline` in [0,1], `observation: "response"`, assessed binary `correct` (0/1), `assisted: false`, `hintShown: false`, `answerShown: false`, `attemptNumber: 1`, `retryOfEpisodeId: null`, `provenance: "synthetic" | "claimed-human"`.
++
++The scorer excludes missing and unscored responses, assisted/revealed answers, reattempts, duplicate IDs and episodes, future predictions, unregistered languages, mismatched account/language/task, and sources that were used to construct the prediction. It checks all registry languages, computes Brier and log loss against the row's fixed baseline, and provides five descriptive reliability bins. There is no averaging of synthetic snapshots into people. An imported `claimed-human` flag **never** verifies consent, enrollment, independence, held-out item validity, calibrated proficiency, or elapsed retention.
++
++The `verifiedHumanProvenance` programmatic option exists only for a future trusted, authenticated, separately consented provenance verifier. Neither the CLI nor this source tree supplies that verifier. Consequently ordinary imports **always** produce `not-human-evidence`. Even a trusted verification would only produce `candidate-for-independent-review`, not release approval, when every language has >=30 eligible cases and all language-specific Brier differences are negative. A result below this threshold is insufficient; significant differences and prospective registration require a separate statistical protocol. This is a conservative engineering gate, not a psychometric validation.
++
++**Remaining obstacles:** actual Nabu backend/outbox ingestion of separately consented heldout records; authorized actor scopes and versioned scoring; fixed timestamped pre-response predictions; frozen simple baseline and independent content/linguistic review; leakage-resistant train/test design; supported locked runtime, fresh security advisories and all eight release gates; installed-device validation; observed voluntary return and delayed outcomes. The gate must not silently infer language mastery from reader encounters, saves, missing events, response assistance or high cosine similarity.
++
++Verify: `node --test tests/progress-truth-gate.test.mjs tests/learner-observations.test.mjs tests/next-step-evidence.test.mjs tests/beta-program.test.mjs`.
+diff --git a/server.py b/server.py
+index 8bb0999..e8a6417 100644
+--- a/server.py
++++ b/server.py
+@@ -20,6 +20,8 @@ from pathlib import Path
+ from typing import Literal
+ from urllib.parse import urlparse
+ 
++from deployment_runtime import validate_deployment_runtime
++
+ import httpx
+ from content_progress import install_content_progress, SCHEMA as CONTENT_SCHEMA
+ from decision_engine import install_decision_engine, SCHEMA as DECISION_SCHEMA
+@@ -339,6 +341,7 @@ class GuardMiddleware:
+ 
+ def create_app(database: str | Path | None = None, origin: str | None = None,
+                invite: str | None = None, translation_key: str | None = None) -> FastAPI:
++    validate_deployment_runtime(database=database)
+     db_path = Path(database or os.environ.get('NABU_DB', ROOT / '.data' / 'nabu.sqlite3'))
+     origin = (origin or os.environ.get('NABU_ORIGIN') or os.environ.get('RENDER_EXTERNAL_URL', 'http://127.0.0.1:8000')).rstrip('/')
+     parsed = urlparse(origin)
+diff --git a/tests/progress-truth-gate.test.mjs b/tests/progress-truth-gate.test.mjs
+new file mode 100644
+index 0000000..72713c8
+--- /dev/null
++++ b/tests/progress-truth-gate.test.mjs
+@@ -0,0 +1,51 @@
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { LANGUAGES } from '../public/nabu-core.js';
++import { authoredFixture,evaluateTruthGate } from '../tools/progress_truth_gate.mjs';
++const fixture=()=>authoredFixture();
++test('every registry entry has an authored eligible fixture and baseline comparison',()=>{
++ const result=evaluateTruthGate(fixture());assert.equal(result.eligible,40*LANGUAGES.length);
++ assert.equal(result.coverage,true);assert.equal(result.languageResults.length,LANGUAGES.length);
++ assert.equal(result.allBetter,true);assert.equal(result.verdict,'not-human-evidence');
++});
++test('a new registry entry without authored fixtures fails coverage',()=>{
++ const rows=fixture().filter(x=>x.language!=='tr');assert.equal(evaluateTruthGate(rows).coverage,false);
++});
++test('encounters, saves and missing answers cannot count as correct',()=>{
++ const rows=fixture();for(const kind of ['displayed','saved','skipped'])rows.push({...rows[0],id:'other-'+kind,episodeId:'other-'+kind,observation:kind,correct:null});
++ const report=evaluateTruthGate(rows);assert.equal(report.eligible,fixture().length);assert.equal(report.excluded,3);
++});
++test('help, revealed answers, repeats and cross-user predictions are excluded',()=>{
++ const rows=fixture();const original=rows[0];const edits=[{assisted:true},{hintShown:true},{answerShown:true},{attemptNumber:2},{retryOfEpisodeId:'old-episode'},{predictionLearnerId:'other-user'}];
++ edits.forEach((patch,i)=>rows.push({...original,...patch,id:'attack-'+i,episodeId:'new-episode-'+i}));
++ const report=evaluateTruthGate(rows);assert.equal(report.excluded,edits.length);assert.equal(report.eligible,fixture().length);
++});
++test('leaked source, post-response prediction, unknown language, invalid probability fail closed',()=>{
++ const rows=fixture(),base=rows[0];
++ const attacks=[{sourceId:base.predictionSourceId},{trainingSourceIds:[base.sourceId]},{predictedAt:base.respondedAt},{language:'xx',predictionLanguage:'xx'},{prediction:1.1}];
++ attacks.forEach((patch,i)=>rows.push({...base,...patch,id:'adversarial-'+i,episodeId:'independent-'+i}));
++ const result=evaluateTruthGate(rows);assert.equal(result.excluded,attacks.length);
++});
++test('duplicate event identifiers invalidate all copies',()=>{
++ const rows=fixture();rows.push({...rows[0],episodeId:'duplicate'});const report=evaluateTruthGate(rows);
++ assert.equal(report.exclusionCounts['duplicate-id'],2);assert.equal(report.eligible,rows.length-2);
++});
++test('reusing an episode with distinct IDs cannot double count',()=>{
++ const rows=fixture();rows.push({...rows[0],id:'new-id-same-episode'});
++ assert.equal(evaluateTruthGate(rows).exclusionCounts['repeated-attempt'],1);
++});
++test('claimed human rows remain unverified without trusted caller',()=>{
++ const rows=fixture().map(x=>({...x,provenance:'claimed-human'}));
++ assert.equal(evaluateTruthGate(rows).verdict,'not-human-evidence');
++ assert.equal(evaluateTruthGate(rows,{verifiedHumanProvenance:true}).verdict,'candidate-for-independent-review');
++});
++test('an insufficient or worse-than-baseline model cannot pass the trusted gate',()=>{
++ const rows=fixture().map(x=>({...x,provenance:'claimed-human',prediction:.5,baseline:x.correct?.9:.1}));
++ const result=evaluateTruthGate(rows,{verifiedHumanProvenance:true});
++ assert.equal(result.verdict,'baseline-not-beaten');assert.equal(result.allBetter,false);
++ const short=rows.slice(0,10);assert.equal(evaluateTruthGate(short,{verifiedHumanProvenance:true}).verdict,'insufficient-coverage');
++});
++test('invalid input and malformed rows are excluded or rejected, not silently accepted',()=>{
++ assert.throws(()=>evaluateTruthGate({}),/bounded array/);
++ const result=evaluateTruthGate([null,{id:'bad'}]);assert.equal(result.eligible,0);assert.equal(result.excluded,2);
++});
+diff --git a/tests/test_deployment_runtime.py b/tests/test_deployment_runtime.py
+new file mode 100644
+index 0000000..ceb42e2
+--- /dev/null
++++ b/tests/test_deployment_runtime.py
+@@ -0,0 +1,160 @@
++"""Configuration guard and real factory-prefix checks; no runtime dependencies.
++
++These tests do not start the server, connect to a database, certify a host,
++perform a migration or establish deployment readiness.
++"""
++import ast
++import copy
++from pathlib import Path
++from types import SimpleNamespace
++import unittest
++
++from deployment_runtime import validate_deployment_runtime
++
++
++ROOT = Path(__file__).resolve().parents[1]
++
++
++def factory_database_prefix(environment, database=None, path_factory=Path):
++    """Execute actual create_app statements through database path selection.
++
++    Optional FastAPI/provider imports are deliberately outside this test. The
++    guard itself is real; only its environment mapping is supplied explicitly.
++    """
++    tree = ast.parse((ROOT / 'server.py').read_text(encoding='utf-8'))
++    factory = next(node for node in tree.body
++                   if isinstance(node, ast.FunctionDef) and node.name == 'create_app')
++    prefix = []
++    found_path = False
++    for statement in factory.body:
++        prefix.append(copy.deepcopy(statement))
++        if (isinstance(statement, ast.Assign)
++                and any(isinstance(target, ast.Name) and target.id == 'db_path'
++                        for target in statement.targets)):
++            found_path = True
++            break
++    if not found_path:
++        raise AssertionError('The actual database selection statement must be found.')
++    prefix.append(ast.Return(value=ast.Name(id='db_path', ctx=ast.Load())))
++    arguments = copy.deepcopy(factory.args)
++    for argument in arguments.posonlyargs + arguments.args + arguments.kwonlyargs:
++        argument.annotation = None
++    probe = ast.FunctionDef(name='probe', args=arguments, body=prefix,
++                            decorator_list=[], returns=None, type_comment=None)
++    module = ast.fix_missing_locations(ast.Module(body=[probe], type_ignores=[]))
++    namespace = {
++        'Path': path_factory,
++        'ROOT': ROOT,
++        'os': SimpleNamespace(environ=environment),
++        'validate_deployment_runtime': lambda *, database=None:
++            validate_deployment_runtime(database=database, environ=environment),
++    }
++    exec(compile(module, str(ROOT / 'server.py'), 'exec'), namespace)
++    return namespace['probe'](database=database)
++
++
++class DeploymentRuntimeTests(unittest.TestCase):
++    def test_default_local_sqlite_is_allowed(self):
++        self.assertIsNone(validate_deployment_runtime(environ={}))
++
++    def test_local_relative_absolute_and_memory_paths_are_preserved(self):
++        for path in ('.data/local.sqlite3', '/data/nabu.sqlite3', ':memory:'):
++            with self.subTest(path_kind='local SQLite path'):
++                self.assertIsNone(validate_deployment_runtime(environ={'NABU_DB': path}))
++
++    def test_explicit_path_argument_is_allowed(self):
++        self.assertIsNone(validate_deployment_runtime(database=Path('/data/explicit.sqlite3'), environ={}))
++
++    def test_docker_and_render_sqlite_configs_are_allowed(self):
++        for environment in (
++            {'NABU_DB': '/data/nabu.sqlite3', 'NABU_HOST': '0.0.0.0', 'PORT': '8000'},
++            {'NABU_DB': '/var/data/nabu.sqlite3', 'RENDER': 'true', 'RENDER_EXTERNAL_URL': 'https://authored.invalid'},
++        ):
++            with self.subTest(host='supported SQLite configuration'):
++                self.assertIsNone(validate_deployment_runtime(environ=environment))
++
++    def test_vercel_runtime_is_rejected(self):
++        with self.assertRaisesRegex(RuntimeError, 'Vercel.*SQLite'):
++            validate_deployment_runtime(environ={'VERCEL': '1'})
++
++    def test_vercel_custom_database_path_cannot_bypass_guard(self):
++        for path in ('/tmp/claimed.sqlite3', '/data/claimed.sqlite3'):
++            with self.subTest(path_kind='claimed SQLite location'):
++                with self.assertRaisesRegex(RuntimeError, 'migration'):
++                    validate_deployment_runtime(environ={'VERCEL': '1', 'NABU_DB': path})
++
++    def test_vercel_explicit_database_argument_cannot_bypass_guard(self):
++        with self.assertRaisesRegex(RuntimeError, 'migration'):
++            validate_deployment_runtime(database=Path('/data/explicit.sqlite3'), environ={'VERCEL': '1'})
++
++    def test_false_vercel_marker_is_not_a_runtime_claim(self):
++        for value in ('', '0', 'false', 'no', 'off'):
++            with self.subTest(marker=value):
++                self.assertIsNone(validate_deployment_runtime(environ={'VERCEL': value}))
++
++    def test_nonempty_unknown_vercel_marker_fails_closed(self):
++        for value in ('true', 'yes', 'unexpected'):
++            with self.subTest(marker=value):
++                with self.assertRaises(RuntimeError):
++                    validate_deployment_runtime(environ={'VERCEL': value})
++
++    def test_postgres_alias_driver_suffix_and_supabase_urls_are_rejected(self):
++        examples = {
++            'postgres alias': 'postgres://fixture-user:fixture-secret@authored.invalid/nabu',
++            'postgresql': 'postgresql://fixture-user:fixture-secret@authored.invalid/nabu',
++            'driver suffix': 'postgresql+psycopg://fixture-user:fixture-secret@authored.invalid/nabu',
++            'Supabase pooler shape': 'postgresql://postgres.authored:fixture-secret@authored.pooler.supabase.com:6543/postgres',
++        }
++        for label, value in examples.items():
++            with self.subTest(kind=label):
++                with self.assertRaisesRegex(RuntimeError, 'adapter.*migration'):
++                    validate_deployment_runtime(environ={'DATABASE_URL': value})
++
++    def test_database_url_is_not_silently_ignored_even_with_explicit_sqlite(self):
++        with self.assertRaisesRegex(RuntimeError, 'DATABASE_URL'):
++            validate_deployment_runtime(database=Path('/data/explicit.sqlite3'),
++                                        environ={'DATABASE_URL': 'postgresql://authored.invalid/nabu'})
++
++    def test_other_database_url_schemes_are_not_silently_ignored(self):
++        with self.assertRaisesRegex(RuntimeError, 'DATABASE_URL'):
++            validate_deployment_runtime(environ={'DATABASE_URL': 'sqlite:///claimed.sqlite3'})
++
++    def test_empty_database_url_keeps_existing_sqlite_behavior(self):
++        self.assertIsNone(validate_deployment_runtime(environ={'DATABASE_URL': '  ', 'NABU_DB': '/data/nabu.sqlite3'}))
++
++    def test_connection_url_cannot_be_mistaken_for_a_sqlite_filename(self):
++        with self.assertRaisesRegex(RuntimeError, 'filesystem paths'):
++            validate_deployment_runtime(environ={'NABU_DB': 'postgresql://authored.invalid/nabu'})
++        with self.assertRaisesRegex(RuntimeError, 'filesystem paths'):
++            validate_deployment_runtime(database='postgresql://authored.invalid/nabu', environ={})
++
++    def test_errors_do_not_disclose_connection_values(self):
++        secret = 'AUTHORED_SECRET_MUST_NOT_APPEAR'
++        value = 'postgresql://fixture-user:' + secret + '@authored.invalid/private-db'
++        with self.assertRaises(RuntimeError) as context:
++            validate_deployment_runtime(environ={'DATABASE_URL': value})
++        for sensitive in (secret, value, 'fixture-user', 'authored.invalid', 'private-db'):
++            self.assertNotIn(sensitive, str(context.exception))
++
++    def test_actual_factory_preserves_default_and_custom_sqlite_paths(self):
++        self.assertEqual(factory_database_prefix({}), ROOT / '.data' / 'nabu.sqlite3')
++        self.assertEqual(factory_database_prefix({'NABU_DB': '/data/nabu.sqlite3'}), Path('/data/nabu.sqlite3'))
++        self.assertEqual(factory_database_prefix({'RENDER': 'true', 'NABU_DB': '/var/data/nabu.sqlite3'}), Path('/var/data/nabu.sqlite3'))
++        self.assertEqual(factory_database_prefix({}, database=Path('/data/explicit.sqlite3')), Path('/data/explicit.sqlite3'))
++
++    def test_actual_factory_rejects_vercel_before_selecting_a_file(self):
++        calls = []
++        def select_path(value):
++            calls.append(True)
++            return Path(value)
++        with self.assertRaisesRegex(RuntimeError, 'Vercel'):
++            factory_database_prefix({'VERCEL': '1', 'NABU_DB': '/tmp/claimed.sqlite3'}, path_factory=select_path)
++        self.assertEqual(calls, [], 'Unsupported deployment must fail before choosing any SQLite file.')
++
++    def test_actual_factory_rejects_postgres_instead_of_selecting_default_sqlite(self):
++        with self.assertRaisesRegex(RuntimeError, 'DATABASE_URL'):
++            factory_database_prefix({'DATABASE_URL': 'postgresql://authored.invalid/nabu'})
++
++
++if __name__ == '__main__':
++    unittest.main()
+diff --git a/tools/progress_truth_gate.mjs b/tools/progress_truth_gate.mjs
+new file mode 100644
+index 0000000..004715a
+--- /dev/null
++++ b/tools/progress_truth_gate.mjs
+@@ -0,0 +1,70 @@
++/** Nabu prediction truth gate. Offline evaluation only; never mutates learner state.
++ * Each prediction must be generated before a separately sourced, first, no-hint
++ * assessed response. CLI imports are unverified even if they claim human origin.
++ */
++import { LANGUAGES } from '../public/nabu-core.js';
++import { readFile, writeFile, mkdir } from 'node:fs/promises';
++import { dirname } from 'node:path';
++import { pathToFileURL } from 'node:url';
++export const GATE_VERSION='nabu-progress-truth-gate-v1';
++const LANGS=new Set(LANGUAGES.map(([code])=>code));
++const failures=['missing-response','assisted','repeated-attempt','source-leakage','invalid-timing','not-scored','invalid-probability','scope-mismatch','duplicate-id','unknown-language','invalid-row','unverified-source'];
++const round=x=>Number(x.toFixed(6));
++const safe=x=>typeof x==='string'&&x.length>0&&x.length<=160&&!/[\u0000-\u001f]/u.test(x);
++function score(rows,key){const n=rows.length;return {n,brier:n?round(rows.reduce((s,r)=>s+(r[key]-r.correct)**2,0)/n):null,logLoss:n?round(rows.reduce((s,r)=>{const p=Math.min(1-1e-12,Math.max(1e-12,r[key]));return s-r.correct*Math.log(p)-(1-r.correct)*Math.log1p(-p)},0)/n):null};}
++function bins(rows){return Array.from({length:5},(_,i)=>{const a=rows.filter(r=>Math.min(4,Math.floor(r.prediction*5))===i);return {range:[i/5,(i+1)/5],n:a.length,predictedMean:a.length?round(a.reduce((s,r)=>s+r.prediction,0)/a.length):null,observedRate:a.length?round(a.reduce((s,r)=>s+r.correct,0)/a.length):null};});}
++/** All rejected records are accounted for. Duplicate IDs invalidate all copies. */
++export function evaluateTruthGate(rows,{minimumPerLanguage=30,verifiedHumanProvenance=false}={}){
++ if(!Array.isArray(rows)||rows.length>100000)throw Error('Expected a bounded array of prediction/response records.');
++ if(!Number.isInteger(minimumPerLanguage)||minimumPerLanguage<1||minimumPerLanguage>100000)throw Error('Invalid minimum.');
++ const ids=new Map();for(const row of rows)if(safe(row?.id))ids.set(row.id,(ids.get(row.id)||0)+1);
++ const accepted=[],excluded=[],seen=new Set();
++ for(const [index,row] of rows.entries()){
++  const why=[];
++  if(!row||typeof row!=='object'||Array.isArray(row))why.push('invalid-row');
++  else{
++   if(!safe(row.id)||!safe(row.learnerId)||!safe(row.taskId)||!safe(row.modelVersion)||!safe(row.sourceId)||!safe(row.predictionSourceId)||!safe(row.episodeId))why.push('invalid-row');
++   if(ids.get(row.id)>1)why.push('duplicate-id');
++   if(!LANGS.has(row.language))why.push('unknown-language');
++   if(!(Number.isFinite(row.prediction)&&row.prediction>=0&&row.prediction<=1&&Number.isFinite(row.baseline)&&row.baseline>=0&&row.baseline<=1))why.push('invalid-probability');
++   if(!Number.isSafeInteger(row.predictedAt)||!Number.isSafeInteger(row.respondedAt)||row.predictedAt>=row.respondedAt)why.push('invalid-timing');
++   if(row.observation!=='response'||row.correct===null||row.correct===undefined)why.push('missing-response');
++   if(row.correct!==0&&row.correct!==1)why.push('not-scored');
++   if(row.assisted!==false||row.hintShown!==false||row.answerShown!==false)why.push('assisted');
++   if(row.attemptNumber!==1||row.retryOfEpisodeId!==null)why.push('repeated-attempt');
++   if(row.sourceId===row.predictionSourceId||!Array.isArray(row.trainingSourceIds)||row.trainingSourceIds.includes(row.sourceId))why.push('source-leakage');
++   if(row.predictionLearnerId!==row.learnerId||row.predictionLanguage!==row.language||row.predictionTaskId!==row.taskId)why.push('scope-mismatch');
++   if(row.provenance!=='synthetic'&&row.provenance!=='claimed-human')why.push('unverified-source');
++   const episodeKey=[row.learnerId,row.episodeId,row.taskId].join('\u0000');
++   if(seen.has(episodeKey))why.push('repeated-attempt');else seen.add(episodeKey);
++  }
++  if(why.length)excluded.push({index,id:row?.id??null,reasons:[...new Set(why)].sort()});else accepted.push({...row});
++ }
++ const languageResults=LANGUAGES.map(([language])=>{
++  const cohort=accepted.filter(r=>r.language===language);
++  const model=score(cohort,'prediction'),baseline=score(cohort,'baseline');
++  return {language,eligibleCount:cohort.length,model,baseline,deltaBrier:model.brier===null?null:round(model.brier-baseline.brier),calibrationBins:bins(cohort),coverage:cohort.length>=minimumPerLanguage};
++ });
++ const counts=Object.fromEntries(failures.map(key=>[key,excluded.filter(r=>r.reasons.includes(key)).length]));
++ const coverage=languageResults.every(r=>r.coverage),allBetter=languageResults.every(r=>r.deltaBrier!==null&&r.deltaBrier<0);
++ const provenance=accepted.length&&accepted.every(r=>r.provenance==='claimed-human')&&verifiedHumanProvenance?'verified-by-trusted-caller':'unverified-or-synthetic';
++ const verdict=provenance!=='verified-by-trusted-caller'?'not-human-evidence':!coverage?'insufficient-coverage':!allBetter?'baseline-not-beaten':'candidate-for-independent-review';
++ return {gateVersion:GATE_VERSION,source:'Supplied held-out records only; scorer has no access to people or consent systems.',verdict,provenance,totalInput:rows.length,eligible:accepted.length,excluded:excluded.length,exclusionCounts:counts,exclusions:excluded,minimumPerLanguage,coverage,allBetter,languageResults,overall:{model:score(accepted,'prediction'),baseline:score(accepted,'baseline')},limitations:['Synthetic results do not establish acquisition, retention or proficiency.','A human claim in an imported JSON is not trusted human verification.','A lower Brier score is predictive fit, not causal learning improvement.','Time-ordered events are necessary but not proof of independent item construction.','Evidence validity remains the responsibility of the upstream authenticated ledger and item scorer.']};
++}
++export function authoredFixture(){
++ const rows=[];let k=0;
++ for(const [language] of LANGUAGES)for(let j=0;j<40;j++){
++  const correct=j%5!==0?1:0,prediction=correct?.76:.27;
++  rows.push({id:`authored-${++k}`,learnerId:`fictional-${language}`,predictionLearnerId:`fictional-${language}`,taskId:`recognition-${j}`,predictionTaskId:`recognition-${j}`,modelVersion:'authored-fixture-not-real-model',language,predictionLanguage:language,sourceId:`new-${language}-${j}`,predictionSourceId:`training-${language}`,trainingSourceIds:[`training-${language}`],episodeId:`episode-${j}`,predictedAt:10000+j*1000,respondedAt:10500+j*1000,prediction,baseline:.5,observation:'response',correct,assisted:false,hintShown:false,answerShown:false,attemptNumber:1,retryOfEpisodeId:null,provenance:'synthetic'});
++ }
++ return rows;
++}
++async function main(){
++ const args=process.argv.slice(2);let input=null,output=null;
++ for(let i=0;i<args.length;i++){if(args[i]==='--input')input=args[++i];else if(args[i]==='--output')output=args[++i];else throw Error('Usage: node tools/progress_truth_gate.mjs [--input records.json] [--output report.json]');}
++ const rows=input?JSON.parse(await readFile(input,'utf8')):authoredFixture();
++ const result=evaluateTruthGate(rows);
++ if(output){await mkdir(dirname(output),{recursive:true});await writeFile(output,JSON.stringify(result,null,2)+'\n');}
++ console.log(JSON.stringify({verdict:result.verdict,input:result.totalInput,eligible:result.eligible,excluded:result.excluded,languageCoverage:result.languageResults.filter(r=>r.coverage).length+'/'+LANGUAGES.length,allBetter:result.allBetter,modelBrier:result.overall.model.brier,baselineBrier:result.overall.baseline.brier,output},null,2));
++}
++if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href)main().catch(e=>{console.error(e);process.exitCode=1;});

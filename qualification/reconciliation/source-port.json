@@ -1,0 +1,188 @@
+{
+  "scope": "Only source port target paths, plus the package and registry for authored unit tests. No complete candidate, container, database, deployment or browser. Source-port tests ran on latest main server preimage.",
+  "audit": "dca98f40766b02bb4693c819cdb9f9f54e214b53",
+  "historical_milestone": "2ccbe5a5725c580bff71ba577a6fc6e9a0c48870",
+  "patch_sha256": "d99340b3e8d07250a227d5830f925563d95a3e4857aa726ae94cd4e745880344",
+  "modified": [
+    "server.py",
+    ".dockerignore",
+    "Dockerfile"
+  ],
+  "added_from_audit": [
+    "deployment_runtime.py",
+    "tests/test_deployment_runtime.py",
+    "tests/progress-truth-gate.test.mjs",
+    "tools/progress_truth_gate.mjs",
+    "docs/progress-truth/README.md"
+  ],
+  "tests": [
+    {
+      "command": "node --test tests/progress-truth-gate.test.mjs",
+      "exit": 0,
+      "tail": [
+        "\u2714 reusing an episode with distinct IDs cannot double count (1.587037ms)",
+        "\u2714 claimed human rows remain unverified without trusted caller (3.771405ms)",
+        "\u2714 an insufficient or worse-than-baseline model cannot pass the trusted gate (2.304978ms)",
+        "\u2714 invalid input and malformed rows are excluded or rejected, not silently accepted (0.694635ms)",
+        "\u2139 tests 10",
+        "\u2139 suites 0",
+        "\u2139 pass 10",
+        "\u2139 fail 0",
+        "\u2139 cancelled 0",
+        "\u2139 skipped 0",
+        "\u2139 todo 0",
+        "\u2139 duration_ms 129.912145"
+      ]
+    },
+    {
+      "command": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3 -m unittest discover -s tests -p test_deployment_runtime.py",
+      "exit": 0,
+      "tail": [
+        "..................",
+        "----------------------------------------------------------------------",
+        "Ran 18 tests in 0.069s",
+        "",
+        "OK"
+      ]
+    }
+  ],
+  "branch_checks": [
+    {
+      "branch": "feat/decision-desk",
+      "tip": "77303a5fed13cac5b19a3f16a7574957fc8da231",
+      "server_preimage": "8bb0999e8ea2155ebb604b4032f2b9b75cccf702",
+      "dockerfile_preimage": "343213e9b7278aed10d6e250bf7c10ffc116deef",
+      "dockerignore_preimage": "bbe6c4691465861e81ba7078201a5a39bceba74e",
+      "new_paths_previous_absence": true,
+      "check_exit": 0,
+      "apply_exit": 0,
+      "outcome": "applied in disposable path set"
+    },
+    {
+      "branch": "feat/private-founder-planning",
+      "tip": "e1878695b6718685af7845b99c0c3b6e3fd18ae1",
+      "server_preimage": "8bb0999e8ea2155ebb604b4032f2b9b75cccf702",
+      "dockerfile_preimage": "343213e9b7278aed10d6e250bf7c10ffc116deef",
+      "dockerignore_preimage": "bbe6c4691465861e81ba7078201a5a39bceba74e",
+      "new_paths_previous_absence": true,
+      "check_exit": 0,
+      "apply_exit": 0,
+      "outcome": "applied in disposable path set"
+    },
+    {
+      "branch": "feat/sentence-bridge-language-packs",
+      "tip": "38462ea2f355cb0d1c09263af3e7efb1f14795a7",
+      "server_preimage": "8bb0999e8ea2155ebb604b4032f2b9b75cccf702",
+      "dockerfile_preimage": "343213e9b7278aed10d6e250bf7c10ffc116deef",
+      "dockerignore_preimage": "bbe6c4691465861e81ba7078201a5a39bceba74e",
+      "new_paths_previous_absence": true,
+      "check_exit": 0,
+      "apply_exit": 0,
+      "outcome": "applied in disposable path set"
+    },
+    {
+      "branch": "feature/contextual-grammar-2026-11-23",
+      "tip": "f1f33b4c95789c11c8aa8a96b3c40eabf3bb3d0d",
+      "server_preimage": "8bb0999e8ea2155ebb604b4032f2b9b75cccf702",
+      "dockerfile_preimage": "4cee34456bc8ba0e43eb5483fbbaf151ef8edae1",
+      "dockerignore_preimage": "05eb7e8233cef1afb26c2ee1efc804cbb7bb08f5",
+      "new_paths_previous_absence": true,
+      "check_exit": 0,
+      "apply_exit": 0,
+      "outcome": "applied in disposable path set"
+    },
+    {
+      "branch": "feature/contextual-grammar-occurrences",
+      "tip": "b2b33ced1905b8548bd2cadd7968ab47d1a4d748",
+      "server_preimage": "8bb0999e8ea2155ebb604b4032f2b9b75cccf702",
+      "dockerfile_preimage": "343213e9b7278aed10d6e250bf7c10ffc116deef",
+      "dockerignore_preimage": "bbe6c4691465861e81ba7078201a5a39bceba74e",
+      "new_paths_previous_absence": true,
+      "check_exit": 0,
+      "apply_exit": 0,
+      "outcome": "applied in disposable path set"
+    },
+    {
+      "branch": "main",
+      "tip": "cbd427ed9f2655838d4f7c41f17d5208ba89ee05",
+      "server_preimage": "8bb0999e8ea2155ebb604b4032f2b9b75cccf702",
+      "dockerfile_preimage": "343213e9b7278aed10d6e250bf7c10ffc116deef",
+      "dockerignore_preimage": "bbe6c4691465861e81ba7078201a5a39bceba74e",
+      "new_paths_previous_absence": true,
+      "check_exit": 0,
+      "apply_exit": 0,
+      "outcome": "applied in disposable path set"
+    },
+    {
+      "branch": "marduk-live-site",
+      "tip": "a05d3491815c30b4f48c3d089e13834c77744a25",
+      "server_preimage": "8bb0999e8ea2155ebb604b4032f2b9b75cccf702",
+      "dockerfile_preimage": "343213e9b7278aed10d6e250bf7c10ffc116deef",
+      "dockerignore_preimage": "bbe6c4691465861e81ba7078201a5a39bceba74e",
+      "new_paths_previous_absence": true,
+      "check_exit": 0,
+      "apply_exit": 0,
+      "outcome": "applied in disposable path set"
+    },
+    {
+      "branch": "pages-ready",
+      "tip": "b60bc9263d95879794f535d57d2ed9f27387a2cf",
+      "outcome": "not a server-bearing ref"
+    },
+    {
+      "branch": "qa/lens-lexa-installed",
+      "tip": "31cad925b7a2d8dd24c36d5951869a030e0e6847",
+      "server_preimage": "8bb0999e8ea2155ebb604b4032f2b9b75cccf702",
+      "dockerfile_preimage": "343213e9b7278aed10d6e250bf7c10ffc116deef",
+      "dockerignore_preimage": "bbe6c4691465861e81ba7078201a5a39bceba74e",
+      "new_paths_previous_absence": true,
+      "check_exit": 0,
+      "apply_exit": 0,
+      "outcome": "applied in disposable path set"
+    },
+    {
+      "branch": "review/owner-roadmap-2026-12-03",
+      "tip": "ae00e8e8019fc59323d88558170c54a9dd4a9c81",
+      "server_preimage": "8bb0999e8ea2155ebb604b4032f2b9b75cccf702",
+      "dockerfile_preimage": "343213e9b7278aed10d6e250bf7c10ffc116deef",
+      "dockerignore_preimage": "bbe6c4691465861e81ba7078201a5a39bceba74e",
+      "new_paths_previous_absence": true,
+      "check_exit": 0,
+      "apply_exit": 0,
+      "outcome": "applied in disposable path set"
+    },
+    {
+      "branch": "review/persona-study-xvi",
+      "tip": "00db78bf9a0e6b0e4881463b2f4574cac427f659",
+      "server_preimage": "8bb0999e8ea2155ebb604b4032f2b9b75cccf702",
+      "dockerfile_preimage": "343213e9b7278aed10d6e250bf7c10ffc116deef",
+      "dockerignore_preimage": "bbe6c4691465861e81ba7078201a5a39bceba74e",
+      "new_paths_previous_absence": true,
+      "check_exit": 0,
+      "apply_exit": 0,
+      "outcome": "applied in disposable path set"
+    },
+    {
+      "branch": "review/push-pull-upgrade-2026-11-28",
+      "tip": "18d1bf1556276bf490f8404246c32cd5e1a5c669",
+      "server_preimage": "8bb0999e8ea2155ebb604b4032f2b9b75cccf702",
+      "dockerfile_preimage": "343213e9b7278aed10d6e250bf7c10ffc116deef",
+      "dockerignore_preimage": "bbe6c4691465861e81ba7078201a5a39bceba74e",
+      "new_paths_previous_absence": true,
+      "check_exit": 0,
+      "apply_exit": 0,
+      "outcome": "applied in disposable path set"
+    },
+    {
+      "branch": "sandbox/patrick-whiteboard",
+      "tip": "07a4f7517654c418cff3c16ddf9cb62ee89e27e9",
+      "server_preimage": "8bb0999e8ea2155ebb604b4032f2b9b75cccf702",
+      "dockerfile_preimage": "343213e9b7278aed10d6e250bf7c10ffc116deef",
+      "dockerignore_preimage": "bbe6c4691465861e81ba7078201a5a39bceba74e",
+      "new_paths_previous_absence": true,
+      "check_exit": 0,
+      "apply_exit": 0,
+      "outcome": "applied in disposable path set"
+    }
+  ]
+}
