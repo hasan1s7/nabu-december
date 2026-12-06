@@ -1,0 +1,219 @@
+{
+  "environment": "local in-process ASGI, SQLite temporary file, controlled delayed Node transport",
+  "testedSha": "dca98f40766b02bb4693c819cdb9f9f54e214b53",
+  "packageHash": null,
+  "python": "3.12.16",
+  "sqlite": "3.53.1",
+  "node": "v24.22.3",
+  "packages": {
+    "fastapi": "0.141.1",
+    "starlette": "1.6.0",
+    "httpx": "0.28.1"
+  },
+  "matrix": [
+    {
+      "assertion": "Both accounts intake the same anchored source",
+      "expected": true,
+      "observed": true,
+      "status": "PASS"
+    },
+    {
+      "assertion": "Concurrent shared occurrence, same idempotency ID scoped per owner",
+      "expected": [
+        1,
+        1
+      ],
+      "observed": [
+        1,
+        1
+      ],
+      "status": "PASS"
+    },
+    {
+      "assertion": "Different selected occurrences have different IDs",
+      "expected": 3,
+      "observed": 3,
+      "status": "PASS"
+    },
+    {
+      "assertion": "Retry returns original save receipt",
+      "expected": true,
+      "observed": true,
+      "status": "PASS"
+    },
+    {
+      "assertion": "Saved view matches each account's two exact occurrence IDs",
+      "expected": [
+        true,
+        true
+      ],
+      "observed": [
+        true,
+        true
+      ],
+      "status": "PASS"
+    },
+    {
+      "assertion": "Event stream matches exact version and command once per account",
+      "expected": [
+        true,
+        true
+      ],
+      "observed": [
+        true,
+        true
+      ],
+      "status": "PASS"
+    },
+    {
+      "assertion": "Persisted keep rows by account after different saves and retry",
+      "expected": [
+        2,
+        2
+      ],
+      "observed": [
+        2,
+        2
+      ],
+      "status": "PASS"
+    },
+    {
+      "assertion": "Two private source rows per account",
+      "expected": [
+        2,
+        2
+      ],
+      "observed": [
+        2,
+        2
+      ],
+      "status": "PASS"
+    },
+    {
+      "assertion": "B cannot revise A's private source through the app API",
+      "expected": 404,
+      "observed": 404,
+      "status": "PASS"
+    },
+    {
+      "assertion": "Ambiguous revised selection requires review",
+      "expected": [
+        "needs-review",
+        2,
+        true
+      ],
+      "observed": [
+        "needs-review",
+        2,
+        true
+      ],
+      "status": "PASS"
+    },
+    {
+      "assertion": "Keeping the unresolved revision is rejected",
+      "expected": 422,
+      "observed": 422,
+      "status": "PASS"
+    },
+    {
+      "assertion": "Old source version and evidence identity preserved",
+      "expected": true,
+      "observed": true,
+      "status": "PASS"
+    },
+    {
+      "assertion": "Logout invalidates both local sessions",
+      "expected": [
+        0,
+        0
+      ],
+      "observed": [
+        0,
+        0
+      ],
+      "status": "PASS"
+    },
+    {
+      "assertion": "Signed-out app read denied",
+      "expected": 401,
+      "observed": 401,
+      "status": "PASS"
+    },
+    {
+      "assertion": "Fresh app instance and re-login recover exact saved records and events",
+      "expected": [
+        true,
+        true
+      ],
+      "observed": [
+        true,
+        true
+      ],
+      "status": "PASS"
+    },
+    {
+      "assertion": "Client explicitly reset before delayed real snapshot is delivered",
+      "expected": {
+        "aborted": true,
+        "callbackApplied": false,
+        "outcome": "CIRCUIT_STALE"
+      },
+      "observed": {
+        "callbackApplied": false,
+        "outcome": "CIRCUIT_STALE",
+        "aborted": true
+      },
+      "status": "PASS"
+    },
+    {
+      "assertion": "A cleared sources while B retained both",
+      "expected": [
+        0,
+        2
+      ],
+      "observed": [
+        0,
+        2
+      ],
+      "status": "PASS"
+    },
+    {
+      "assertion": "Circuit reset intentionally retained both owners' saved events",
+      "expected": [
+        true,
+        [
+          2,
+          2
+        ]
+      ],
+      "observed": [
+        true,
+        [
+          2,
+          2
+        ]
+      ],
+      "status": "PASS"
+    },
+    {
+      "assertion": "B export, visible items and event IDs unchanged across A reset",
+      "expected": true,
+      "observed": true,
+      "status": "PASS"
+    },
+    {
+      "assertion": "Cleanup revokes re-opened sessions",
+      "expected": [
+        0,
+        0
+      ],
+      "observed": [
+        0,
+        0
+      ],
+      "status": "PASS"
+    }
+  ],
+  "localSchemaPragmaUserVersion": 4,
+  "status": "PASS"
+}
