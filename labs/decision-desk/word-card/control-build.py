@@ -7,6 +7,8 @@ files = sorted([
     'control-contract.mjs','control-runner.mjs','control-tape.mjs','control-room.mjs','control.css',
     'content.mjs','engine.mjs','reader.mjs','histories.mjs','journal.mjs','index.html','card.css',
     'instructor.html','instructor.css','../core.mjs','../kernel.mjs','../source-anchor.mjs',
+    '../chapter/index.html','../chapter/reader.mjs','../chapter/chapter.css','../chapter/edition.mjs',
+    '../chapter/evidence.mjs','../reading-help/book-model.mjs',
     '../reading-help/lookup.mjs','../reading-help/ui.mjs','../reading-help/index.html',
 ])
 assets = {name: sha256((root / name).read_bytes()).hexdigest() for name in files}

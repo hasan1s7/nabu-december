@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shared reading · Nabu</title><link rel="stylesheet" href="./chapter.css">
+<header><a href="../word-card/instructor.html?view=control">Nabu / Decision Desk</a><button id="shelf">Shared shelf</button></header>
+<main><p id="notice" role="status"></p>
+<section id="home"><h1>Read a chapter together</h1><p>Bring something you want to read. Leave your cofounder a note on the line that caught your eye.</p>
+<form id="import"><label>Chapter title <input id="title" maxlength="180" required></label>
+<label>Chapter language <select id="language"></select></label>
+<label>Chapter text <textarea id="text" dir="auto" rows="6" maxlength="90000" required></textarea></label>
+<label>Or open a text file or PDF <input id="file" type="file" accept=".txt,.pdf,text/plain,application/pdf"></label>
+<small>The draft stays in this tab. Reloading before you share discards it.</small>
+<button class="primary">Start reading</button></form>
+<h2>Shared notes</h2><div id="notes"></div><button hidden id="more">Older notes</button></section>
+<section id="reading" hidden><p id="edition"></p><h1 id="book-title" dir="auto"></h1>
+<section hidden id="received"><h2>Reader’s note</h2><p id="credit"></p><blockquote id="observation" dir="auto"></blockquote>
+<button id="to-anchor">Go to marked words</button><button id="to-support" hidden>Go to supporting line</button></section>
+<nav aria-label="Chapter pages"><button id="prev">Previous</button><span id="page"></span><button id="next">Next</button></nav>
+<article id="passage" aria-label="Chapter text"></article>
+<section id="detail" hidden><button id="back">Return to the line</button><h2 id="selection" dir="auto"></h2>
+<p id="local-line" dir="auto"></p><h3 id="status"></h3><div id="candidates"></div>
+<details><summary>Why these lines?</summary><p id="trace"></p></details>
+<form id="compose"><label>Supporting line (optional) <input id="support" type="number" min="1" step="1" placeholder="Line number"></label>
+<label>Your note <textarea id="note" dir="auto" maxlength="1500" rows="3" required></textarea></label>
+<label>Note language <select id="note-language"></select></label>
+<p id="audience"></p><button class="primary" id="share">Share chapter and note</button></form></section></section></main>
+<script type="module" src="./reader.mjs"></script></html>
