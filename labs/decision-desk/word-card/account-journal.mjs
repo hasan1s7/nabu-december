@@ -19,6 +19,13 @@ const byExercise = new Map(exercises.map(e => [e.id,e]));
 const byEdition = new Map(documents.map(d => [JSON.stringify([d.id,d.edition]),d]));
 const object = v => typeof v === 'object' && v !== null && !Array.isArray(v);
 function keysOnly(v,keys) { return object(v) && Object.keys(v).every(key => keys.includes(key)); }
+// The review service retains the authenticated identity in its private audit row.
+// The learner needs a distinct reviewer for this decision only. Apply the same
+// projection when reading older journals that still contain the account ID.
+function learnerReceipt(event) {
+  return event.kind==='review' ? {...event,reviewerId:'reviewer-for:'+event.id} : event;
+}
+const parseReceipt=value=>learnerReceipt(JSON.parse(value));
 function stable(value) {
   if (Array.isArray(value)) return value.map(stable);
   if (object(value)) return Object.fromEntries(Object.keys(value).sort().map(key => [key,stable(value[key])]));
@@ -91,7 +98,7 @@ export function openJournal(file) {
     CREATE TABLE IF NOT EXISTS aligned_events (cursor INTEGER PRIMARY KEY AUTOINCREMENT, owner TEXT NOT NULL REFERENCES aligned_accounts(id),
       id TEXT NOT NULL, action_hash TEXT NOT NULL, event TEXT NOT NULL, UNIQUE(owner,id));
     CREATE INDEX IF NOT EXISTS aligned_stream ON aligned_events(owner,cursor);`);
-  const eventsFor=id=>db.prepare('SELECT event FROM aligned_events WHERE owner=? ORDER BY cursor').all(id).map(r=>JSON.parse(r.event));
+  const eventsFor=id=>db.prepare('SELECT event FROM aligned_events WHERE owner=? ORDER BY cursor').all(id).map(r=>parseReceipt(r.event));
   function transaction(fn) {
     db.exec('BEGIN IMMEDIATE');
     try { const result=fn(); db.exec('COMMIT'); return result; }
@@ -131,7 +138,7 @@ export function openJournal(file) {
         const previous=db.prepare('SELECT action_hash,event,cursor FROM aligned_events WHERE owner=? AND id=?').get(owner,a.id);
         if (previous) {
           requireValue(previous.action_hash===digest,409,'Event ID already belongs to a different observation.');
-          receipts.push(JSON.parse(previous.event));cursor=Math.max(cursor,previous.cursor);continue;
+          receipts.push(parseReceipt(previous.event));cursor=Math.max(cursor,previous.cursor);continue;
         }
         const event=verifiedAction(a,owner,history,now);
         const r=db.prepare('INSERT INTO aligned_events(owner,id,action_hash,event) VALUES(?,?,?,?)').run(owner,a.id,digest,JSON.stringify(event));
@@ -144,19 +151,20 @@ export function openJournal(file) {
     requireValue(Number.isSafeInteger(after) && after>=0,400,'Invalid cursor.');
     const results=db.prepare('SELECT cursor,event FROM aligned_events WHERE owner=? AND cursor>? ORDER BY cursor LIMIT 101').all(owner,after);
     const page=results.slice(0,100);
-    return {learnerId:owner,events:page.map(r=>JSON.parse(r.event)),cursor:page.at(-1)?.cursor??after,more:results.length>100};
+    return {learnerId:owner,events:page.map(r=>parseReceipt(r.event)),cursor:page.at(-1)?.cursor??after,more:results.length>100};
   }
   function appendReview(accountId,event) {
     requireValue(event?.kind==='review' && event.learnerId===accountId && event.schema===evidence.EVENT_SCHEMA &&
       event.stream==='learner' && event.synthetic===false && typeof event.id==='string',422,'Invalid independent review receipt.');
-    const serialized=JSON.stringify(event),digest=hash(JSON.stringify(stable(event)));
+    const digest=hash(JSON.stringify(stable(event)));
     const existing=db.prepare('SELECT action_hash FROM aligned_events WHERE owner=? AND id=?').get(accountId,event.id);
     if (existing) { requireValue(existing.action_hash===digest,409,'Review identity conflict.'); return; }
     let verified;
     try { verified=evidence.createReviewedRecordingEvent(event,eventsFor(accountId)); }
     catch { throw new JournalError(422,'The reviewed recording or rubric could not be verified.'); }
     requireValue(isDeepStrictEqual(event,verified),422,'The review receipt differs from the original recording contract.');
-    db.prepare('INSERT INTO aligned_events(owner,id,action_hash,event) VALUES(?,?,?,?)').run(accountId,event.id,digest,serialized);
+    db.prepare('INSERT INTO aligned_events(owner,id,action_hash,event) VALUES(?,?,?,?)')
+      .run(accountId,event.id,digest,JSON.stringify(learnerReceipt(verified)));
   }
   return {db,eventsFor,appendReview,create,login,logout,session,write,read,close:()=>db.close()};
 }

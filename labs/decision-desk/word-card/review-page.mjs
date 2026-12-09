@@ -1,8 +1,36 @@
 import {reviewApi} from './review-client.mjs';
+import {readerReturnUrl} from './review-route.mjs';
+import {DEVICE_CHANGE} from './journal-sync.mjs';
 const byId=id=>document.getElementById(id);
 const work=byId('workspace'), status=byId('status');
 const query=new URLSearchParams(location.search);
-let audioUrl;
+const returnUrl=readerReturnUrl(query);
+if(returnUrl)byId('return-to-reader').href=returnUrl;
+let audioUrl, displayedAccount;
+function clearPrivateView(){
+  work.replaceChildren();
+  if(audioUrl){URL.revokeObjectURL(audioUrl);audioUrl=null;}
+  status.textContent='Checking this account…';
+}
+async function checkAccount(){
+  if(document.hidden || !displayedAccount)return;
+  try{
+    const response=await fetch('/api/aligned/session',{credentials:'same-origin',cache:'no-store'});
+    if(!response.ok || (await response.json()).learnerId!==displayedAccount){
+      clearPrivateView();location.reload();return;
+    }
+    work.hidden=false;
+  }catch{
+    work.hidden=true;status.textContent='Reconnect to verify this account and reopen its follow-up.';
+  }
+}
+window.addEventListener('storage',event=>{
+  if(event.key===DEVICE_CHANGE){clearPrivateView();location.reload();}
+});
+window.addEventListener('pagehide',clearPrivateView);
+window.addEventListener('pageshow',event=>{if(event.persisted){clearPrivateView();location.reload();}});
+window.addEventListener('focus',checkAccount);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)work.hidden=true;else checkAccount();});
 function el(tag,text) {const node=document.createElement(tag);if(text!=null)node.textContent=text;return node;}
 function label(parent,title,input){const l=el('label',title);l.append(input);parent.append(l);return input;}
 function select(parent,title,items){const node=el('select');for(const [key,value] of items)node.add(new Option(value,key));return label(parent,title,node);}
@@ -29,7 +57,7 @@ function itemDescription(parent,item) {
 function linguistic(parent,state) {
   const choices=state.items.map(item=>[item.id,item.label]);
   if(!choices.length)return;
-  const id=select(parent,'Exercise to inspect',choices);
+  const id=select(parent,'Item to inspect',choices);
   if(state.requestedItem)id.value=state.requestedItem;
   const pane=el('div');
   button(parent,'Open blind item',async()=>{
@@ -75,7 +103,13 @@ function voice(parent,state){
     const vote=select(workspace,'Spoken response',[['','Choose a judgment'],['match','Meets the rubric'],['mismatch','Misses a criterion'],['unresolved','Cannot resolve']]);
     const reason=label(workspace,'What did you hear?',el('textarea'));
     const check=consent(workspace,'I can assess this language and listened to this recording independently.');
-    let played=false;audio.addEventListener('ended',()=>{played=true;});
+    let played=false;
+    audio.addEventListener('ended',()=>{
+      const ranges=audio.played;
+      let heard=0;
+      for(let i=0;i<ranges.length;i++)heard+=ranges.end(i)-ranges.start(i);
+      played=Number.isFinite(audio.duration) && audio.duration>0 && heard>=audio.duration*.95;
+    });
     button(workspace,'Record speaking judgment',async()=>{
       if(!played)throw Error('Listen to the complete recording first.');
       await reviewApi('voice/submit',{id:row.id,verdict:vote.value,rationale:reason.value,independent:check.checked});
@@ -122,6 +156,7 @@ async function refresh(message=''){
   const state=await reviewApi('state'+(query.has('exercise')?'?exercise='+encodeURIComponent(query.get('exercise')):''));
   if(audioUrl){URL.revokeObjectURL(audioUrl);audioUrl=null;}
   work.replaceChildren();status.textContent=message||'Paired account · '+state.learnerId;
+  displayedAccount=state.learnerId;work.hidden=document.hidden;
   participant(state);
   if(state.reviewer){
     const review=section('Blind language review');linguistic(review,state);

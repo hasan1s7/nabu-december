@@ -1,4 +1,5 @@
 """Build only the reviewed frontend assets for the isolated founder preview."""
+import base64
 import json
 import sys
 import re
@@ -10,7 +11,13 @@ paths={ (card/path).resolve() for path in manifest['assets'] }
 paths.update(card/x for x in ('control-build.json','instructor.mjs'))
 paths.update(desk/'motif'/x for x in ('scenes.mjs','retrieve.mjs','score.mjs','audition.json'))
 mime={'.mjs':'text/javascript','.html':'text/html','.css':'text/css','.json':'application/json'}
-assets={'/'+p.relative_to(desk).as_posix():[mime[p.suffix]+'; charset=utf-8',p.read_text()] for p in sorted(paths)}
+assets = {}
+for path in sorted(paths):
+    name = '/' + path.relative_to(desk).as_posix()
+    if path.suffix == '.mp3':
+        assets[name] = ['audio/mpeg', base64.b64encode(path.read_bytes()).decode('ascii'), 'base64']
+    else:
+        assets[name] = [mime[path.suffix] + '; charset=utf-8', path.read_text()]
 # Reuse the reader's offline PDF.js bundle and its complete upstream license.
 book=(desk/'reading-help/Nabu-Reading-Help.html').read_text()
 license=re.search(r'<!-- (PDF.js by Mozilla.*?)-->',book,re.S).group(1)

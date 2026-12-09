@@ -119,6 +119,13 @@ details p{margin:0 0 1rem;color:var(--muted)}
 .calendar-entry span{color:var(--muted);font-size:.82rem}
 .practice-help{align-items:center;margin:.8rem 0}
 .practice-help details{flex:1;min-width:11rem}
+#history-sync form{display:grid;gap:.6rem;margin-top:1rem}
+#history-sync output{overflow-wrap:anywhere;font-family:monospace;user-select:all}
+.sim-media{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem .75rem;margin:.75rem 0}
+.sim-media p{flex-basis:100%;margin:0}
+.sim-media small{color:var(--muted)}
+.sim-response{min-inline-size:0}
+.sim-response audio[controls]{max-inline-size:100%}
 .sim-response button,.sim-response input{margin:.2rem}
 .sim-feedback{font-size:.94rem}
 .sim-feedback:not(:empty){border-inline-start:3px solid var(--green);padding-inline-start:.75rem;margin:1.2rem 0}

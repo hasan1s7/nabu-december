@@ -18,14 +18,44 @@ function status() {
   return n;
 }
 
-export function listeningControl(host, audio, {onPlayed, onTranscript, onReplay}) {
+async function sha256(buffer) {
+  const bytes = new Uint8Array(await crypto.subtle.digest('SHA-256',buffer));
+  return Array.from(bytes,b => b.toString(16).padStart(2,'0')).join('');
+}
+
+export function listeningControl(host, audio, {onStart, onPlayed, onTranscript, onReplay}) {
   const message = status();
   const player = node('audio');
   player.preload = 'none';
   player.setAttribute('aria-label', 'Listening stimulus');
-  player.src = new URL(audio.src, import.meta.url).href;
-  let closed = false, invalid = false, started = false, completed = 0;
+  const sourceURL = new URL(audio.src,import.meta.url);
+  const controller = new AbortController();
+  let verifiedURL;
+  let closed = false, frozen = false, invalid = false, started = false, completed = 0;
+  // Resolve and verify the exact bytes before enabling the native play gesture.
+  // A cached or replaced file of the same duration is a different stimulus.
+  async function prepare() {
+    play.disabled = true;
+    message.textContent = 'Loading audio…';
+    try {
+      const response = await fetch(sourceURL,{signal:controller.signal,cache:'reload'});
+      if (!response.ok) throw Error('Audio unavailable.');
+      const blob = await response.blob();
+      if (await sha256(await blob.arrayBuffer()) !== audio.sha256) throw Error('The recording differs from this edition.');
+      if (closed) return;
+      verifiedURL = URL.createObjectURL(blob);
+      player.src = verifiedURL;
+      play.textContent = 'Play audio';
+      message.textContent = 'Audio ready.';
+    } catch (error) {
+      if (closed) return;
+      play.textContent = 'Retry audio';
+      message.textContent = error.message === 'The recording differs from this edition.' ? error.message :
+        'Audio could not be verified. Retry on HTTPS or localhost, or return to the passage.';
+    } finally { if (!closed) play.disabled = false; }
+  }
   const play = button('Play audio', async () => {
+    if (audio.sha256 && !verifiedURL) { await prepare(); return; }
     if (!player.paused) { player.pause(); return; }
     try {
       if (player.ended) { started = false; invalid = false; player.load(); }
@@ -36,7 +66,11 @@ export function listeningControl(host, audio, {onPlayed, onTranscript, onReplay}
   });
   play.classList.add('play-stimulus');
   player.onplaying = () => {
-    if (!started && completed) onReplay();
+    if (closed || frozen) return;
+    if (!started) {
+      onStart({assetId:audio.id});
+      if (completed) onReplay();
+    }
     started = true;
     play.textContent = 'Pause audio';
     message.textContent = 'Playing the listening prompt.';
@@ -49,7 +83,7 @@ export function listeningControl(host, audio, {onPlayed, onTranscript, onReplay}
     if (started && (player.playbackRate !== 1 || player.muted || player.volume === 0)) invalid = true;
   };
   player.onended = () => {
-    if (closed) return;
+    if (closed || frozen) return;
     const ranges = player.played;
     const durationMs = Math.round(player.duration * 1000);
     const playedMs = ranges.length === 1 ? Math.round((ranges.end(0) - ranges.start(0)) * 1000) : 0;
@@ -81,9 +115,19 @@ export function listeningControl(host, audio, {onPlayed, onTranscript, onReplay}
   });
   const source = node('small',audio.voice);
   host.append(player,play,source,message,reveal,transcript);
+  if (audio.sha256) prepare();
+  else player.src = sourceURL.href;
   return {
-    disable() { play.disabled = reveal.disabled = true; player.pause(); },
-    dispose() { closed = true; player.onplaying = player.onpause = player.onended = player.onerror = null; player.pause(); player.removeAttribute('src'); player.load(); }
+    disable() { frozen = true; play.disabled = reveal.disabled = true; player.pause(); },
+    dispose() {
+      closed = true;
+      controller.abort();
+      player.onplaying = player.onpause = player.onended = player.onerror = null;
+      player.pause();
+      player.removeAttribute('src');
+      player.load();
+      if (verifiedURL) URL.revokeObjectURL(verifiedURL);
+    }
   };
 }
 
@@ -145,7 +189,13 @@ export function recordingControl(host, onSubmit) {
         if (size <= maxBytes) chunks.push(e.data);
         else { failed = true; chunks = []; stop(); }
       };
-      active.onerror = () => { failed = true; stop(); finishRecorder(); };
+      active.onerror = () => {
+        failed = true;
+        stop();
+        stopTracks(stream);
+        // A recorder error is followed by dataavailable/stop. Only that stop
+        // may unlock a new take, so a late callback cannot stop its microphone.
+      };
       active.onstop = () => {
         finishRecorder();
         if (closed || frozen) return;
@@ -186,11 +236,10 @@ export function recordingControl(host, onSubmit) {
     if (!blob || closed || frozen || pending) return;
     pending = true; record.disabled = submit.disabled = true;
     try {
-      const bytes = new Uint8Array(await crypto.subtle.digest('SHA-256',await blob.arrayBuffer()));
+      const digest = await sha256(await blob.arrayBuffer());
       if (closed || frozen) return;
-      const sha256 = Array.from(bytes,b => b.toString(16).padStart(2,'0')).join('');
-      const id = 'sha256:' + sha256;
-      await onSubmit(blob,{id,sha256,mimeType:blob.type,bytes:blob.size,durationMs});
+      const id = 'sha256:' + digest;
+      await onSubmit(blob,{id,sha256:digest,mimeType:blob.type,bytes:blob.size,durationMs});
       note.textContent = 'Recording submitted as your answer.';
     } catch {
       if (!closed) {

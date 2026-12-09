@@ -1,6 +1,7 @@
 import { makePin, restorePin, resolveTap, segmentsFor, toScalarOffset } from './alignment.mjs';
 import { languageRows, resolveLanguage, alignmentGraph } from './alignment-packs/index.mjs';
 import {connectJournal} from './journal-sync.mjs';
+import {reviewPosition,reviewUrl} from './review-route.mjs';
 import { dueQueue, selectExercises, exerciseJournalWarning } from './aligned-exercises.mjs';
 import { action, element, MOVE_LABELS, dueDescription, presentExercise, simulatorReplay } from './aligned-simulator-ui.mjs';
 
@@ -100,8 +101,38 @@ export async function mountAlignedReader(params) {
   let goal = Object.hasOwn(goals,requestedGoal) ? requestedGoal : 'reading';
   let position, currentPin, relation, relationsAtTap, session, responseLanguage = '';
   const reviewSkill = params.get('skill'), reviewModality = params.get('modality');
-  let practiceSkill = reviewSkill || '';
-  let practiceModality = reviewModality || (['listening','speaking'].includes(goal) ? goal : '');
+  const skills = ['recognition','recall','production'], modalities = ['reading','listening','writing','speaking'];
+  let explicitSkill = goal === 'review' ? null : reviewSkill;
+  let explicitModality = goal === 'review' ? null : reviewModality;
+  let useGoalDimension = Object.hasOwn(goals,requestedGoal), lastPosition;
+  function dimensions() {
+    return {
+      skill:(goal === 'review' && reviewSkill) || (explicitSkill ?? (useGoalDimension && skills.includes(goal) ? goal : '')),
+      modality:(goal === 'review' && reviewModality) || (explicitModality ?? (useGoalDimension && modalities.includes(goal) ? goal : ''))
+    };
+  }
+  function reviewLink(exercise,link = element('a','Review and follow-up')) {
+    if (!doc || synthetic || !learnerId.startsWith('account:')) return null;
+    const destination = () => reviewUrl(doc,{help,exerciseId:exercise?.id,position:position ?? lastPosition});
+    link.href = destination();
+    link.onclick = async event => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      try {
+        // Follow-up eligibility reads committed answers on the paired account.
+        await journal.flush();
+        location.assign(destination());
+      } catch {
+        const message = element('span','Practice is waiting to sync. Reconnect, then open Review again.','aligned-meta');
+        message.setAttribute('role','status');
+        if (!link.nextElementSibling?.classList.contains('review-sync-error')) {
+          message.classList.add('review-sync-error');
+          link.after(message);
+        }
+      }
+    };
+    return link;
+  }
   const sourcePieces = new Map();
 
   function route(fields) {
@@ -133,8 +164,7 @@ export async function mountAlignedReader(params) {
     return selectExercises({exercises:row.exercises,contextId:doc.id,edition:doc.edition, targetIds,
       sourceLanguage:doc.lang, events:historyRows(), learnerId, goal,
       mediaCapabilities:{canRecord:Boolean(navigator.mediaDevices?.getUserMedia && globalThis.MediaRecorder),canPlay:typeof Audio === 'function'},
-      skill:goal === 'review' ? reviewSkill || practiceSkill : practiceSkill || undefined,
-      modality:goal === 'review' ? reviewModality || practiceModality : practiceModality || undefined,
+      ...dimensions(),
       responseLanguage:responseLanguage || undefined, stream});
   }
   function readingLines() { return doc.lines.filter(l => l.kind !== 'grammar'); }
@@ -208,6 +238,8 @@ export async function mountAlignedReader(params) {
       $('load-status').focus();
       return;
     }
+    lastPosition = saved;
+    reviewLink(null,$('reader-review-link'));
     const back = params.get('back');
     if (back) {
       try {
@@ -233,7 +265,7 @@ export async function mountAlignedReader(params) {
     $('card').close();
     $('practice').showModal();
     session = presentExercise($('exercise'), {exercise,learnerId,anchor:{...currentPin,contextId:doc.id},
-      selection:current, origin, synthetic, read:journal.read, record:journal.record, headingElement:$('practice-heading'), onReturn:finish, onUpdate:calendar,
+      selection:current, origin, synthetic, read:journal.read, record:journal.record, headingElement:$('practice-heading'), onReturn:finish, onUpdate:calendar, reviewLink,
       helpControl:notify => {
         const wrap = element('div',null,'practice-help');
         const details = element('details');
@@ -270,8 +302,9 @@ export async function mountAlignedReader(params) {
     goalSelect.value = goal;
     goalSelect.onchange = () => {
       goal = goalSelect.value;
-      if (['reading','listening','writing','speaking'].includes(goal)) practiceModality = goal;
-      if (['recognition','recall','production'].includes(goal)) practiceSkill = goal;
+      useGoalDimension = true;
+      if (modalities.includes(goal)) explicitModality = null;
+      if (skills.includes(goal)) explicitSkill = null;
       renderCard();
     };
     prefs.append(labelFor('Goal',goalSelect));
@@ -289,10 +322,9 @@ export async function mountAlignedReader(params) {
       select.onchange = () => {onSelect(select.value);renderCard();};
       prefs.append(labelFor(name === 'skill' ? 'Skill' : 'Modality',select));
     }
-    dimensionFilter('skill',['recognition','recall','production'],(goal === 'review' && reviewSkill) || practiceSkill,
-      value => {practiceSkill = value;}, goal === 'review' && reviewSkill);
-    dimensionFilter('modality',['reading','listening','writing','speaking'],(goal === 'review' && reviewModality) || practiceModality,
-      value => {practiceModality = value;}, goal === 'review' && reviewModality);
+    const {skill,modality} = dimensions();
+    dimensionFilter('skill',skills,skill,value => {explicitSkill = value;},goal === 'review' && reviewSkill);
+    dimensionFilter('modality',modalities,modality,value => {explicitModality = value;},goal === 'review' && reviewModality);
     const responses = [...new Set(related.map(e => e.responseLanguage))];
     const rs = element('select');
     rs.append(option('','All authored languages'),...responses.map(id => option(id,langName(id))));
@@ -396,7 +428,7 @@ export async function mountAlignedReader(params) {
     record('offer',currentPin,{relation:relation.id,policy:ranking.policy,observedThrough:ranking.observedThrough,
       recommended:ranking.next?.id ?? null,moves:[...actions.querySelectorAll('button')].map(b =>
         ({exerciseId:b.dataset.exercise ?? null,label:b.textContent,disabled:b.disabled,reason:b.title})),
-      why:ranking.why,alternative:ranking.alternative,goal,skill:practiceSkill,modality:practiceModality,responseLanguage:responseLanguage || null});
+      why:ranking.why,alternative:ranking.alternative,goal,...dimensions(),responseLanguage:responseLanguage || null});
     const saved = historyRows().some(e => e.kind === 'save' && e.anchor.occurrenceId === currentPin.occurrenceId &&
       e.shown.relation === relation.id && e.anchor.edition === doc.edition);
     $('save').hidden = false;
@@ -454,6 +486,8 @@ export async function mountAlignedReader(params) {
       'This language has no authored aligned passage here. You can read your own text.');
     return;
   }
+  const reviewEntry = $('reader-review-link');
+  if (reviewLink(null,reviewEntry)) reviewEntry.hidden = false;
   $('load-status').hidden = true;
   $('passage-note').textContent = 'Tap an underlined piece in any line to inspect its meaning.';
   const capture = (line,s,node) => {
@@ -487,6 +521,15 @@ export async function mountAlignedReader(params) {
     if (id === 'practice') session?.close(); else finish();
   });
   calendar();
+  if (params.has('resume')) {
+    const saved = reviewPosition(doc,params.get('resume'));
+    const node = saved && sourcePieces.get(pinKey(saved.pin.lineId,saved.pin.anchor.start));
+    if (!node) { status('The saved position could not be verified in this edition.'); return; }
+    lastPosition = saved;
+    node.focus({preventScroll:true});
+    window.scrollTo({left:saved.x,top:saved.y,behavior:'instant'});
+    return;
+  }
   if (params.has('relation')) {
     const linked = doc.relations.find(r => r.id === params.get('relation'));
     const piece = linked?.pieces.find(p => doc.lines.some(l => l.id === p.line && l.kind === 'source') && p.role === 'meaning')

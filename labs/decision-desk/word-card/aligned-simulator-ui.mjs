@@ -59,7 +59,7 @@ function visibleText(node, language) {
 // attempt. Feedback, later hints and revisions cannot replace the learner’s first answer.
 export function presentExercise(container, {
   exercise, learnerId, anchor, selection, origin = 'card', synthetic = false,
-  onReturn = () => {}, onUpdate = () => {}, headingElement, helpControl, record, read,
+  onReturn = () => {}, onUpdate = () => {}, headingElement, helpControl, reviewLink, record, read,
   returnLabel = 'Keep reading'
 }) {
   const stream = synthetic ? 'replay' : 'learner';
@@ -96,6 +96,7 @@ export function presentExercise(container, {
   if (exercise.audio) {
     responseHost.disabled = true;
     listening = listeningControl(mediaHost,exercise.audio,{
+      onStart:shown => send('playback-start',{attemptId,shown}),
       onPlayed:shown => { send('playback',{attemptId,shown}); responseHost.disabled = false; },
       onTranscript:text => send('hint',{attemptId,shown:{text,kind:'transcript',language:exercise.audio.language}}),
       onReplay:() => send('hint',{attemptId,shown:{kind:'audio replay',assetId:exercise.audio.id}})
@@ -167,6 +168,8 @@ export function presentExercise(container, {
           learnerId,recording,answerId:receipt.id,synthetic});
       }).catch(() => { if (!closed) review.textContent = 'Reviewer sharing is unavailable. You can download your take.'; });
     }
+    const link = reviewLink?.(exercise);
+    if (link) feedback.append(link);
     back.textContent = returnLabel;
     back.className = 'primary';
     revise.hidden = false;

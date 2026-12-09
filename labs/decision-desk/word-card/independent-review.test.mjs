@@ -63,6 +63,19 @@ test('held-out reading measures one first answer after the 48-hour server gate; 
       const result=f.request(owner,'trial/submit',{id:ticket.id,answer:item.options[h.answer],assistance:language==='ru'?'used':'none',priorExposure:'unseen'});
       assert.equal(result.status,200);assert.equal(result.body.correct,true);
       assert.equal(result.body.countsAsUnaided,!['ru','ar'].includes(language));
+      if(language==='fr'){
+        assert.equal(result.body.eligibleForRetentionComparison,true);
+        f.eventsFor(owner).push({kind:'show',exercise:e,id:'offline',at:ticket.due-200},
+          {kind:'answer',attemptId:'offline',id:'offline-answer',at:ticket.due-100});
+        const afterSync=()=>f.request(owner,'state').body.trials[0].outcome;
+        assert.equal(afterSync().eligibleForRetentionComparison,false);
+        assert.equal(afterSync().extraPracticeAnswers,1);assert.equal(afterSync().countsAsUnaided,true);
+        f.eventsFor(owner).push({kind:'help',at:ticket.due+1});
+        assert.equal(afterSync().countsAsUnaided,true);
+        f.eventsFor(owner).push({kind:'hint',at:ticket.due});
+        assert.equal(afterSync().countsAsUnaided,false);
+        assert.equal(afterSync().firstAnswer,result.body.firstAnswer);
+      }
       assert.equal(f.request(owner,'trial/submit',{id:ticket.id,answer:'I’m not sure',assistance:'none',priorExposure:'unseen'}).status,409);
       assert.equal(f.request(owner,'trial/withdraw',{id:ticket.id}).status,200);
       assert.equal(f.request(owner,'trial/enroll',{language,consent:true}).status,409);
@@ -90,6 +103,7 @@ test('voice review verifies consent, original audio, distinct reviewer, first an
     assert.equal(f.request(learner,'voice',{...packet,answerId:'revision'}).status,409);
     const stored=f.request(learner,'voice',packet);assert.equal(stored.status,200);
     const id=stored.body.id;assert.equal(f.request(learner,'voice/open',{id}).status,404);
+    assert.equal(f.request(reviewer,'voice/submit',{id,verdict:'match',rationale:'simulation fixture',independent:true}).status,409);
     const opened=f.request(reviewer,'voice/open',{id}).body;assert.equal(opened.data,packet.data);assert.equal(opened.owner,undefined);
     f.at(2500);const judged=f.request(reviewer,'voice/submit',{id,verdict:'match',rationale:'simulation fixture',independent:true});
     assert.equal(judged.status,200);

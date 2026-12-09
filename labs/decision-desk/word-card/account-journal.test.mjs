@@ -5,9 +5,10 @@ import {mkdtemp,rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {createJournalServer} from './journal-server.mjs';
+import {openJournal} from './account-journal.mjs';
 import {makePin} from './alignment.mjs';
 import {documents,exercises} from './alignment-packs/index.mjs';
-import {dueQueue} from './aligned-exercises.mjs';
+import {createReviewedRecordingEvent,dueQueue} from './aligned-exercises.mjs';
 
 test('two account sessions share a persisted verified stream; retries and conflicting actions stay atomic',async()=>{
   const dir=await mkdtemp(join(tmpdir(),'nabu-account-')), database=join(dir,'journal.sqlite');
@@ -66,4 +67,35 @@ test('two account sessions share a persisted verified stream; retries and confli
     assert.equal((await call('GET','session',undefined,deviceA.token)).data.learnerId,null);
     assert.equal((await call('GET','session',undefined,deviceB.token)).data.learnerId,learnerId);
   } finally {if(server?.listening)await stop();await rm(dir,{recursive:true,force:true});}
+});
+
+test('verified speaking credit conceals the reviewer account in new and historical learner receipts',()=>{
+  const journal=openJournal(':memory:');
+  try {
+    const now=Date.now();
+    const {learnerId}=journal.create(now), reviewerId=journal.create(now).learnerId;
+    const exercise=exercises.find(e=>e.id==='voice/fr/pool');
+    const doc=documents.find(d=>d.id==='fr/negation');
+    const anchor={...makePin(doc,'source',doc.lines[0].text.indexOf('ne ')),contextId:doc.id};
+    const sha256='e'.repeat(64);
+    const show={id:'speak',kind:'show',at:now-1000,exerciseId:exercise.id,stimulusVersion:exercise.stimulusVersion,anchor};
+    const answer={id:'spoken',kind:'answer',at:now-100,attemptId:show.id,anchor,response:'sha256:'+sha256,
+      shown:{recording:{sha256,mimeType:'audio/wav',bytes:100,durationMs:500}}};
+    journal.write(learnerId,[show,answer],now);
+    const {id:rubricId,version:rubricVersion}=exercise.answer.rubric;
+    const receipt=createReviewedRecordingEvent({learnerId,reviewerId,attemptId:show.id,answerId:answer.id,
+      rubricId,rubricVersion,verdict:'match',sha256,at:now},journal.eventsFor(learnerId));
+    journal.appendReview(learnerId,receipt);
+    const stored=journal.db.prepare('SELECT event FROM aligned_events WHERE owner=? AND id=?').get(learnerId,receipt.id);
+    assert.ok(!stored.event.includes(reviewerId));
+    for (const historical of [false,true]) {
+      if (historical) journal.db.prepare('UPDATE aligned_events SET event=? WHERE owner=? AND id=?')
+        .run(JSON.stringify(receipt),learnerId,receipt.id);
+      const records=journal.read(learnerId,0).events;
+      assert.equal(records.at(-1).id,receipt.id);
+      assert.ok(!JSON.stringify(records).includes(reviewerId));
+      assert.ok(!JSON.stringify(journal.eventsFor(learnerId)).includes(reviewerId));
+      assert.equal(dueQueue(records,learnerId,now)[0].independentCount,1);
+    }
+  } finally { journal.close(); }
 });

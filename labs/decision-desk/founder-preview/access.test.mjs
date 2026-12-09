@@ -56,3 +56,19 @@ test('the example link preserves the exact scene and explanation language throug
   {method:'POST',body:new URLSearchParams({password:'test-only',form_token:token,return_to:path})}),env,assets,101);
  assert.equal(response.status,303);assert.equal(response.headers.get('location'),path);
 });
+
+test('signed-in preview serves encoded media with byte ranges', async () => {
+  const media = {'/clip.mp3':['audio/mpeg', btoa('ABCD'), 'base64']};
+  const token = await tokenFor(owner);
+  const grant = await serve(post(owner, token, {}), env, media, 100);
+  const headers = {...owner, cookie:grant.headers.get('set-cookie').split(';')[0]};
+  const play = (more, method='GET') => serve(req('/clip.mp3', {...headers, ...more}, {method}), env, media, 101);
+  assert.equal(await (await play({})).text(), 'ABCD');
+  const probe = await play({Range:'bytes=0-1'});
+  assert.equal(probe.status, 206);
+  assert.equal(probe.headers.get('Content-Range'), 'bytes 0-1/4');
+  assert.equal(await probe.text(), 'AB');
+  assert.equal(await (await play({Range:'bytes=-1'})).text(), 'D');
+  assert.equal((await play({Range:'bytes=4-'})).status, 416);
+  assert.equal((await play({}, 'HEAD')).headers.get('Content-Length'), '4');
+});

@@ -9,7 +9,7 @@ const RECENT_HELP = 15 * 60_000;
 const SKILLS = ['recognition', 'recall', 'production'];
 const MODALITIES = ['reading', 'listening', 'writing', 'speaking'];
 const readingKinds = ['view', 'open', 'help', 'save', 'offer'];
-const attemptKinds = ['show', 'playback', 'hint', 'answer', 'revision', 'feedback', 'skip'];
+const attemptKinds = ['show', 'playback-start', 'playback', 'hint', 'answer', 'revision', 'feedback', 'skip'];
 const text = value => typeof value === 'string' && value.trim().length > 0;
 const copy = value => JSON.parse(JSON.stringify(value));
 const dimension = d => JSON.stringify([d.targetId, d.skill, d.modality]);
@@ -101,13 +101,14 @@ function revealMatches(exercise, contextId, edition) {
 }
 
 function seenContext(rows, exercise) {
-  const played = new Set(rows.filter(e => e.kind === 'playback').map(e => e.attemptId));
+  const heardOrRead = new Set(rows.filter(e => ['playback-start','playback'].includes(e.kind) ||
+    e.kind === 'hint' && e.shown.kind === 'transcript').map(e => e.attemptId));
   const stimulus = exercise.audio?.transcript ?? exercise.stimulus;
   return rows.filter(e => {
     if (e.anchor.sourceLanguage !== exercise.sourceLanguage) return false;
     if (e.kind === 'show') {
       const previous = e.exercise;
-      if (previous.audio && !played.has(e.id)) return false;
+      if (previous.audio && !heardOrRead.has(e.id)) return false;
       return previous.contextId === exercise.contextId ||
         previous.audio && previous.audio.id === exercise.audio?.id ||
         (previous.audio?.transcript ?? previous.stimulus) === stimulus;
@@ -214,9 +215,14 @@ export function createExerciseEvent(input, events = []) {
   const hints = attempt.filter(e => e.kind === 'hint');
   event.hintTimes = hints.map(e => e.at);
   event.firstAnswerId = first?.id ?? null;
+  if (kind === 'playback-start') {
+    check(!response && !first && !skipped && start.exercise.audio && shown.assetId === start.exercise.audio.id,
+      'Playback must begin on the pinned audio asset before the answer.');
+    return event;
+  }
   if (kind === 'playback') {
     const asset = start.exercise.audio;
-    const last = attempt.filter(e => e.kind === 'playback').at(-1);
+    const last = attempt.filter(e => ['playback-start','playback'].includes(e.kind)).at(-1);
     const tolerance = asset && Math.max(150,asset.durationMs * .05);
     check(!response && !first && !skipped && asset && shown.assetId === asset.id && shown.completed === true &&
       shown.playbackRate === 1 && Number.isFinite(shown.durationMs) && Number.isFinite(shown.playedMs) &&
@@ -251,8 +257,11 @@ export function createExerciseEvent(input, events = []) {
   event.firstAnswerId = first?.id ?? id;
   event.firstResponse = first?.response ?? response;
   const exposed = recentlyExposed(rows, start.exercise, at, [...start.exercise.answer.accepted,response]);
-  const assisted = playbacks.length > 1 || hints.length > 0 || attempt.some(e => e.kind === 'feedback') || exposed.length > 0;
-  event.helpReceiptIds = [...new Set([...playbacks.slice(1),...hints,...exposed,...attempt.filter(e => e.kind === 'feedback')].map(e => e.id))];
+  const repeatedStarts = attempt.filter(e => e.kind === 'playback-start').slice(1);
+  const assisted = playbacks.length > 1 || repeatedStarts.length > 0 || hints.length > 0 ||
+    attempt.some(e => e.kind === 'feedback') || exposed.length > 0;
+  event.helpReceiptIds = [...new Set([...playbacks.slice(1),...repeatedStarts,...hints,...exposed,
+    ...attempt.filter(e => e.kind === 'feedback')].map(e => e.id))];
   event.assisted = assisted;
   event.grade = grade(start.exercise, response, assisted);
   event.status = first ? 'revised' : event.grade;
@@ -378,6 +387,11 @@ export function dueQueue(events, learnerId, now = Date.now(), stream = 'learner'
         if (!due.has(key)) due.set(key, {...d, sourceLanguage:e.sourceLanguage, dueAt:event.at, independentCount:0,
           streak:0, lastEventId:event.id, lastContextId:null, lastFormat:null, responseLanguage:null, stimulusLanguage:null,
           reason:'An independent check is due; no independent response recorded yet.'});
+        const row = due.get(key);
+        if (e.supports.length && row.responseLanguage === null) {
+          row.responseLanguage = e.responseLanguage;
+          row.stimulusLanguage = e.stimulusLanguage;
+        }
       }
       continue;
     }
@@ -393,7 +407,7 @@ export function dueQueue(events, learnerId, now = Date.now(), stream = 'learner'
     for (let j=index+1; j<history.length && history[j].at === event.at && history[j].sequence === event.sequence; j++)
       simultaneous.push(history[j]);
     if (simultaneous.some(other => other.attemptId === event.attemptId &&
-      ['answer','skip','hint','feedback','playback'].includes(other.kind))) continue;
+      ['answer','skip','hint','feedback','playback','playback-start'].includes(other.kind))) continue;
     let observed;
     try {
       observed = createExerciseEvent({kind:'answer', learnerId, stream, anchor:event.anchor, id:event.id,

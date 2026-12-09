@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 from queue import Empty, Queue
 import subprocess
+import sys
 from threading import Thread
 import webbrowser
 
@@ -13,16 +14,31 @@ import webbrowser
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--browser", help="Browser executable to launch instead of the default browser")
-    parser.add_argument("--control-room", action="store_true")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--control-room", action="store_true")
+    mode.add_argument("--aligned", action="store_true", help="Exercise four handheld reader round trips and the legacy Desk")
+    mode.add_argument("--media", action="store_true",
+                      help="Exercise authored audio and a mock microphone in native WebKitGTK (Linux, DISPLAY required)")
     args = parser.parse_args()
+    if args.media and args.browser:
+        parser.error("--media uses its own isolated browser with a simulated microphone")
     result = Queue(maxsize=1)
     desk = Path(__file__).resolve().parents[1]
+    tests = desk.parents[1] / "tests"
+    browser_fixture = "aligned-media-browser.mjs" if args.media else "aligned-reader-browser.mjs" if args.aligned else None
+    module = "/__fixture.mjs" if browser_fixture else "/word-card/control-acceptance.mjs" if args.control_room else "/word-card/acceptance.mjs"
 
     class Handler(SimpleHTTPRequestHandler):
         def log_message(self, *args):
             pass
 
         def do_GET(self):
+            if browser_fixture and self.path == "/__fixture.mjs":
+                self.send_response(200)
+                self.send_header("Content-Type", "application/javascript; charset=utf-8")
+                self.end_headers()
+                self.wfile.write((tests / browser_fixture).read_bytes())
+                return
             if self.path != "/__acceptance":
                 return super().do_GET()
             self.send_response(200)
@@ -32,7 +48,7 @@ def main():
               <style>iframe{width:390px;height:740px;border:1px solid #999}</style>
               <h1>Word card acceptance</h1><pre id="report">Running...</pre>
               <iframe id="app" title="Synthetic reader"></iframe>
-              <script type="module" src="/word-card/acceptance.mjs"></script>""".replace(b"/word-card/acceptance.mjs", b"/word-card/control-acceptance.mjs" if args.control_room else b"/word-card/acceptance.mjs"))
+              <script type="module" src="/word-card/acceptance.mjs"></script>""".replace(b"/word-card/acceptance.mjs", module.encode()))
 
         def do_POST(self):
             if self.path != "/__result":
@@ -53,7 +69,9 @@ def main():
         print(f"Opening {url}", flush=True)
         browser = None
         try:
-            if args.browser:
+            if args.media:
+                browser = subprocess.Popen([sys.executable, str(tests / "mock-media-webkit.py"), url])
+            elif args.browser:
                 browser = subprocess.Popen([args.browser, url])
             elif not webbrowser.open(url):
                 print("Open the URL above in a browser on this machine.", flush=True)

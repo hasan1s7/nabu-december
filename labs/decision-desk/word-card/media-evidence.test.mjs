@@ -71,6 +71,23 @@ test('replaying a listening stimulus or opening a transcript supplies assisted e
   }
 });
 
+test('abandoned playback and a transcript opened before playback each consume the fresh context',() => {
+  for (const kind of ['hint','playback-start']) {
+    const first=listening('first'), other=listening('second');
+    const {write,rows}=journal(first);
+    write(kind,500,{shown:kind==='hint' ? {kind:'transcript',text:first.audio.transcript} : {assetId:first.audio.id}});
+    write('skip',1000);
+    const filter={learnerId,now:now+1001,targetIds:[targetId],goal:'review',events:rows,exercises:[first,other]};
+    assert.equal(selectExercises(filter).next.id,other.id);
+    assert.equal(selectExercises({...filter,exercises:[{...other,responseLanguage:'fr'}]}).next,null);
+  }
+  const {write}=journal(listening('first'));
+  write('playback-start',100,{shown:{assetId:'first'}});
+  write('playback-start',600,{shown:{assetId:'first'}});
+  write('playback',2600,{shown:playback});
+  assert.equal(write('answer',2700,{response:'Closed'}).independent,false);
+});
+
 test('spoken submission is unscored until the independently reviewed first audio matches its frozen rubric',() => {
   const ex=speaking('speak');
   const {write,rows}=journal(ex);

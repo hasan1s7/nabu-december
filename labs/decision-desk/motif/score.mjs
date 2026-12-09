@@ -276,11 +276,6 @@ $('share-example').onclick=async()=>{
  catch{const link=e('a','Link to this passage');link.href=u.href;$('shared').replaceChildren(link);}
 };
 passageChoices(initial.id);
-const report=await (await fetch('../motif/audition.json')).json();
-const table=e('table');for(const fields of [['Method','Correct / 11','Cited / 11','Uncertain / 4'],...report.rows.map(r=>[r.spec,r.correct,r.supported,r.abstain])]){
- const tr=e('tr');for(const f of fields)tr.append(e('td',f));table.append(tr);}
-$('bench').append(table,e('p','Recorded results from authored fixtures.'));
-
 const simulatorPanel = $('aligned-simulator');
 simulatorPanel.addEventListener('toggle', async () => {
  if (!simulatorPanel.open || landscape) return;
@@ -294,3 +289,9 @@ simulatorPanel.addEventListener('toggle', async () => {
   console.error(error);
  }
 });
+
+
+const report=await (await fetch('../motif/audition.json')).json();
+const table=e('table');for(const fields of [['Method','Correct / 11','Cited / 11','Uncertain / 4'],...report.rows.map(r=>[r.spec,r.correct,r.supported,r.abstain])]){
+ const tr=e('tr');for(const f of fields)tr.append(e('td',f));table.append(tr);}
+$('bench').append(table,e('p','Recorded results from authored fixtures.'));

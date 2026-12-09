@@ -10,6 +10,7 @@ import ar from './ar.mjs';
 import {archived} from './archive.mjs';
 import {historicalArabic} from './historical-ar.mjs';
 import {motif} from './motif.mjs';
+import {oral} from './oral.mjs';
 import {keyrooms} from './keyroom.mjs';
 import {wordCardPack} from './word-card.mjs';
 
@@ -20,7 +21,7 @@ function freeze(value) {
   }
   return value;
 }
-const packs = [fr,zh,ru,ar,{documents:historicalArabic,exercises:[]},wordCardPack,archived,motif,keyrooms];
+const packs = [fr,zh,ru,ar,{documents:historicalArabic,exercises:[]},wordCardPack,archived,motif,keyrooms,oral];
 export const documents = Object.freeze(packs.flatMap(p=>p.documents).map(prepareAlignment));
 export const alignmentGraph = buildAlignmentGraph(documents);
 export const exercises = freeze(validateExerciseBank(packs.flatMap(p=>p.exercises),

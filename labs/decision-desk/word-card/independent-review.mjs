@@ -1,8 +1,7 @@
 // Only the authenticated sync server imports this module. Server time controls
-// eligibility. The reviewer's account and other raters' decisions stay hidden
-// from participants and other reviewers.
+// eligibility. Blind tasks omit learner identity and prior judgments.
 import {randomUUID,createHash} from 'node:crypto';
-import {documents,exercises} from './alignment-packs/index.mjs';
+import {documents,exercises,alignmentGraph} from './alignment-packs/index.mjs';
 import * as policy from './aligned-exercises.mjs';
 import {holdouts,studyVersion,delayMs} from '../../decision-desk-private/review-holdouts.mjs';
 
@@ -48,6 +47,9 @@ function migrate(db) {
       exercise TEXT NOT NULL, sha TEXT NOT NULL, mime TEXT NOT NULL, audio BLOB,
       consent INTEGER NOT NULL, reviewed INTEGER, reviewer TEXT, verdict TEXT, rationale TEXT,
       UNIQUE(owner,answer));
+    CREATE TABLE IF NOT EXISTS aligned_voice_opens (
+      id TEXT NOT NULL, reviewer TEXT NOT NULL, sha TEXT NOT NULL, opened INTEGER NOT NULL,
+      PRIMARY KEY(id,reviewer));
     CREATE TABLE IF NOT EXISTS aligned_outcomes (
       id TEXT PRIMARY KEY, owner TEXT NOT NULL, language TEXT NOT NULL, version TEXT NOT NULL,
       consent INTEGER NOT NULL, due INTEGER NOT NULL, practice TEXT NOT NULL, opened INTEGER,
@@ -143,7 +145,12 @@ function voiceReview(ctx,path) {
   const events=ctx.eventsFor(row.owner),show=events.find(e=>e.kind==='show' && e.id===row.attempt);
   requireThat(show?.exercise?.answer?.rubric,409,'The original rubric is unavailable.');
   const rubric=show.exercise.answer.rubric;
-  if(path==='voice/open') return {id:row.id,item:visibleItem(show.exercise),rubric,mime:row.mime,data:Buffer.from(row.audio).toString('base64')};
+  if(path==='voice/open') {
+    db.prepare('INSERT OR IGNORE INTO aligned_voice_opens(id,reviewer,sha,opened) VALUES(?,?,?,?)').run(row.id,learnerId,row.sha,now);
+    return {id:row.id,item:visibleItem(show.exercise),rubric,mime:row.mime,data:Buffer.from(row.audio).toString('base64')};
+  }
+  requireThat(db.prepare('SELECT 1 FROM aligned_voice_opens WHERE id=? AND reviewer=? AND sha=?').get(row.id,learnerId,row.sha),
+    409,'Open this recording before submitting its independent review.');
   requireThat(b.independent===true && ['match','mismatch','unresolved'].includes(b.verdict) && blurb(b.rationale),
     400,'Confirm independent review and supply a judgment and reason.');
   return transaction(db,()=>{
@@ -162,6 +169,27 @@ function practiceSummary(events,target) {
     independent:finished.filter(([,a])=>a.independent).length,
     responseIntervalMs:finished.reduce((sum,[s,a])=>sum+Math.max(0,a.at-s.at),0),
     answerIds:finished.map(([,a])=>a.id)};
+}
+// First reports and server times are immutable. Attribution is a projection:
+// an offline device can sync intervening practice or help after submission.
+function outcomeAtSync(row,evidence,events) {
+  const target=holdouts[row.language].target;
+  const shows=new Map(events.filter(e=>e.kind==='show').map(e=>[e.id,e]));
+  const knownAnswers=new Set(JSON.parse(row.practice).answerIds);
+  const learningKinds=['help','hint','feedback','view','open','show','playback-start','playback','answer','revision'];
+  const interval=events.filter(e=>e.at>=row.consent && e.at<=evidence.submitted && learningKinds.includes(e.kind));
+  const targeted=interval.filter(event=>{
+    const exercise=event.exercise??shows.get(event.attemptId)?.exercise, pin=event.anchor;
+    return exercise?.targetIds?.includes(target) || event.shown?.targetIds?.includes(target) ||
+      pin?.relationIds?.some(id=>alignmentGraph.targetsFor(pin.sourceId,id,pin.edition).some(t=>t.id===target));
+  });
+  const extra=targeted.filter(e=>e.kind==='answer' && !knownAnswers.has(e.id)).length;
+  const used=interval.some(e=>e.at>=row.opened);
+  const eligible=evidence.fresh && evidence.selfReportedAid==='none' && !used;
+  const windowEnd=row.due+24*3600000;
+  const inWindow=row.opened<=windowEnd && evidence.submitted<=windowEnd;
+  return {...evidence,extraPracticeAnswers:extra,interveningTargetEvents:targeted.length,observedInAppActivity:used,
+    countsAsUnaided:eligible,inside48to72HourWindow:inWindow,eligibleForRetentionComparison:eligible && inWindow && targeted.length===0};
 }
 function delayedTrial(ctx,path) {
   const {db,learnerId,body:b,now}=ctx;
@@ -195,20 +223,13 @@ function delayedTrial(ctx,path) {
   }
   requireThat(row.opened!=null && [...h.options,'I’m not sure'].includes(b.answer) && ['none','used','unsure'].includes(b.assistance) && ['unseen','seen','unsure'].includes(b.priorExposure),
     400,'Open the check and record the first response and any outside help.');
-  const events=ctx.events(),practice=JSON.parse(row.practice),current=practiceSummary(events,h.target);
-  const extra=current.answerIds.filter(id=>!practice.answerIds.includes(id)).length;
-  const used=events.some(e=> e.at>=row.opened && e.at<=now && ['help','hint','feedback','view','open','show'].includes(e.kind));
   const fresh=row.response_status==='first-presentation' && b.priorExposure==='unseen';
-  const eligible=fresh && b.assistance==='none' && !used;
-  const inWindow=row.opened<=row.due+24*3600000;
   const evidence={version:studyVersion,opened:row.opened,delayHours:(row.opened-row.consent)/3600000,
-    correct:b.answer===h.options[h.answer],extraPracticeAnswers:extra,observedInAppActivity:used,
-    selfReportedAid:b.assistance,priorExposure:b.priorExposure,fresh,countsAsUnaided:eligible,
-    inside48to72HourWindow:inWindow,eligibleForRetentionComparison:eligible && inWindow && extra===0,
+    correct:b.answer===h.options[h.answer],selfReportedAid:b.assistance,priorExposure:b.priorExposure,fresh,
     firstAnswer:b.answer,submitted:now};
   db.prepare('UPDATE aligned_outcomes SET submitted=?,answer=?,assistance=?,response_status=? WHERE id=? AND submitted IS NULL')
     .run(now,b.answer,b.assistance,JSON.stringify(evidence),row.id);
-  return evidence;
+  return outcomeAtSync(row,evidence,ctx.events());
 }
 function summary(ctx) {
   const {db,learnerId}=ctx;
@@ -216,14 +237,16 @@ function summary(ctx) {
   const trials=db.prepare('SELECT id,language,version,consent,due,opened,submitted,practice,response_status FROM aligned_outcomes WHERE owner=? ORDER BY consent').all(learnerId).map(row=>{
     const {response_status,practice,...fields}=row;
     const {answerIds,...practiceSummary}=JSON.parse(practice);
-    return {...fields,practice:practiceSummary,outcome:row.submitted==null?null:JSON.parse(response_status)};
+    return {...fields,practice:practiceSummary,outcome:row.submitted==null?null:outcomeAtSync(row,JSON.parse(response_status),ctx.events())};
   });
   const clips=db.prepare('SELECT id,exercise,consent,reviewed,verdict,audio IS NOT NULL AS retained FROM aligned_voice_reviews WHERE owner=?').all(learnerId);
   const pending=reviewer?db.prepare('SELECT id,exercise FROM aligned_voice_reviews WHERE owner!=? AND reviewed IS NULL AND audio IS NOT NULL ORDER BY consent').all(learnerId):[];
   return {reviewer,learnerId,trials,clips,pending,studyLanguages:Object.keys(holdouts),
     requestedItem:reviewer?(exerciseRefs.get(ctx.url.searchParams.get('exercise'))??null):null,
     items:reviewer?[...subjects.values()].map((s,i)=>({id:s.ref,label:s.language+' · '+s.type+' '+(i+1)})):[],
-    myAssessments:reviewer?db.prepare('SELECT exercise AS subject,revision,submitted,assessed,verdict,comparison FROM aligned_item_reviews WHERE reviewer=? AND assessed IS NOT NULL').all(learnerId):[]};
+    myAssessments:reviewer?db.prepare(`SELECT exercise AS subject, revision, opened, submitted,
+      response AS independentResponse, disposition AS blindVerdict, rationale, assessed, verdict, comparison
+      FROM aligned_item_reviews WHERE reviewer=? AND assessed IS NOT NULL ORDER BY assessed`).all(learnerId):[]};
 }
 export function reviewRequest(ctx) {
   const path=ctx.url.pathname.slice('/api/review/'.length);

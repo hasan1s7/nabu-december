@@ -16,7 +16,7 @@ const doc = {
     line('grammar','grammar','en','The two negative markers surround the finite verb.'),
     line('grammar-fr','grammar','fr','Les deux marques de négation encadrent le verbe conjugué.')
   ],
-  targets: [target(negation,'construction','form/grammar','Written ne … pas negation'),
+  targets: [target(negation,'construction','form/grammar','Standard ne … pas negation'),
     target(drink,'term','word/sense','boire · drink'), target(coffee,'term','word/sense','café · coffee'),
     target(paul,'term','word/sense','Paul')],
   relations: []

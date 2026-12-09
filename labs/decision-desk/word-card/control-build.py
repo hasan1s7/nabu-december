@@ -7,7 +7,7 @@ files = sorted([
     'control-contract.mjs','control-runner.mjs','control-tape.mjs','control-room.mjs','control.css',
     'content.mjs','engine.mjs','reader.mjs','histories.mjs','journal.mjs','index.html','card.css',
     'alignment.mjs','aligned-reader-ui.mjs','aligned-exercises.mjs','aligned-simulator-ui.mjs','simulator-response.mjs',
-    'journal-sync.mjs','simulator-media.mjs','review.html','review.css','review-page.mjs','review-client.mjs',
+    'journal-sync.mjs','simulator-media.mjs','review.html','review.css','review-page.mjs','review-client.mjs','review-route.mjs',
     *(p.relative_to(root).as_posix() for p in (root/'audio').glob('*.mp3')),
     '../motif/exercise-landscape.mjs','../packs.json',
     *(p.relative_to(root).as_posix() for p in (root/'alignment-packs').glob('*.mjs')),

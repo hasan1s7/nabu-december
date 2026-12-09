@@ -71,5 +71,19 @@ export async function serve(req,env,assets,now=Math.floor(Date.now()/1000)){
  if(!await valid(req,env,id,now))return req.method==='HEAD'?response(null,200,'text/html; charset=utf-8'):loginForm(env,id,now,200,'',back);
  if(url.pathname==='/')return response(null,302,'text/plain',{Location:deskHome});
  if(!Object.hasOwn(assets,url.pathname))return response('Unknown preview asset.',404);
- const [mime,body]=assets[url.pathname];return response(req.method==='HEAD'?null:body,200,mime);
+ const [mime,body,encoding]=assets[url.pathname];
+ if(encoding!=='base64')return response(req.method==='HEAD'?null:body,200,mime);
+ const bytes=Uint8Array.from(atob(body),char=>char.charCodeAt(0));
+ const size=bytes.length;
+ const headers={'Accept-Ranges':'bytes','Content-Length':String(size)};
+ const range=req.headers.get('Range');
+ if(!range || req.method==='HEAD')return response(req.method==='HEAD'?null:bytes,200,mime,headers);
+ const match=/^bytes=(\d*)-(\d*)$/.exec(range);
+ if(!match || (!match[1] && !match[2]))return response(null,416,mime,{'Content-Range':'bytes */'+size});
+ const first=match[1] ? Number(match[1]) : Math.max(0,size-Number(match[2]));
+ const last=match[1] && match[2] ? Math.min(size-1,Number(match[2])) : size-1;
+ if(first>=size || last<first)return response(null,416,mime,{'Content-Range':'bytes */'+size});
+ headers['Content-Length']=String(last-first+1);
+ headers['Content-Range']='bytes '+first+'-'+last+'/'+size;
+ return response(bytes.subarray(first,last+1),206,mime,headers);
 }
