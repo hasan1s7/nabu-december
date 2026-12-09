@@ -48,6 +48,7 @@ export function validateExercise(exercise) {
     check(e.demands.some(d => d.modality === 'speaking'), 'Spoken response needs a declared speaking demand.');
   }
   else if (e.answer.status === 'authored') check(e.answer.accepted.length, 'An authored response needs an explicit accepted answer.');
+  check(e.answer.method !== 'human-rubric' || e.format === 'recording', 'The speech rubric requires a recorded response.');
   const listening = e.demands.some(d => d.modality === 'listening');
   if (listening || e.audio) {
     const a = e.audio;
@@ -242,7 +243,8 @@ export function createExerciseEvent(input, events = []) {
     const media = shown.recording;
     check(media && typeof media.sha256 === 'string' && /^[a-f0-9]{64}$/.test(media.sha256) &&
       response === 'sha256:' + media.sha256 && text(media.mimeType) && /^audio\/[a-zA-Z0-9.+-]+(?:;.*)?$/.test(media.mimeType) &&
-      Number.isSafeInteger(media.bytes) && media.bytes > 0 && Number.isFinite(media.durationMs) && media.durationMs > 0,
+      Number.isSafeInteger(media.bytes) && media.bytes > 0 && media.bytes <= 4 * 1024 * 1024 &&
+      Number.isFinite(media.durationMs) && media.durationMs > 0 && media.durationMs <= 35_000,
       'A spoken submission requires the exact recording digest, media type, byte count and duration.');
   }
   event.response = response;
@@ -279,6 +281,7 @@ export function createReviewedRecordingEvent(input, events) {
   const {learnerId, reviewerId, attemptId, answerId, sha256, rubricId, rubricVersion, verdict,
     id = globalThis.crypto.randomUUID(), at = Date.now(), stream = 'learner'} = input;
   check(stream === 'learner' && text(id) && Number.isFinite(at) && text(reviewerId) && text(learnerId) &&
+    text(attemptId) && text(answerId) && typeof sha256 === 'string' && /^[a-f0-9]{64}$/.test(sha256) &&
     reviewerId !== learnerId && ['match','mismatch','unresolved'].includes(verdict),
     'An independent reviewer and an explicit human decision are required.');
   const rows = timeline(events,learnerId,at,stream);
@@ -311,7 +314,8 @@ export function readExerciseEvents(learnerId) {
       if (!key.startsWith(prefix)) continue;
       try {
         const event = JSON.parse(localStorage.getItem(key));
-        if (event && event.learnerId === learnerId && key === prefix + encodeURIComponent(event.id)) events.set(event.id, event);
+        // Independent reviews enter through the authenticated account journal.
+        if (event && event.kind !== 'review' && event.learnerId === learnerId && key === prefix + encodeURIComponent(event.id)) events.set(event.id, event);
       } catch { storageNotice = 'A stored exercise observation could not be read.'; }
     }
   } catch { storageNotice = 'Exercise history is available in this tab only.'; }
@@ -389,7 +393,7 @@ export function dueQueue(events, learnerId, now = Date.now(), stream = 'learner'
     for (let j=index+1; j<history.length && history[j].at === event.at && history[j].sequence === event.sequence; j++)
       simultaneous.push(history[j]);
     if (simultaneous.some(other => other.attemptId === event.attemptId &&
-      ['answer','skip','hint','feedback'].includes(other.kind))) continue;
+      ['answer','skip','hint','feedback','playback'].includes(other.kind))) continue;
     let observed;
     try {
       observed = createExerciseEvent({kind:'answer', learnerId, stream, anchor:event.anchor, id:event.id,

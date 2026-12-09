@@ -1,6 +1,7 @@
 import { makePin, restorePin, resolveTap, segmentsFor, toScalarOffset } from './alignment.mjs';
 import { languageRows, resolveLanguage, alignmentGraph } from './alignment-packs/index.mjs';
-import { dueQueue, readExerciseEvents, recordExerciseEvent, selectExercises, exerciseJournalWarning } from './aligned-exercises.mjs';
+import {connectJournal} from './journal-sync.mjs';
+import { dueQueue, selectExercises, exerciseJournalWarning } from './aligned-exercises.mjs';
 import { action, element, MOVE_LABELS, dueDescription, presentExercise, simulatorReplay } from './aligned-simulator-ui.mjs';
 
 const $ = id => document.getElementById(id);
@@ -77,24 +78,30 @@ function lineBlock(doc, line, relation, activate, onUnavailable, capture) {
   return block;
 }
 
-export function mountAlignedReader(params) {
+export async function mountAlignedReader(params) {
   const row = resolveLanguage(params.get('aligned'));
   const requested = params.get('occurrence');
   const edition = params.get('edition') ?? params.get('revision');
   const matching = (row?.documents ?? []).filter(d => (!requested || d.id === requested) &&
     (edition === null || String(d.edition) === edition));
   const doc = requested && matching.length !== 1 ? null : matching[0];
-  const learnerId = params.get('learner') || 'local-reader';
+  const requestedLearner = params.get('learner');
+  const localId = requestedLearner && !requestedLearner.startsWith('account:') ? requestedLearner : 'local-reader';
   const synthetic = Boolean(globalThis.nabuFounderFixture) || params.get('stream') === 'replay';
   const stream = synthetic ? 'replay' : 'learner';
-  const journal = synthetic ? simulatorReplay(learnerId) : {read:readExerciseEvents,record:recordExerciseEvent};
+  let mounted = false;
+  const {learnerId,journal} = synthetic ? {learnerId:localId,journal:simulatorReplay(localId)}
+    : await connectJournal(localId, $('history-sync'),{onPull:() => {if (mounted && doc) calendar();}});
+  mounted = true;
   const historyRows = () => journal.read(learnerId);
   let help = params.get('help') || 'en';
-  const goals = {reading:'Reading',writing:'Writing',recognition:'Recognition',recall:'Recall',production:'Production',transfer:'Transfer',review:'Due review'};
+  const goals = {reading:'Reading',listening:'Listening',writing:'Writing',speaking:'Speaking',recognition:'Recognition',recall:'Recall',production:'Production',transfer:'Transfer',review:'Due review'};
   const requestedGoal = params.get('goal') === 'friday' ? 'transfer' : params.get('goal');
   let goal = Object.hasOwn(goals,requestedGoal) ? requestedGoal : 'reading';
   let position, currentPin, relation, relationsAtTap, session, responseLanguage = '';
   const reviewSkill = params.get('skill'), reviewModality = params.get('modality');
+  let practiceSkill = reviewSkill || '';
+  let practiceModality = reviewModality || (['listening','speaking'].includes(goal) ? goal : '');
   const sourcePieces = new Map();
 
   function route(fields) {
@@ -125,7 +132,9 @@ export function mountAlignedReader(params) {
     const targetIds = targets.map(t => t.id).filter(id => !dueTarget || id === dueTarget);
     return selectExercises({exercises:row.exercises,contextId:doc.id,edition:doc.edition, targetIds,
       sourceLanguage:doc.lang, events:historyRows(), learnerId, goal,
-      skill:goal === 'review' ? reviewSkill : undefined, modality:goal === 'review' ? reviewModality : undefined,
+      mediaCapabilities:{canRecord:Boolean(navigator.mediaDevices?.getUserMedia && globalThis.MediaRecorder),canPlay:typeof Audio === 'function'},
+      skill:goal === 'review' ? reviewSkill || practiceSkill : practiceSkill || undefined,
+      modality:goal === 'review' ? reviewModality || practiceModality : practiceModality || undefined,
       responseLanguage:responseLanguage || undefined, stream});
   }
   function readingLines() { return doc.lines.filter(l => l.kind !== 'grammar'); }
@@ -224,7 +233,7 @@ export function mountAlignedReader(params) {
     $('card').close();
     $('practice').showModal();
     session = presentExercise($('exercise'), {exercise,learnerId,anchor:{...currentPin,contextId:doc.id},
-      selection:current, origin, synthetic, headingElement:$('practice-heading'), onReturn:finish, onUpdate:calendar,
+      selection:current, origin, synthetic, read:journal.read, record:journal.record, headingElement:$('practice-heading'), onReturn:finish, onUpdate:calendar,
       helpControl:notify => {
         const wrap = element('div',null,'practice-help');
         const details = element('details');
@@ -259,8 +268,31 @@ export function mountAlignedReader(params) {
     const goalSelect = element('select');
     goalSelect.append(...Object.entries(goals).map(([id,label]) => option(id,label)));
     goalSelect.value = goal;
-    goalSelect.onchange = () => { goal = goalSelect.value; renderCard(); };
+    goalSelect.onchange = () => {
+      goal = goalSelect.value;
+      if (['reading','listening','writing','speaking'].includes(goal)) practiceModality = goal;
+      if (['recognition','recall','production'].includes(goal)) practiceSkill = goal;
+      renderCard();
+    };
     prefs.append(labelFor('Goal',goalSelect));
+    function dimensionFilter(name,values,choice,onSelect,locked) {
+      const select = element('select');
+      select.append(option('','All'));
+      for (const value of values) {
+        const hasTask = related.some(e => e.demands.some(d => d[name] === value));
+        const o = option(value,value + (hasTask ? '' : ' · unavailable'));
+        o.disabled = !hasTask;
+        select.append(o);
+      }
+      select.value = choice;
+      select.disabled = Boolean(locked);
+      select.onchange = () => {onSelect(select.value);renderCard();};
+      prefs.append(labelFor(name === 'skill' ? 'Skill' : 'Modality',select));
+    }
+    dimensionFilter('skill',['recognition','recall','production'],(goal === 'review' && reviewSkill) || practiceSkill,
+      value => {practiceSkill = value;}, goal === 'review' && reviewSkill);
+    dimensionFilter('modality',['reading','listening','writing','speaking'],(goal === 'review' && reviewModality) || practiceModality,
+      value => {practiceModality = value;}, goal === 'review' && reviewModality);
     const responses = [...new Set(related.map(e => e.responseLanguage))];
     const rs = element('select');
     rs.append(option('','All authored languages'),...responses.map(id => option(id,langName(id))));
@@ -364,7 +396,7 @@ export function mountAlignedReader(params) {
     record('offer',currentPin,{relation:relation.id,policy:ranking.policy,observedThrough:ranking.observedThrough,
       recommended:ranking.next?.id ?? null,moves:[...actions.querySelectorAll('button')].map(b =>
         ({exerciseId:b.dataset.exercise ?? null,label:b.textContent,disabled:b.disabled,reason:b.title})),
-      why:ranking.why,alternative:ranking.alternative,goal,responseLanguage:responseLanguage || null});
+      why:ranking.why,alternative:ranking.alternative,goal,skill:practiceSkill,modality:practiceModality,responseLanguage:responseLanguage || null});
     const saved = historyRows().some(e => e.kind === 'save' && e.anchor.occurrenceId === currentPin.occurrenceId &&
       e.shown.relation === relation.id && e.anchor.edition === doc.edition);
     $('save').hidden = false;

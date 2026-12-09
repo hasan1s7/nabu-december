@@ -23,6 +23,22 @@
         <h1 id="title"></h1>
       </div>
       <nav id="alignment-navigation" class="alignment-navigation" aria-label="Reading choices" hidden></nav>
+      <section id="history-sync" hidden>
+        <button data-open type="button" class="quiet small">Learning history</button>
+        <a class="small" href="review.html">Review and follow-up</a>
+        <dialog aria-labelledby="sync-title"><div class="sheet">
+          <div class="sheet-line"><h2 id="sync-title">Learning history</h2><button data-close type="button" class="icon" aria-label="Close history settings">×</button></div>
+          <p data-sync-status role="status">Checking the journal service…</p>
+          <div data-guest>
+            <p>Link devices to share new practice answers and review dates. Earlier practice stays on this device. You can choose to share a recording separately for review.</p>
+            <button data-create type="button" class="primary" disabled>Create synced history</button>
+            <form><label class="answer-label">Device key<input type="password" required autocomplete="off" spellcheck="false"></label>
+              <button type="submit" disabled>Link this device</button></form>
+          </div>
+          <div data-key-note hidden><p>Keep this key private. Use it to open your history on another device.</p><output></output></div>
+          <div data-account hidden><button type="button" data-refresh>Sync now</button> <button type="button" data-signout>Sign out</button></div>
+        </div></dialog>
+      </section>
       <article id="passage" aria-labelledby="title"></article>
       <p id="passage-note" class="passage-note">Tap the underlined word to open its card.</p>
       <section id="review-calendar" aria-label="Review calendar" hidden></section>
@@ -95,7 +111,7 @@
       if (query.has('aligned')) {
         try {
           const { mountAlignedReader } = await import(new URL('./aligned-reader-ui.mjs',document.baseURI).href);
-          mountAlignedReader(query);
+          await mountAlignedReader(query);
         } catch (error) {
           document.getElementById('load-status').hidden = false;
           document.getElementById('load-status').textContent = 'The aligned passage could not be opened.';

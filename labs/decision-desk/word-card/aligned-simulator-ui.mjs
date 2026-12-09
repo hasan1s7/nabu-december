@@ -1,6 +1,7 @@
 import { createExerciseEvent, dueQueue, readExerciseEvents, recordExerciseEvent } from './aligned-exercises.mjs';
 
 import { choiceResponse, typedResponse } from './simulator-response.mjs';
+import { listeningControl, recordingControl } from './simulator-media.mjs';
 
 export const MOVE_LABELS = Object.freeze({
   reveal: 'In-context reveal', contrast: 'Focused contrast', fresh: 'Fresh check', use: 'Use it'
@@ -72,10 +73,12 @@ export function presentExercise(container, {
   else container.append(element('h2', label));
   if (synthetic) container.append(element('p', 'Rule replay · synthetic session', 'passage-note'));
 
-  container.append(visibleText(element('p', exercise.stimulus, 'stimulus'), exercise.stimulusLanguage ?? exercise.sourceLanguage));
+  const mediaHost = element('div',null,'sim-media');
+  if (exercise.audio) container.append(mediaHost);
+  else container.append(visibleText(element('p', exercise.stimulus, 'stimulus'), exercise.stimulusLanguage ?? exercise.sourceLanguage));
   const prompt = visibleText(element('p', exercise.prompt, 'sim-prompt'), exercise.promptLanguage);
   container.append(prompt);
-  const seen = {stimulus:exercise.stimulus, prompt:exercise.prompt, options:exercise.options?.slice() ?? [],
+  const seen = {stimulus:exercise.audio ? null : exercise.stimulus, ...(exercise.audio && {audioAssetId:exercise.audio.id}), prompt:exercise.prompt, options:exercise.options?.slice() ?? [],
     responseLanguage:exercise.responseLanguage, promptLanguage:exercise.promptLanguage,
     stimulusLanguage:exercise.stimulusLanguage ?? exercise.sourceLanguage, demands:exercise.demands,
     exposureKeys:exercise.discloses ?? [],
@@ -86,18 +89,31 @@ export function presentExercise(container, {
   const firstShow = send('show', {shown:seen});
   const attemptId = firstShow.id;
   if (helpControl) container.append(helpControl(shown => send('hint', {attemptId, shown})));
-  const expectsAnswer = exercise.format === 'choice' || exercise.format === 'text';
+  const expectsAnswer = exercise.format !== 'reveal';
   let answered = false, closed = false;
-  const responseHost = visibleText(element('div', null, 'sim-response'), exercise.responseLanguage);
+  const responseHost = visibleText(element(exercise.audio ? 'fieldset' : 'div', null, 'sim-response'), exercise.responseLanguage);
+  let activeResponse, listening;
+  if (exercise.audio) {
+    responseHost.disabled = true;
+    listening = listeningControl(mediaHost,exercise.audio,{
+      onPlayed:shown => { send('playback',{attemptId,shown}); responseHost.disabled = false; },
+      onTranscript:text => send('hint',{attemptId,shown:{text,kind:'transcript',language:exercise.audio.language}}),
+      onReplay:() => send('hint',{attemptId,shown:{kind:'audio replay',assetId:exercise.audio.id}})
+    });
+  }
   responseHost.setAttribute('aria-label',exercise.prompt);
   container.append(responseHost);
   const feedback = element('div', null, 'sim-feedback');
   feedback.setAttribute('role','status');
   const controls = element('div', null, 'practice-actions');
-  const close = () => {
+  const close = (recordSkip = true) => {
     if (closed) return;
     closed = true;
-    if (expectsAnswer && !answered) send('skip', {attemptId});
+    activeResponse?.dispose?.();
+    listening?.dispose();
+    window.removeEventListener('nabu:journal-signout',onSignout);
+    if (exercise.format === 'recording') container.replaceChildren();
+    if (recordSkip && expectsAnswer && !answered) send('skip', {attemptId});
     onUpdate();
     onReturn();
   };
@@ -120,14 +136,18 @@ export function presentExercise(container, {
   });
   revise.hidden = true;
   controls.append(back, revise);
-  let activeResponse;
-  function saveAnswer(response) {
+  function onSignout(event) {
+    if (event.detail?.learnerId === learnerId) close(false);
+  }
+  window.addEventListener('nabu:journal-signout',onSignout);
+  function saveAnswer(response, recording, blob) {
     if (closed || typeof response !== 'string' || !response.trim()) return;
-    const receipt = send(answered ? 'revision' : 'answer', {attemptId, response});
+    const receipt = send(answered ? 'revision' : 'answer', {attemptId, response,...(recording && {shown:{recording}})});
     answered = true;
     activeResponse.disable();
-    feedback.replaceChildren(element('strong', statusLabels[receipt.status] ?? 'Response recorded.'),
-      visibleText(element('p', 'Your response · ' + response), exercise.responseLanguage));
+    listening?.disable();
+    feedback.replaceChildren(element('strong', recording ? 'Spoken response recorded.' : statusLabels[receipt.status] ?? 'Response recorded.'));
+    if (!recording) feedback.append(visibleText(element('p', 'Your response · ' + response), exercise.responseLanguage));
     if (receipt.evidenceReason) feedback.append(element('p', receipt.evidenceReason));
     if (exercise.ambiguity) feedback.append(element('p', exercise.ambiguity));
     const due = dueQueue(rows(learnerId), learnerId, Date.now(), stream)
@@ -139,14 +159,27 @@ export function presentExercise(container, {
     send('feedback',{attemptId, shown:{text:feedback.textContent,
       exposureKeys:credited ? exercise.exposureKeys ?? [] : [],
       exposes:credited && !localOption ? [response] : []}});
+    if (recording && !synthetic && receipt.kind === 'answer') {
+      const review = element('div',null,'voice-review');
+      feedback.append(review);
+      import('./review-client.mjs').then(({mountVoiceReview}) => {
+        if (!closed && review.isConnected) mountVoiceReview(review,{blob,attemptId,exerciseId:exercise.id,
+          learnerId,recording,answerId:receipt.id,synthetic});
+      }).catch(() => { if (!closed) review.textContent = 'Reviewer sharing is unavailable. You can download your take.'; });
+    }
     back.textContent = returnLabel;
     back.className = 'primary';
     revise.hidden = false;
     onUpdate(receipt);
   }
   function mountResponse() {
+    activeResponse?.dispose?.();
     responseHost.replaceChildren();
     const opts = {options:exercise.options,language:exercise.responseLanguage};
+    if (exercise.format === 'recording') {
+      activeResponse = recordingControl(responseHost,(blob,meta) => saveAnswer(meta.id,meta,blob));
+      return activeResponse;
+    }
     activeResponse = exercise.format === 'choice'
       ? choiceResponse(responseHost,opts,saveAnswer)
       : typedResponse(responseHost,opts,saveAnswer);

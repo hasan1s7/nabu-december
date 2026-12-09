@@ -1,5 +1,5 @@
 {
-  "build": "desk-ea8cf783caf8020a",
+  "build": "desk-9c1380439af8ca8d",
   "assets": {
     "../chapter/app-capture.mjs": "2d8738f0c7139164fc9516e36534af0ad54126f8abf1eda3a30650110d7f11d5",
     "../chapter/capture-examples.mjs": "d3cc7aa9105e7f62e36e8060a3cc458e6d83030afc77032ba9ee2903979e9349",
@@ -12,7 +12,7 @@
     "../kernel.mjs": "90c9a2bf8b27085a756073fe62f1add762d9d2a56bc8c4030cdf55538b100c3a",
     "../motif/desk.css": "dd84ac2431e4df4423363934433888d3d42c574485423251fcbba5cafd368b69",
     "../motif/display.css": "0e5dd59c54ad27998204917dea024fbaf312b442f2d71a6ab016fe28bf88969f",
-    "../motif/exercise-landscape.mjs": "44009dddbb793107bd1445efed0525f647358ab7818d195ee3dbad12762f4fc3",
+    "../motif/exercise-landscape.mjs": "363f025652b2f0a4442faeba87dc303b4f4c076d45763388e0f6c28b7db6c829",
     "../motif/move-map.mjs": "07c941c53d52576ddf1f97c0f87f981308fa725df786643a0f3081f530a27281",
     "../motif/receipt-view.mjs": "8ef8da3492a2a06194922d5e68380b398da7580d02814841e596cd1d432d6b0e",
     "../motif/receipt.mjs": "e032c787ae26605bde3cde9868102e488dbf3b3ab75ae59ad72df786e15b150c",
@@ -25,9 +25,9 @@
     "../reading-help/lookup.mjs": "b26aab84b6931b3f6c49c95ceb34e511af9de03173a4c2cab4a718284558e27a",
     "../reading-help/ui.mjs": "1b6b597cd2774625e77126d73b05792d45e4494e0575e5d15c1b52dca7243d51",
     "../source-anchor.mjs": "457ed291f12f78ea9034b1cfbf89eac32aa103d86d3055229a38ea0dbdc17069",
-    "aligned-exercises.mjs": "fa48338242756c0f92532efced44685063ae72843c4bfc083dd134caacf6be8c",
-    "aligned-reader-ui.mjs": "b337b7f6d0bb975abd21b77884a2650ef6122e367423187606aa1d296ef122c8",
-    "aligned-simulator-ui.mjs": "8ff938558b87e16d0faf0d2e058879edd1e460bf8b368c4d5b05dcc739972b6b",
+    "aligned-exercises.mjs": "3a997bc1bfbc19e12724107f1b604170ec3874e3b3cd5e948e644d50ea219c2a",
+    "aligned-reader-ui.mjs": "fc7c97c2735c1c9a95f67b78e1cc5fdf503e01ec34993a3fc9a958e3f1dcd01c",
+    "aligned-simulator-ui.mjs": "4ddb6b181ae5a432b10bd9d01b79801e4167e563addfbe58db8809dd674d87a2",
     "alignment-packs/ar.mjs": "6e91ceb874e8452bae0f83c4f7bcad17ae976be411acd4bdd2827481b4039b0c",
     "alignment-packs/archive-rows.mjs": "6a32c400981cbf4e7139d479c9ee05bc763e2194520436d121a22b93bdd3e570",
     "alignment-packs/archive.mjs": "9b2e8d67481012e735f9f20e3565c6958077e468cfcc1d07e602549851d7fdb6",
@@ -50,11 +50,17 @@
     "control.css": "1f61c4b09c8e90af9d88feb57ed997bfb55afd32069adc1045baa30987b07115",
     "engine.mjs": "a79947ab3c18fe1776986d4fcf6694dc66a2d1894966dc58a6fbc73a284e6776",
     "histories.mjs": "262c2d0c4319adeef7be7cf64d2d03fb5fb64dcbb78803e1a589958bf6d19e49",
-    "index.html": "f2ba07fb6fefb30a32f4a322d86ed0b198cfd199f8d3c0060674b839834a1130",
+    "index.html": "5ad4465587956df92cd855fa10e65448d0b6b39f4c3eebd2122a457b12776c2d",
     "instructor.css": "0cab2ad02bfbad3d9d8e5d24745cbbf0ddc653df60450092b234f2f6e7ed561d",
     "instructor.html": "952172fa10e5d297798607eb1a3622e15f76fd529e0b7eba0fda456132a32c29",
+    "journal-sync.mjs": "b9db68eda5b191d53841bff172d044daa0d53c113df73b79843d88ae51c5c076",
     "journal.mjs": "1e251026d7b093965c8e1fe05821008c3e70917eb29249fc5330018cc3c93c88",
     "reader.mjs": "17f5b16a1b09327c532d04115819fb91254d7c47104543dd3d34a4be00b9c687",
+    "review-client.mjs": "cd773d7b3728133b0dc535dc13460aa7803d77152fc012dea5f73341c7ee5094",
+    "review-page.mjs": "e20d52a5bf82571c95732792bc163714238cb9d0b3d24852c97efbf79498b59b",
+    "review.css": "28262bbb6853e00946318a2d6a928e813c42dd2ecd739f239c85fc138d525fb8",
+    "review.html": "fac7b896912a238d21702936dd3dff7fba915f4b0d2151ac39ab7c83d27219cb",
+    "simulator-media.mjs": "a83eec15243e37ba5a3c91665ed79af9579fb5ac6a2d8cef750402be5b03a4d8",
     "simulator-response.mjs": "0c5d6fe742063e9b005b0f1a32312913daaf9f105974a1e8d2c300ef8161f6d8"
   }
 }

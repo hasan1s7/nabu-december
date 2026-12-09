@@ -1,0 +1,9 @@
+#workspace section{border-top:1px solid #bdcbbf;padding:1.1rem 0}
+#workspace :is(select,input,textarea,button){font:inherit}
+#workspace select{max-width:100%}
+#workspace label{display:block;margin:.7rem 0}
+#workspace :is(input:not([type=checkbox]),textarea){display:block;width:100%;max-width:44rem;padding:.5rem;box-sizing:border-box}
+#workspace :is(button,select){margin:.25rem .4rem .25rem 0}
+#workspace ul{padding-inline-start:1.4rem}
+#workspace audio{max-width:100%}
+#workspace [role=status]{min-height:1.2em}

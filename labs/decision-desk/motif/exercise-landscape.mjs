@@ -28,7 +28,7 @@ export function mountLandscape(panel, scene, explanationLanguage) {
   const family = selector(controls,'Target family',[...any,...entries(targetFamilies)]);
   const target = selector(controls,'Ability',[]);
   const goal = selector(controls,'Goal',[
-    ['reading','Understand what I read'],['writing','Write a response'],['transfer','Use it in a new context'],['review','Review what is due'],
+    ['reading','Understand what I read'],['writing','Write a response'],['listening','Understand what I hear'],['speaking','Say it aloud'],['transfer','Use it in a new context'],['review','Review what is due'],
   ]);
   const refine = element('details');
   refine.append(element('summary','Skill and modality'));
@@ -81,6 +81,7 @@ export function mountLandscape(panel, scene, explanationLanguage) {
     const selection = selectExercises({exercises:language.exercises, targetIds:[target.value],
       events:replay.read(), learnerId, sourceLanguage:doc.lang, contextId:doc.id, edition:doc.edition, goal:goal.value,
       stream:'replay',skill:skill.value || undefined,modality:modality.value || undefined,
+      mediaCapabilities:{canPlay:typeof Audio === 'function',canRecord:Boolean(navigator.mediaDevices?.getUserMedia && globalThis.MediaRecorder)},
       dueOnly:goal.value === 'review'});
     results.append(quote,back,element('p',selection.why));
     if (selection.alternative) results.append(element('small',selection.alternative));
@@ -91,7 +92,7 @@ export function mountLandscape(panel, scene, explanationLanguage) {
     for (const {exercise} of selection.eligible) {
       const count = (counts.get(exercise.move) ?? 0) + 1;
       counts.set(exercise.move,count);
-      const name = MOVE_LABELS[exercise.move] + (count > 1 ? ' · ' + count : '');
+      const name = (exercise.audio ? 'Listen · ' : exercise.format === 'recording' ? 'Speak · ' : '') + MOVE_LABELS[exercise.move] + (count > 1 ? ' · ' + count : '');
       const button = action(name + (exercise.answer.status === 'draft' ? ' · draft' : ''), () => {
         const scroll = {left:window.scrollX,top:window.scrollY,behavior:'instant'};
         document.body.append(session);
