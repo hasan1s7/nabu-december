@@ -155,6 +155,46 @@ function restoreReading() {
   position = null;
 }
 
+// Connect only an existing card whose edition, original segment and selected
+// occurrence are verified in the alignment bank. Older rehearsals stay isolated.
+async function linkAlignedCard(term) {
+  let link = $('aligned-occurrence-link');
+  if (!link) {
+    link = document.createElement('a');
+    link.id = 'aligned-occurrence-link';
+    link.className = 'practice-link';
+    $('suggestion').after(link);
+  }
+  link.hidden = true;
+  if (rehearsal) return;
+  try {
+    const [{resolveLanguage}, {wordCardAlignmentLink}] = await Promise.all([
+      import('./alignment-packs/index.mjs'), import('./alignment-packs/word-card.mjs')
+    ]);
+    const pinned = wordCardAlignmentLink(term.ref,resolveLanguage(term.lang)?.documents ?? []);
+    if (!pinned || selected !== term || !$('card').open) return;
+    link.href = './index.html?' + new URLSearchParams({...pinned,goal,help:lastLanguage});
+    link.onclick = event => {
+      if (event.button > 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const original = resolveOccurrence(term.ref);
+      if (original.status !== 'located' || !position) { event.preventDefault(); return unavailable(); }
+      const receipt = {token:crypto.randomUUID(), ref:term.ref, scalar:original.scalar, quote:original.quote,
+        line:original.source.segments.find(s => s.id === original.segmentId).text,
+        x:position.left, y:position.top, target:pinned, origin:location.href};
+      try {
+        sessionStorage.setItem('nabu.reader-return/1',JSON.stringify(receipt));
+        history.replaceState({...history.state,nabuAlignedReturn:receipt},'');
+        link.href = './index.html?' + new URLSearchParams({...pinned,goal,help:lastLanguage,back:receipt.token});
+        closeCard();
+      } catch { /* The aligned reader still has its own verified return pin. */ }
+    };
+    link.textContent = 'Explore the aligned expression';
+    link.hidden = false;
+  } catch {
+    // A separately downloaded older reader can still display its original card.
+  }
+}
+
 function openCard(term) {
   const anchor = occurrenceButtons.get(term.id);
   if (resolveOccurrence(term.ref).status !== 'located') return unavailable();
@@ -197,6 +237,7 @@ function openCard(term) {
   $('save').textContent = saved ? 'Saved' : 'Save card';
   $('save').disabled = saved;
   $('card').showModal();
+  void linkAlignedCard(term);
 }
 
 function chooseTranslation(chip, term, language) {
@@ -401,3 +442,19 @@ for (const [id, dismiss] of [['card',closeCard],['practice',closePractice]]) {
   $(id).addEventListener('cancel', event => { event.preventDefault(); dismiss(); });
 }
 renderPassage();
+function restoreNativeReturn() {
+  const saved = history.state?.nabuAlignedReturn;
+  if (!saved) return;
+  const state = {...history.state};
+  delete state.nabuAlignedReturn;
+  history.replaceState(state,'');
+  const hit = resolveOccurrence(saved.ref);
+  const node = occurrenceButtons.get(saved.ref.annotationId);
+  if (hit.status !== 'located' || !node || saved.origin !== location.href ||
+    hit.source.segments.find(s => s.id === hit.segmentId)?.text !== saved.line ||
+    hit.quote !== saved.quote || hit.scalar.some((v,i) => v !== saved.scalar[i])) return unavailable();
+  node.focus({preventScroll:true});
+  window.scrollTo({left:saved.x,top:saved.y,behavior:'instant'});
+}
+window.addEventListener('pageshow',restoreNativeReturn);
+restoreNativeReturn();

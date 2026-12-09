@@ -2,6 +2,57 @@
 
 Tap the first *aguantaremos* in **Hasta que amaine**. Its meaning in the story appears first. Close the card and keep reading from the word you tapped. The second *aguantaremos* holds a door in place. It has the same spelling and a different card.
 
+## Multilingual aligned reading
+
+Run `python3 labs/decision-desk/word-card/run.py` from the repository root and choose **Aligned reading** in the reader. The original, optional named transliteration, literal gloss and natural translation all resolve through the same edition-bound relations. Tap a marked piece. The card explains it first. Green pieces carry the reading, and dashed amber pieces supply contextual evidence. Several analyses can share a range. Tap an unmarked piece to see that its alignment is unavailable.
+
+| Start on a clean local profile | Click through the shared Simulator |
+| --- | --- |
+| [French](http://127.0.0.1:8765/word-card/?aligned=fr) | Tap **does not** in Translation. Only **ne** and **pas** light in the original. Choose **Focused contrast**, then **Show a hint**, answer and **Revise answer**. **Keep reading** restores the translation span. The first answer and hint stay on record. |
+| [Mandarin](http://127.0.0.1:8765/word-card/?aligned=zh) | Tap **yì bēi** in Transliteration. **一杯** and **a glass of** light together. Choose **Use it**, write the serving order and select **Check answer → Keep reading**. A fresh unaided accepted response schedules that written ability. |
+| [Russian](http://127.0.0.1:8765/word-card/?aligned=ru) | Tap **книги**. Inspect **ни одной** as a cue, and compare the listed case/number readings. Choose **Fresh check**, answer, then **Keep reading**. The calendar opens the same ability when due. |
+| [Arabic](http://127.0.0.1:8765/word-card/?aligned=ar) | Tap **سلمى** or **Salma**. Inspect the recipient, lender and verb. Choose **In-context reveal → Keep reading**. The review calendar still calls for an independent observation. **Focused contrast** changes the loan roles. |
+
+Changing **Help language** preserves the source and active attempt. **Response language** filters available answer contracts. A choice written in English can measure comprehension of a Russian stimulus. A written Arabic response requires a separately authored task. The five target families and twelve skill/modality combinations are represented in the contract. Present content measures reading and writing.
+
+**Entry from the existing graph and cards.** Open the [Visual Decision Desk](http://127.0.0.1:8765/word-card/instructor.html?view=score), expand **Exercise Simulator**, choose a target family and ability, and open a move. Goal, skill and modality filter the graph-backed offers. The Desk uses an isolated rehearsal stream. In the original Spanish reader, tap the **second aguantaremos → Explore the aligned expression** to inspect the door sense. Returning from the aligned card restores the native occurrence in that edition.
+
+### Coverage and provenance
+
+The registry contains 82 source editions and 123 authored activities. A reveal counts as an activity and has no scored answer. Run the commands below from the repository root to inspect the current bank. The detailed listing gives every source, edition, relation, explanation language and linked exercise ID. A relation marked **explanation only** keeps the reader available.
+
+```sh
+node labs/decision-desk/word-card/alignment-coverage.mjs
+node labs/decision-desk/word-card/alignment-coverage.mjs --relations
+```
+
+| Source language | Editions | Reveal | Contrast | Fresh | Use it | Explanation-only relations |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Arabic (includes Lebanese) | 9 | 1 | 4 | 6 | 2 | 21 |
+| Mandarin | 10 | 1 | 8 | 7 | 2 | 24 |
+| French | 5 | 1 | 3 | 7 | 2 | 10 |
+| Russian | 5 | 1 | 3 | 7 | 2 | 9 |
+| Spanish | 16 | 5 | 6 | 9 | 2 | 16 |
+| English | 5 | 0 | 2 | 4 | 0 | 8 |
+| German | 5 | 0 | 1 | 5 | 0 | 11 |
+| Italian | 5 | 0 | 1 | 5 | 0 | 6 |
+| Japanese | 5 | 0 | 2 | 4 | 0 | 9 |
+| Korean | 5 | 0 | 2 | 4 | 0 | 9 |
+| Portuguese (includes Brazilian) | 5 | 0 | 1 | 5 | 0 | 8 |
+| Turkish | 5 | 0 | 2 | 4 | 0 | 8 |
+| Hebrew, historical | 1 | 0 | 1 | 0 | 0 | 4 |
+| Swahili, historical | 1 | 0 | 1 | 0 | 0 | 3 |
+
+- **Authored examples.** The recovered Aligned Reader supplies edition-bound text, multi-piece translation groups and keyed checks. The four starter packs add explanations, contrasts and production contracts. The original word-card prompt bank, the motif scenes and the twelve Key Room packs retain their own IDs or provenance. The original Exercise Simulator’s per-item choice and typed response interactions run in both the card and Desk.
+- **Language rules.** The archived Arabic morphology lab enumerates candidates using a finite lexicon and MSA rules. The spaced example **فكلمتُ لكيهم** retains its diacritic, space, active/passive ambiguity and unresolved second word. The joined **فكلمتلكياهم** preserves the Aligned Reader’s separately authored, provisional Levantine interpretation. Each has its own provenance and edition.
+- **General analysis.** The shared engine validates declared ranges, resolves relations in either direction, traverses Nabu’s incidence graph, ranks exercises and projects reviews. A passage with missing linguistic evidence stays unresolved. Original text can be opened in the chapter reader with its existing source-bound help.
+
+### Evidence and review
+
+The immutable graph contains linguistic relationships. The separate browser-local learner journal captures rendered offers, prompts and options, source pins, help language and timing, first answers, revisions, skips and feedback. The due queue groups by source language, target, skill and modality. A date in the calendar is a scheduled observation. An unassessed reveal can make a first check due now. A first fresh unaided match schedules a check in two days, and subsequent qualifying matches double the interval up to 32 days. An independent miss schedules the next check in one day. Assisted, repeated, revised, or unreviewed responses cannot extend the interval.
+
+Eligibility checks the graph link, language, answer contract, task context and requested measurement before scoring. Ranking adds goal relevance, due urgency and observation value, subtracts recent format repetitions, and awards a bonus only for an authored combination. Due review retains the previous stimulus and response languages and rejects seen contexts. Exhaustion is visible when a finite bank runs out. The hint fork keeps the response fixed and compares what Nabu’s rule does. The shared selector also runs in Node. Optional evidence retrieval, account sync and a network service are outside this local round trip.
+
 ## Founder control room
 
 Open the Decision Desk instructor rehearsal and select **Founder control room**, or run `python3 labs/decision-desk/word-card/run.py --control-room` from this branch. The loopback launcher needs Python 3.9+ and a current browser. For the two founders to share a hosted URL, the same build needs an approved, access-controlled preview. Both can run this private branch locally and exchange a redacted trace file now.

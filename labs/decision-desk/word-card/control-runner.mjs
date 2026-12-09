@@ -57,6 +57,7 @@ export class Run{
   sessions.set(frame.contentWindow,this.fixture);
   await new Promise((res,rej)=>{const fail=setTimeout(()=>{frame.onload=null;rej(Error('Reader load timed out'));},8000);
    frame.onload=()=>{clearTimeout(fail);res();};frame.srcdoc=html;});
+  if(kind!=='weather') await frame.contentWindow.nabuReaderReady;
   if(!frame.contentDocument.querySelector(kind==='weather'?'[data-span="wind-eases"]':'#word-es-storm'))throw Error('Reader failed to open');
  }
  async advance(){

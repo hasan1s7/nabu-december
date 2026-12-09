@@ -116,6 +116,7 @@ function stopManual(){manual=false;$('next').hidden=true;$('drive').textContent=
 async function record(conf){return await new Run($('runner'),conf,build).finish();}
 function showCompare(){
  const slot=$('delta');slot.replaceChildren();
+ if (variant.config.help !== base.config.help) slot.append(el('p','Rule replay. Both branches keep the response fixed while changing hint timing.'));
  const d=lastDiff;const at=x=>x?tape.find(t=>t[0]===x.step)[1]:'no divergence';
  field(slot,'First observation',at(d.observation));field(slot,'First decision',d.decision?at(d.decision)+' · '+actionNames[d.decision.left.action]+' → '+actionNames[d.decision.right.action]:'Same next task throughout.');
  field(slot,'First display change',at(d.display));

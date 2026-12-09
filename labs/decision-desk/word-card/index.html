@@ -12,6 +12,7 @@
   <header class="mast">
     <div class="wordmark"><span class="sigil" aria-hidden="true">n</span><span>Nabu</span></div>
     <span class="section-name">Reader</span>
+    <a id="open-alignment" class="small" href="?aligned=fr">Aligned reading</a>
     <button id="open-replay" class="quiet small" type="button">Reader replay</button>
   </header>
 
@@ -21,8 +22,10 @@
         <span class="target" id="target"></span>
         <h1 id="title"></h1>
       </div>
+      <nav id="alignment-navigation" class="alignment-navigation" aria-label="Reading choices" hidden></nav>
       <article id="passage" aria-labelledby="title"></article>
-      <p class="passage-note">Tap the underlined word to open its card.</p>
+      <p id="passage-note" class="passage-note">Tap the underlined word to open its card.</p>
+      <section id="review-calendar" aria-label="Review calendar" hidden></section>
     </div>
     <p id="load-status" role="status">Opening passage…</p>
     <noscript>This reader needs JavaScript. Open the page with JavaScript enabled.</noscript>
@@ -35,6 +38,7 @@
       </div>
       <h2 id="headword"></h2>
       <div class="meaning" id="meaning"></div>
+      <div id="aligned-card" hidden></div>
       <div class="details-stack">
         <details id="built"><summary>How it’s built</summary><p id="build-text"></p></details>
         <details id="translations"><summary>Translation</summary>
@@ -84,6 +88,23 @@
     </div>
   </dialog>
   <div class="sr" id="announce" role="status" aria-live="polite"></div>
-  <script type="module" src="reader.mjs"></script>
+  <script type="module">
+    // A srcdoc founder replay also waits for the selected module to finish mounting.
+    globalThis.nabuReaderReady = (async () => {
+      const query = new URLSearchParams(globalThis.nabuFounderFixture?.params ?? location.search);
+      if (query.has('aligned')) {
+        try {
+          const { mountAlignedReader } = await import(new URL('./aligned-reader-ui.mjs',document.baseURI).href);
+          mountAlignedReader(query);
+        } catch (error) {
+          document.getElementById('load-status').hidden = false;
+          document.getElementById('load-status').textContent = 'The aligned passage could not be opened.';
+          console.error(error);
+        }
+      } else {
+        await import(new URL('./reader.mjs',document.baseURI).href);
+      }
+    })();
+  </script>
 </body>
 </html>

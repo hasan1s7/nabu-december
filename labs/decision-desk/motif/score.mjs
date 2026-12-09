@@ -14,6 +14,7 @@ $('main').innerHTML=`<div class="reader-top"><h1 id="scene-title"></h1><span id=
 <section class="skillsheet" aria-labelledby="map-title"><h2 id="map-title">What can I do with this word?</h2><p class="map-intro">Try an outlined move, or keep reading.</p><div id="all-moves"></div><div id="move-info" role="status"></div></section>
 <details class="extra" id="settings-panel"><summary>Change passage or language</summary>
 <div class="settings"><label>Read in<select id="source"></select></label><label>Passage<select id="scene"></select></label><label>Explain in<select id="help"></select></label><label>Reader’s goal<select id="intent"><option value="read">Keep reading</option><option value="practice">Practise the distinction</option></select></label></div></details>
+<details class="extra" id="aligned-simulator"><summary>Exercise Simulator</summary></details>
 <div class="example-links"><button id="share-example">Copy this example</button><span role="status" id="shared"></span></div>
 <details class="extra" id="founders"><summary>Founder notes</summary>
 <section class="rung"><div><span class="brow">This rehearsal</span><h2 id="progress-title"></h2></div><div id="progress"></div></section>
@@ -32,6 +33,7 @@ const initial=scenes.find(s=>s.id===query.get('scene'))??scenes[0];
 source.value=initial.pack;help.value=languages.includes(query.get('help'))?query.get('help'):'en';
 const build=(await (await fetch('./control-build.json')).json()).build;
 const history=[],shown=new Set();let tap=null,receipt=null,r=null,ui=null,selected=null,tapButton=null,initialY=0,opened=false,attempt=null,taskOpen=false;
+let landscape;
 const current=()=>scenes.find(s=>s.id===scene.value);
 const currentPack=()=>packs[current().pack];
 const past=()=>history.filter(x=>x.family===currentPack().family);
@@ -48,7 +50,7 @@ function jump(pin){
  const dest=pin.line==='tap'?tapButton:row;dest.focus({preventScroll:true});dest.scrollIntoView({block:'nearest'});
 }
 function render(){
- const s=current(),p=currentPack();$('shared').textContent='';$('move-info').replaceChildren();opened=false;taskOpen=false;tap=null;receipt=null;attempt=null;r=null;ui=null;selected=null;
+ const s=current(),p=currentPack();landscape?.follow(s);$('shared').textContent='';$('move-info').replaceChildren();opened=false;taskOpen=false;tap=null;receipt=null;attempt=null;r=null;ui=null;selected=null;
  $('excerpt').replaceChildren();$('clue').replaceChildren();$('scene-title').textContent=title(s);
  $('edition').textContent=names.of(s.pack)+' · ed. '+s.revision;
  $('excerpt').dir=s.pack==='ar'?'rtl':'auto';$('excerpt').lang=s.pack;
@@ -247,7 +249,7 @@ function compare(){
   const forkGoal=attempt?goal.value:'practice';
   const [left,right]=hintFork(a,forkGoal,options,seen);
   pairs=[['Without hint',resultName(left.result),left.next.label],['Hint before answer',resultName(right.result),right.next.label]];
-  why=(attempt?'Replay of this answer. ':'Synthetic practice example. ')+(a.choice===null?'A skip leaves both answers unobserved.':'The first change is hint exposure. ')+(left.next.action===right.next.action?'The next move ties.':'The next decision changes after the answer.');
+  why='Rule replay with a fixed answer. '+(attempt?'Both branches use this recorded response. ':'Both branches use the same synthetic response. ')+(a.choice===null?'A skip leaves both answers unobserved.':'The first change is hint exposure. ')+(left.next.action===right.next.action?'The next move ties.':'The next decision changes after the answer.');
   decision=left.next.action===right.next.action?'Keep both paths on the same next move.':'Preserve hint timing when deciding whether to offer the other reading.';
  }else{
   const withLink=retrieve(s),without=retrieve(s,'typed',{without:'entry'});
@@ -278,3 +280,17 @@ const report=await (await fetch('../motif/audition.json')).json();
 const table=e('table');for(const fields of [['Method','Correct / 11','Cited / 11','Uncertain / 4'],...report.rows.map(r=>[r.spec,r.correct,r.supported,r.abstain])]){
  const tr=e('tr');for(const f of fields)tr.append(e('td',f));table.append(tr);}
 $('bench').append(table,e('p','Recorded results from authored fixtures.'));
+
+const simulatorPanel = $('aligned-simulator');
+simulatorPanel.addEventListener('toggle', async () => {
+ if (!simulatorPanel.open || landscape) return;
+ try {
+  const {mountLandscape} = await import('./exercise-landscape.mjs');
+  landscape ??= mountLandscape(simulatorPanel,current(),() => help.value);
+ } catch (error) {
+  const status = e('p','The exercise bank could not be opened.');
+  status.setAttribute('role','status');
+  simulatorPanel.append(status);
+  console.error(error);
+ }
+});
