@@ -1,5 +1,5 @@
 {
-  "build": "desk-743c2e30380feec4",
+  "build": "desk-fa999c12708bf55d",
   "assets": {
     "../core.mjs": "7c0f10a31ba81cb7866ad8d35a32f8a42b98ad64804d51c24e178c9e6c66ec19",
     "../kernel.mjs": "90c9a2bf8b27085a756073fe62f1add762d9d2a56bc8c4030cdf55538b100c3a",
@@ -10,7 +10,7 @@
     "card.css": "b09365b7c067ec1dddb5f08b70271f23d16875d4f3c0f663642f14138a7c2d1a",
     "content.mjs": "1752803fac272f9cc3f2ffb50d87b5693fd775b2334f632e5e496200b76e675e",
     "control-contract.mjs": "ccc297e70d65289a14943459a948930a10a91fe1f9c6c66296c887050ec24866",
-    "control-room.mjs": "f32a1278b37728b820301aec8a9ed9462510de586049e332d91467065b235664",
+    "control-room.mjs": "afcf8fd5cd0dce727ee386762196e3d5c827b1c11a3ee2819773a3162582a43c",
     "control-runner.mjs": "5276d9d5a03ce0c06c7e7c23b726de80ff81c70fc3887b82ef52a0ddd3835211",
     "control-tape.mjs": "7a28f29a7719d63a72c0b9cbce0edf0c8178058a357072b20f645bbea686d009",
     "control.css": "1f61c4b09c8e90af9d88feb57ed997bfb55afd32069adc1045baa30987b07115",
@@ -18,7 +18,7 @@
     "histories.mjs": "262c2d0c4319adeef7be7cf64d2d03fb5fb64dcbb78803e1a589958bf6d19e49",
     "index.html": "637f9fbb3791c2a7e177644ab48492eff42c46c680a7b18172ad5488b33128ed",
     "instructor.css": "0cab2ad02bfbad3d9d8e5d24745cbbf0ddc653df60450092b234f2f6e7ed561d",
-    "instructor.html": "4a10759c5f5e50bc3c4c87e2ae94d8771ad24872fb57231197a5dfb3ca68fabe",
+    "instructor.html": "952172fa10e5d297798607eb1a3622e15f76fd529e0b7eba0fda456132a32c29",
     "journal.mjs": "1e251026d7b093965c8e1fe05821008c3e70917eb29249fc5330018cc3c93c88",
     "reader.mjs": "71825a7064e2b30bf3bad34e3f2d9767d76d9d8c5dd2e5a5b20249f03ef0da4f"
   }

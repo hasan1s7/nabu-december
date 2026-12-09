@@ -45,6 +45,16 @@ try{
  click('#drive');await wait(()=>text('#next')==='Tap aguantaremos');q('#runner').contentDocument.querySelector('#word-es-storm').click();await wait(()=>text('#next')==='Save this occurrence');
  check(q('#runner').contentDocument.querySelector('#card[open]')&&text('#inspect').includes('Wrote open'),'Interactive reader click is traced');
  check(!Object.keys(localStorage).some(k=>k.startsWith('nabu.word-card.replay.v1/')),'Founder session did not persist reader history');
+ frame.src='/word-card/instructor.html?view=score';await wait(()=>q('#excerpt button')&&q('#bench table'));
+ const word=q('#excerpt button');word.click();check(text('#clue').includes('probably there now'),'Motif opens the contextual Spanish clue');
+ const findButton=(selector,label)=>[...q(selector).querySelectorAll('button')].find(b=>b.textContent===label);
+ findButton('#clue','Keep reading').click();check(frame.contentDocument.activeElement===word,'Closing motif clue returns to the exact marked word');
+ select('#scene','el-indice');select('#help','ar');select('#intent','practice');click('#excerpt button');
+ check(text('#clue').includes('سيكون هناك لاحقًا')&&text('#trace').includes('other entry'),'Spanish to Arabic uses the guarded remote citation');
+ findButton('#clue','Try a fresh line').click();check(text('#clue').includes('Tendrá el móvil apagado.'),'Fresh contrast changes the wording');
+ findButton('#clue','Skip').click();check(text('#trace').includes('unobserved'),'Skipping writes no recognition result');
+ select('#scene','ar-hillside');select('#help','es');click('#excerpt button');check(text('#clue').includes('un manantial'),'RTL Arabic passage resolves a Spanish clue');
+ q('#gloss').value='un manantial';click('#find');check(text('#matches').includes('ar-hillside')&&!text('#matches').includes('ar-consultation'),'Reverse gloss navigation returns attested readings only');
  await finish(true);
 }catch(e){await finish(false,String(e));}
 async function finish(passed,error){await fetch('/__result',{method:'POST',body:JSON.stringify({passed,error,count:checks.length,checks})});}

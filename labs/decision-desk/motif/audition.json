@@ -1,0 +1,1140 @@
+{
+  "runtime": "v24.22.3",
+  "model": "frozen lexical cue reader v1; no LLM",
+  "iterations": 400,
+  "budget": "tap + ≤2 lines; ≤36 word tokens",
+  "rows": [
+    {
+      "spec": "direct",
+      "correct": 4,
+      "supported": 3,
+      "abstain": 4,
+      "notes": 2,
+      "practice": 11,
+      "p50us": 5.2,
+      "p95us": 25.5,
+      "details": [
+        {
+          "case": "el-timbre",
+          "result": null,
+          "citations": [],
+          "correct": false,
+          "grounded": false
+        },
+        {
+          "case": "la-cita",
+          "result": null,
+          "citations": [],
+          "correct": false,
+          "grounded": false
+        },
+        {
+          "case": "el-indice",
+          "result": null,
+          "citations": [],
+          "correct": false,
+          "grounded": false
+        },
+        {
+          "case": "la-copia",
+          "result": null,
+          "citations": [],
+          "correct": true,
+          "grounded": true
+        },
+        {
+          "case": "sin-marco",
+          "result": null,
+          "citations": [],
+          "correct": true,
+          "grounded": true
+        },
+        {
+          "case": "dos-preguntas",
+          "result": null,
+          "citations": [],
+          "correct": true,
+          "grounded": false
+        },
+        {
+          "case": "el-portal",
+          "result": null,
+          "citations": [],
+          "correct": false,
+          "grounded": false
+        },
+        {
+          "case": "el-turno",
+          "result": null,
+          "citations": [],
+          "correct": false,
+          "grounded": false
+        },
+        {
+          "case": "ar-consultation",
+          "result": null,
+          "citations": [],
+          "correct": false,
+          "grounded": false
+        },
+        {
+          "case": "ar-hillside",
+          "result": null,
+          "citations": [],
+          "correct": false,
+          "grounded": false
+        },
+        {
+          "case": "ar-alone",
+          "result": null,
+          "citations": [],
+          "correct": true,
+          "grounded": true
+        }
+      ]
+    },
+    {
+      "spec": "window",
+      "correct": 10,
+      "supported": 10,
+      "abstain": 4,
+      "notes": 2,
+      "practice": 11,
+      "p50us": 13.3,
+      "p95us": 32.9,
+      "details": [
+        {
+          "case": "el-timbre",
+          "result": "guess",
+          "citations": [
+            "cue"
+          ],
+          "correct": true,
+          "grounded": true
+        },
+        {
+          "case": "la-cita",
+          "result": "later",
+          "citations": [
+            "cue"
+          ],
+          "correct": true,
+          "grounded": true
+        },
+        {
+          "case": "el-indice",
+          "result": null,
+          "citations": [],
+          "correct": false,
+          "grounded": false
+        },
+        {
+          "case": "la-copia",
+          "result": null,
+          "citations": [],
+          "correct": true,
+          "grounded": true
+        },
+        {
+          "case": "sin-marco",
+          "result": null,
+          "citations": [],
+          "correct": true,
+          "grounded": true
+        },
+        {
+          "case": "dos-preguntas",
+          "result": null,
+          "citations": [
+            "first",
+            "second"
+          ],
+          "correct": true,
+          "grounded": true
+        },
+        {
+          "case": "el-portal",
+          "result": "guess",
+          "citations": [
+            "cue"
+          ],
+          "correct": true,
+          "grounded": true
+        },
+        {
+          "case": "el-turno",
+          "result": "later",
+          "citations": [
+            "cue"
+          ],
+          "correct": true,
+          "grounded": true
+        },
+        {
+          "case": "ar-consultation",
+          "result": "organ",
+          "citations": [
+            "cue"
+          ],
+          "correct": true,
+          "grounded": true
+        },
+        {
+          "case": "ar-hillside",
+          "result": "spring",
+          "citations": [
+            "cue"
+          ],
+          "correct": true,
+          "grounded": true
+        },
+        {
+          "case": "ar-alone",
+          "result": null,
+          "citations": [],
+          "correct": true,
+          "grounded": true
+        }
+      ]
+    },
+    {
+      "spec": "vector",
+      "correct": 9,
+      "supported": 9,
+      "abstain": 3,
+      "notes": 2,
+      "practice": 11,
+      "p50us": 23.1,
+      "p95us": 96.8,
+      "details": [
+        {
+          "case": "el-timbre",
+          "result": "guess",
+          "citations": [
+            "cue"
+          ],
+          "correct": true,
+          "grounded": true
+        },
+        {
+          "case": "la-cita",
+          "result": "later",
+          "citations": [
+            "cue"
+          ],
+          "correct": true,
+          "grounded": true
+        },
+        {
+          "case": "el-indice",
+          "result": null,
+          "citations": [],
+          "correct": false,
+          "grounded": false
+        },
+        {
+          "case": "la-copia",
+          "result": "later",
+          "citations": [
+            "wrong"
+          ],
+          "correct": false,
+          "grounded": false
+        },
+        {
+          "case": "sin-marco",
+          "result": null,
+          "citations": [],
+          "correct": true,
+          "grounded": true
+        },
+        {
+          "case": "dos-preguntas",
+          "result": null,
+          "citations": [
+            "second",
+            "first"
+          ],
+          "correct": true,
+          "grounded": true
+        },
+        {
+          "case": "el-portal",
+          "result": "guess",
+          "citations": [
+            "cue"
+          ],
+          "correct": true,
+          "grounded": true
+        },
+        {
+          "case": "el-turno",
+          "result": "later",
+          "citations": [
+            "cue"
+          ],
+          "correct": true,
+          "grounded": true
+        },
+        {
+          "case": "ar-consultation",
+          "result": "organ",
+          "citations": [
+            "cue"
+          ],
+          "correct": true,
+          "grounded": true
+        },
+        {
+          "case": "ar-hillside",
+          "result": "spring",
+          "citations": [
+            "cue"
+          ],
+          "correct": true,
+          "grounded": true
+        },
+        {
+          "case": "ar-alone",
+          "result": null,
+          "citations": [],
+          "correct": true,
+          "grounded": true
+        }
+      ]
+    },
+    {
+      "spec": "typed",
+      "correct": 11,
+      "supported": 11,
+      "abstain": 4,
+      "notes": 2,
+      "practice": 11,
+      "p50us": 13.7,
+      "p95us": 30,
+      "details": [
+        {
+          "case": "el-timbre",
+          "result": "guess",
+          "citations": [
+            "cue"
+          ],
+          "correct": true,
+          "grounded": true
+        },
+        {
+          "case": "la-cita",
+          "result": "later",
+          "citations": [
+            "cue"
+          ],
+          "correct": true,
+          "grounded": true
+        },
+        {
+          "case": "el-indice",
+          "result": "later",
+          "citations": [
+            "cue"
+          ],
+          "correct": true,
+          "grounded": true
+        },
+        {
+          "case": "la-copia",
+          "result": null,
+          "citations": [],
+          "correct": true,
+          "grounded": true
+        },
+        {
+          "case": "sin-marco",
+          "result": null,
+          "citations": [],
+          "correct": true,
+          "grounded": true
+        },
+        {
+          "case": "dos-preguntas",
+          "result": null,
+          "citations": [
+            "first",
+            "second"
+          ],
+          "correct": true,
+          "grounded": true
+        },
+        {
+          "case": "el-portal",
+          "result": "guess",
+          "citations": [
+            "cue"
+          ],
+          "correct": true,
+          "grounded": true
+        },
+        {
+          "case": "el-turno",
+          "result": "later",
+          "citations": [
+            "cue"
+          ],
+          "correct": true,
+          "grounded": true
+        },
+        {
+          "case": "ar-consultation",
+          "result": "organ",
+          "citations": [
+            "cue"
+          ],
+          "correct": true,
+          "grounded": true
+        },
+        {
+          "case": "ar-hillside",
+          "result": "spring",
+          "citations": [
+            "cue"
+          ],
+          "correct": true,
+          "grounded": true
+        },
+        {
+          "case": "ar-alone",
+          "result": null,
+          "citations": [],
+          "correct": true,
+          "grounded": true
+        }
+      ]
+    },
+    {
+      "spec": "typed/form",
+      "correct": 4,
+      "supported": 3,
+      "abstain": 4,
+      "notes": 2,
+      "practice": 11,
+      "p50us": 9.9,
+      "p95us": 17.5,
+      "details": [
+        {
+          "case": "el-timbre",
+          "result": null,
+          "citations": [],
+          "correct": false,
+          "grounded": false
+        },
+        {
+          "case": "la-cita",
+          "result": null,
+          "citations": [],
+          "correct": false,
+          "grounded": false
+        },
+        {
+          "case": "el-indice",
+          "result": null,
+          "citations": [],
+          "correct": false,
+          "grounded": false
+        },
+        {
+          "case": "la-copia",
+          "result": null,
+          "citations": [],
+          "correct": true,
+          "grounded": true
+        },
+        {
+          "case": "sin-marco",
+          "result": null,
+          "citations": [],
+          "correct": true,
+          "grounded": true
+        },
+        {
+          "case": "dos-preguntas",
+          "result": null,
+          "citations": [],
+          "correct": true,
+          "grounded": false
+        },
+        {
+          "case": "el-portal",
+          "result": null,
+          "citations": [],
+          "correct": false,
+          "grounded": false
+        },
+        {
+          "case": "el-turno",
+          "result": null,
+          "citations": [],
+          "correct": false,
+          "grounded": false
+        },
+        {
+          "case": "ar-consultation",
+          "result": null,
+          "citations": [],
+          "correct": false,
+          "grounded": false
+        },
+        {
+          "case": "ar-hillside",
+          "result": null,
+          "citations": [],
+          "correct": false,
+          "grounded": false
+        },
+        {
+          "case": "ar-alone",
+          "result": null,
+          "citations": [],
+          "correct": true,
+          "grounded": true
+        }
+      ]
+    },
+    {
+      "spec": "typed/neighbor",
+      "correct": 5,
+      "supported": 4,
+      "abstain": 4,
+      "notes": 2,
+      "practice": 11,
+      "p50us": 5.7,
+      "p95us": 14.8,
+      "details": [
+        {
+          "case": "el-timbre",
+          "result": null,
+          "citations": [],
+          "correct": false,
+          "grounded": false
+        },
+        {
+          "case": "la-cita",
+          "result": null,
+          "citations": [],
+          "correct": false,
+          "grounded": false
+        },
+        {
+          "case": "el-indice",
+          "result": "later",
+          "citations": [
+            "cue"
+          ],
+          "correct": true,
+          "grounded": true
+        },
+        {
+          "case": "la-copia",
+          "result": null,
+          "citations": [],
+          "correct": true,
+          "grounded": true
+        },
+        {
+          "case": "sin-marco",
+          "result": null,
+          "citations": [],
+          "correct": true,
+          "grounded": true
+        },
+        {
+          "case": "dos-preguntas",
+          "result": null,
+          "citations": [],
+          "correct": true,
+          "grounded": false
+        },
+        {
+          "case": "el-portal",
+          "result": null,
+          "citations": [],
+          "correct": false,
+          "grounded": false
+        },
+        {
+          "case": "el-turno",
+          "result": null,
+          "citations": [],
+          "correct": false,
+          "grounded": false
+        },
+        {
+          "case": "ar-consultation",
+          "result": null,
+          "citations": [],
+          "correct": false,
+          "grounded": false
+        },
+        {
+          "case": "ar-hillside",
+          "result": null,
+          "citations": [],
+          "correct": false,
+          "grounded": false
+        },
+        {
+          "case": "ar-alone",
+          "result": null,
+          "citations": [],
+          "correct": true,
+          "grounded": true
+        }
+      ]
+    },
+    {
+      "spec": "typed/entry",
+      "correct": 10,
+      "supported": 10,
+      "abstain": 4,
+      "notes": 2,
+      "practice": 11,
+      "p50us": 12.9,
+      "p95us": 27.8,
+      "details": [
+        {
+          "case": "el-timbre",
+          "result": "guess",
+          "citations": [
+            "cue"
+          ],
+          "correct": true,
+          "grounded": true
+        },
+        {
+          "case": "la-cita",
+          "result": "later",
+          "citations": [
+            "cue"
+          ],
+          "correct": true,
+          "grounded": true
+        },
+        {
+          "case": "el-indice",
+          "result": null,
+          "citations": [],
+          "correct": false,
+          "grounded": false
+        },
+        {
+          "case": "la-copia",
+          "result": null,
+          "citations": [],
+          "correct": true,
+          "grounded": true
+        },
+        {
+          "case": "sin-marco",
+          "result": null,
+          "citations": [],
+          "correct": true,
+          "grounded": true
+        },
+        {
+          "case": "dos-preguntas",
+          "result": null,
+          "citations": [
+            "first",
+            "second"
+          ],
+          "correct": true,
+          "grounded": true
+        },
+        {
+          "case": "el-portal",
+          "result": "guess",
+          "citations": [
+            "cue"
+          ],
+          "correct": true,
+          "grounded": true
+        },
+        {
+          "case": "el-turno",
+          "result": "later",
+          "citations": [
+            "cue"
+          ],
+          "correct": true,
+          "grounded": true
+        },
+        {
+          "case": "ar-consultation",
+          "result": "organ",
+          "citations": [
+            "cue"
+          ],
+          "correct": true,
+          "grounded": true
+        },
+        {
+          "case": "ar-hillside",
+          "result": "spring",
+          "citations": [
+            "cue"
+          ],
+          "correct": true,
+          "grounded": true
+        },
+        {
+          "case": "ar-alone",
+          "result": null,
+          "citations": [],
+          "correct": true,
+          "grounded": true
+        }
+      ]
+    },
+    {
+      "spec": "typed/binding",
+      "correct": 9,
+      "supported": 9,
+      "abstain": 3,
+      "notes": 2,
+      "practice": 11,
+      "p50us": 14,
+      "p95us": 24.8,
+      "details": [
+        {
+          "case": "el-timbre",
+          "result": "guess",
+          "citations": [
+            "cue"
+          ],
+          "correct": true,
+          "grounded": true
+        },
+        {
+          "case": "la-cita",
+          "result": "later",
+          "citations": [
+            "cue"
+          ],
+          "correct": true,
+          "grounded": true
+        },
+        {
+          "case": "el-indice",
+          "result": "guess",
+          "citations": [
+            "wrong"
+          ],
+          "correct": false,
+          "grounded": false
+        },
+        {
+          "case": "la-copia",
+          "result": "later",
+          "citations": [
+            "wrong"
+          ],
+          "correct": false,
+          "grounded": false
+        },
+        {
+          "case": "sin-marco",
+          "result": null,
+          "citations": [],
+          "correct": true,
+          "grounded": true
+        },
+        {
+          "case": "dos-preguntas",
+          "result": null,
+          "citations": [
+            "first",
+            "second"
+          ],
+          "correct": true,
+          "grounded": true
+        },
+        {
+          "case": "el-portal",
+          "result": "guess",
+          "citations": [
+            "cue"
+          ],
+          "correct": true,
+          "grounded": true
+        },
+        {
+          "case": "el-turno",
+          "result": "later",
+          "citations": [
+            "cue"
+          ],
+          "correct": true,
+          "grounded": true
+        },
+        {
+          "case": "ar-consultation",
+          "result": "organ",
+          "citations": [
+            "cue"
+          ],
+          "correct": true,
+          "grounded": true
+        },
+        {
+          "case": "ar-hillside",
+          "result": "spring",
+          "citations": [
+            "cue"
+          ],
+          "correct": true,
+          "grounded": true
+        },
+        {
+          "case": "ar-alone",
+          "result": null,
+          "citations": [],
+          "correct": true,
+          "grounded": true
+        }
+      ]
+    },
+    {
+      "spec": "typed/note",
+      "correct": 11,
+      "supported": 11,
+      "abstain": 4,
+      "notes": 0,
+      "practice": 11,
+      "p50us": 13.3,
+      "p95us": 20.8,
+      "details": [
+        {
+          "case": "el-timbre",
+          "result": "guess",
+          "citations": [
+            "cue"
+          ],
+          "correct": true,
+          "grounded": true
+        },
+        {
+          "case": "la-cita",
+          "result": "later",
+          "citations": [
+            "cue"
+          ],
+          "correct": true,
+          "grounded": true
+        },
+        {
+          "case": "el-indice",
+          "result": "later",
+          "citations": [
+            "cue"
+          ],
+          "correct": true,
+          "grounded": true
+        },
+        {
+          "case": "la-copia",
+          "result": null,
+          "citations": [],
+          "correct": true,
+          "grounded": true
+        },
+        {
+          "case": "sin-marco",
+          "result": null,
+          "citations": [],
+          "correct": true,
+          "grounded": true
+        },
+        {
+          "case": "dos-preguntas",
+          "result": null,
+          "citations": [
+            "first",
+            "second"
+          ],
+          "correct": true,
+          "grounded": true
+        },
+        {
+          "case": "el-portal",
+          "result": "guess",
+          "citations": [
+            "cue"
+          ],
+          "correct": true,
+          "grounded": true
+        },
+        {
+          "case": "el-turno",
+          "result": "later",
+          "citations": [
+            "cue"
+          ],
+          "correct": true,
+          "grounded": true
+        },
+        {
+          "case": "ar-consultation",
+          "result": "organ",
+          "citations": [
+            "cue"
+          ],
+          "correct": true,
+          "grounded": true
+        },
+        {
+          "case": "ar-hillside",
+          "result": "spring",
+          "citations": [
+            "cue"
+          ],
+          "correct": true,
+          "grounded": true
+        },
+        {
+          "case": "ar-alone",
+          "result": null,
+          "citations": [],
+          "correct": true,
+          "grounded": true
+        }
+      ]
+    },
+    {
+      "spec": "typed/transfer",
+      "correct": 11,
+      "supported": 11,
+      "abstain": 4,
+      "notes": 2,
+      "practice": 0,
+      "p50us": 12.9,
+      "p95us": 19.8,
+      "details": [
+        {
+          "case": "el-timbre",
+          "result": "guess",
+          "citations": [
+            "cue"
+          ],
+          "correct": true,
+          "grounded": true
+        },
+        {
+          "case": "la-cita",
+          "result": "later",
+          "citations": [
+            "cue"
+          ],
+          "correct": true,
+          "grounded": true
+        },
+        {
+          "case": "el-indice",
+          "result": "later",
+          "citations": [
+            "cue"
+          ],
+          "correct": true,
+          "grounded": true
+        },
+        {
+          "case": "la-copia",
+          "result": null,
+          "citations": [],
+          "correct": true,
+          "grounded": true
+        },
+        {
+          "case": "sin-marco",
+          "result": null,
+          "citations": [],
+          "correct": true,
+          "grounded": true
+        },
+        {
+          "case": "dos-preguntas",
+          "result": null,
+          "citations": [
+            "first",
+            "second"
+          ],
+          "correct": true,
+          "grounded": true
+        },
+        {
+          "case": "el-portal",
+          "result": "guess",
+          "citations": [
+            "cue"
+          ],
+          "correct": true,
+          "grounded": true
+        },
+        {
+          "case": "el-turno",
+          "result": "later",
+          "citations": [
+            "cue"
+          ],
+          "correct": true,
+          "grounded": true
+        },
+        {
+          "case": "ar-consultation",
+          "result": "organ",
+          "citations": [
+            "cue"
+          ],
+          "correct": true,
+          "grounded": true
+        },
+        {
+          "case": "ar-hillside",
+          "result": "spring",
+          "citations": [
+            "cue"
+          ],
+          "correct": true,
+          "grounded": true
+        },
+        {
+          "case": "ar-alone",
+          "result": null,
+          "citations": [],
+          "correct": true,
+          "grounded": true
+        }
+      ]
+    }
+  ],
+  "trace": {
+    "schema": "nabu.retrieval/1",
+    "policy": "motif.1",
+    "method": "typed",
+    "tap": {
+      "work": "el-indice",
+      "rev": 1,
+      "line": "tap",
+      "start": 0,
+      "end": 6,
+      "unit": "Unicode scalar",
+      "text": "Estará"
+    },
+    "target": {
+      "work": "el-indice",
+      "rev": 1,
+      "line": "tap",
+      "start": 0,
+      "end": 21,
+      "unit": "Unicode scalar",
+      "text": "Estará en el estudio."
+    },
+    "candidates": [
+      "guess",
+      "later"
+    ],
+    "edges": [
+      {
+        "type": "form",
+        "to": "Estará",
+        "decision": "followed",
+        "reason": "licensed candidates"
+      },
+      {
+        "type": "neighbor",
+        "to": "lead",
+        "decision": "admitted",
+        "reason": "7 tokens"
+      },
+      {
+        "type": "binding",
+        "to": "wrong",
+        "decision": "rejected",
+        "reason": "other entry"
+      },
+      {
+        "type": "binding",
+        "to": "cue",
+        "decision": "verified",
+        "reason": "same entry and edition"
+      },
+      {
+        "type": "entry",
+        "to": "cue",
+        "decision": "admitted",
+        "reason": "5 tokens"
+      }
+    ],
+    "admitted": [
+      {
+        "work": "el-indice",
+        "rev": 1,
+        "line": "lead",
+        "start": 0,
+        "end": 29,
+        "unit": "Unicode scalar",
+        "text": "Leyó la entrada A-17 de Inés."
+      },
+      {
+        "work": "el-indice",
+        "rev": 1,
+        "line": "cue",
+        "start": 0,
+        "end": 33,
+        "unit": "Unicode scalar",
+        "text": "A-17 · Mañana, sesión confirmada."
+      }
+    ],
+    "meaning": "later",
+    "citations": [
+      {
+        "work": "el-indice",
+        "rev": 1,
+        "line": "cue",
+        "start": 0,
+        "end": 33,
+        "unit": "Unicode scalar",
+        "text": "A-17 · Mañana, sesión confirmada."
+      }
+    ],
+    "stop": "single supported reading",
+    "tokens": 16,
+    "hops": 2,
+    "ms": 0.05596400000013091,
+    "presentation": {
+      "clue": "سيكون هناك لاحقًا",
+      "explain": true,
+      "note": null,
+      "options": [
+        {
+          "id": "es/future-estimate-or-prediction/probe/0",
+          "text": "Nadie localiza al conserje en este momento. Tendrá el móvil apagado.",
+          "key": "guess"
+        },
+        {
+          "id": "es/future-estimate-or-prediction/probe/1",
+          "text": "El jueves comienza su turno. Tendrá la llave de la sala.",
+          "key": "later"
+        }
+      ],
+      "evidenceWrites": [],
+      "returnTo": {
+        "work": "el-indice",
+        "rev": 1,
+        "line": "tap",
+        "start": 0,
+        "end": 6,
+        "unit": "Unicode scalar",
+        "text": "Estará"
+      }
+    },
+    "mode": "synthetic"
+  }
+}
