@@ -8,7 +8,7 @@ import {fileURLToPath} from 'node:url';
 import {passage,profiles,performLookup} from './lookup.mjs';
 
 const root = new URL('./',import.meta.url);
-const assets = new Map([['/',['index.html','text/html']],['/ui.mjs',['ui.mjs','text/javascript']]]);
+const assets = new Map([['/',['Nabu-Reading-Help.html','text/html']],['/ui.mjs',['ui.mjs','text/javascript']]]);
 export function createApp(file) {
   const db = new DatabaseSync(file);
   db.exec(`PRAGMA journal_mode=WAL;
@@ -22,7 +22,7 @@ export function createApp(file) {
     const url=new URL(req.url,'http://localhost');
     function send(code,obj,extra={}) {res.writeHead(code,{'Content-Type':'application/json','Cache-Control':'no-store',...extra});res.end(JSON.stringify(obj));}
     const asset=assets.get(url.pathname);
-    if (req.method==='GET' && asset) {res.writeHead(200,{'Content-Type':asset[1]+'; charset=utf-8'});res.end(readFileSync(new URL(asset[0],root)));return;}
+    if (req.method==='GET' && asset) {res.writeHead(200,{'Content-Type':asset[1]+'; charset=utf-8'});const bytes=readFileSync(new URL(asset[0],root),'utf8');res.end(url.pathname==='/'?bytes.replace('data-entry="book"','data-entry="storm" data-sqlite'):bytes);return;}
     if (!url.pathname.startsWith('/api/')) return send(404,{error:'Unavailable'});
     try {
       let body={};

@@ -1,4 +1,20 @@
-# Until the wind lets up
+# Nabu founder walkthrough
+
+## Take a friend into a book
+
+**This week’s bet.** Patrick brings two short excerpts from *Crime and Punishment*. Hasan can keep a note Patrick wrote about one line, use it when he needs it, and return with his own reading of the scene. The author supplies the words. A contributor supplies a signed observation. Nabu keeps the exact edition, place and evidence of what each reader tried. The exchange works by explicitly copying a source-bound note between readers. A clay-colored wedge seal and lapis ink give the reader a Mesopotamian identity while leaving the author’s paragraph in the foreground.
+
+| Screen | What Patrick does | What Hasan can see |
+|---|---|---|
+| Before | Open **Books** and choose Dostoyevsky. Read the first excerpt aloud. | The author, the Russian text and a link to the edition. Voltaire and a local text PDF are other choices. |
+| After | Tap *каморки*. Write “Look how little space he starts with,” save the note, add a contributor credit and prepare it for copying. | A contextual meaning, an optional link to the next occurrence and a note he can paste at this exact place in his own profile. |
+| Return | Follow the link to *Каморка*, then the comparison with *шкаф*. Close help and keep reading. | The first link explains a grammatical form. The second explains the image of a room like a cupboard. A goal-specific lesson is available on demand. |
+
+**Patrick’s 60 seconds, with the reader open.** “Here’s the room Dostoyevsky gives his character. He steps out of his *каморки*. Tap that word and you can finish the sentence. Now I’ll leave Hasan a note: watch what happens to the room in the next line. He can take my note into his copy at this same word. Here’s *Каморка* again, this time as the subject. Follow one more link and there’s the cupboard the author compares it to. If Hasan came to read the story, we can stop right here. If he wants to retell it in Russian on Friday, he can try his own sentence. The attempt is saved for a human to read. Tomorrow we can come back to the place that made us want to say something in Russian.”
+
+**Shared acceptance.** Patrick owns the three screens and credited note exchange in [book-ui.mjs](book-ui.mjs) and [lesson-ui.mjs](lesson-ui.mjs). Hasan owns the work/edition/span pin, relation types and skill-specific answer contract in [literature.mjs](literature.mjs). Run [market-check.mjs](market-check.mjs) through `accept.mjs <browser> --books`. A second reader must recover the contributor’s note at the right occurrence, refuse it at a different one, and reach both bridge targets. An original sentence must await review. It grants no recall credit. Personal PDFs, notes, optional lessons and reading position are local to this browser profile. The portable note carries only the credited text and source pin.
+
+**First human check.** Patrick and Hasan each pick a book they already want to read, exchange one note and close the reader. On Wednesday record whether each returned voluntarily by the following day and could find the original line. On Sunday record the denominator, what stopped either founder and which behavior to remove or repair. Two returns can justify a friends-and-family rehearsal. They establish no learning effect. Per-page first-looked-up spellings, repeat taps and explicit saves can show friction. Only a separately observed answer supports a skill claim.
 
 ## Before opening the archive
 
@@ -32,11 +48,11 @@ Use **B with an occurrence lookup table**. Keep A’s in-place return and C’s 
 
 | Row | One owner | Visible result | Exact artifact |
 |---|---|---|---|
-| USE TODAY | Patrick | In one storm passage, tap the known word, the uncovered word and the failed lookup. Dismiss each at the exact line. The reader can explain when the characters leave. | Product Roadmap → reader lookup; walk through [Nabu-Reading-Help.html](Nabu-Reading-Help.html) with the script below. |
+| USE TODAY | Patrick | Exchange a credited reading note at one Dostoyevsky occurrence. Follow its two different bridges. Use the Spanish storm passage to check coverage and failure recovery. | Product Roadmap → read a book with a friend. Walk through [Nabu-Reading-Help.html](Nabu-Reading-Help.html) with the script below. |
 | TEST NEXT | Hasan | In a preview, A's acknowledged save survives reload and process restart. B cannot read or write it. A rejected save is visibly retryable. A reader can return after failure. | Product Roadmap → save/reload and account separation; [shared acceptance](accept.mjs) and [SQLite/HTTP contract](contract.test.mjs). |
 | RESEARCH SEPARATELY | Hasan | Keep a graph only if it beats a flat sense-and-construction index on previously unseen passages with equal authoring effort and acceptable error. | Product Roadmap → evidence for graph-based clue reuse; [graph-replay.mjs](graph-replay.mjs) and the test below. |
 
-**Canonical sentence.** We’re doing source-bound help for words without cards next because one missing entry can stop an otherwise readable passage; we’ll know it works when readers can explain the line, resume the exact occurrence, and recover their own saved place after reload.
+**Canonical sentence.** We’re doing one book and one shareable note next because a friend’s observation can give a reader a reason to return. We’ll know it works for the founders when both reopen their chosen book the next day without a reminder, recover the exact line and explain what the note helped them see.
 
 ## One authored passage under pressure
 
@@ -51,7 +67,7 @@ Use *Hasta que amaine*, preserved at `es/refugio` revision 1. Choose a synthetic
 
 A save becomes visible after persistence acknowledges it. The browser test deliberately rejects the first save. It verifies the button becomes usable again and the count stays zero, then saves, reloads and restores the word. Failure/retry is deterministic for a synthetic reader’s first gust lookup in a fresh store.
 
-## Patrick’s three screens and 60-second pitch
+## Spanish walkthrough for the missing-card case
 
 1. **Before.** A reader encounters *«Si viene otra ráfaga, aguantaremos aquí hasta que amaine»*. The paragraph remains visible.
 2. **After.** Tap *amaine*. Read “Until the wind lets up.” With no prior record the explanation is open. Save this place. Repeat as the returning reader to inspect the earlier independent example.

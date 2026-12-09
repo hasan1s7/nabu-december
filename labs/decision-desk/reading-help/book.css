@@ -1,0 +1,22 @@
+body{--clay:#a75e3c;--lapis:#254a69}header{border-bottom:2px solid var(--lapis)}
+.brand{display:flex;align-items:center;gap:.55em;color:var(--lapis)}
+.seal{display:inline-grid;place-items:center;width:32px;height:32px;background:#b27651;border-radius:5px 8px 4px 7px;box-shadow:inset -2px -3px #935436;color:#fff4dd;font-size:18px;transform:rotate(-4deg)}
+#book-pane{width:min(100% - 36px,680px);margin:26px auto 40px}
+body.book-mode>main,body.book-mode>footer,.book-mode #open-book{display:none}
+.book-strip,#book-nav{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.picker{display:flex;align-items:center;gap:10px;margin-top:16px;color:var(--dim)}
+#book-select{max-width:100%;min-width:0;width:100%;background:#fffdf5;padding:8px;border:1px solid var(--line);border-radius:5px}
+#book-pane h1{margin-bottom:8px}#book-origin{font-size:.82rem;color:var(--dim);margin-bottom:22px}
+#book-origin a,#book-pane a{color:var(--lapis)}#book-nav{border-top:1px solid var(--line);padding-top:10px}
+.book-prose{font:clamp(20px,4.8vw,28px)/1.66 Georgia,serif;white-space:pre-wrap;overflow-wrap:anywhere;padding:12px 0}
+.book-word{font:inherit;color:inherit;background:transparent;border:0;border-radius:2px;padding:0}.book-word:hover,.book-word:focus-visible,.book-word[aria-current]{color:var(--lapis);background:#e8ecdf;text-decoration:underline;text-underline-offset:4px}
+#book-pane details{margin:.8em 0}#book-pane>details{border-top:1px solid var(--line);padding-top:.8em}
+#book-pane label{display:block;margin:9px 0}#book-pane select,#book-pane input{max-width:100%}
+#book-help aside button{margin:4px}#book-help aside small{display:block;color:var(--dim);margin-top:12px}#book-pane textarea,dialog textarea{display:block;width:100%;min-height:54px;margin:8px 0;font:inherit}
+#book-pane td,#book-pane th{font-size:.8rem;text-align:right;padding:4px 7px;border-bottom:1px solid var(--line)}
+dialog{background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:22px;width:min(90%,380px)}
+dialog::backdrop{background:rgba(21,32,34,.55)}dialog button{margin:4px}#book-message{color:var(--dim);font-size:.86rem}
+
+.seal{display:flex;align-items:center;justify-content:center;gap:1px;transform:rotate(-5deg)}
+.seal i{display:block;width:5px;height:15px;clip-path:polygon(0 8%,100% 0,70% 28%,42% 100%);background:#fff0d2}
+.seal i:nth-child(2){height:20px}.seal i:nth-child(3){height:11px}
