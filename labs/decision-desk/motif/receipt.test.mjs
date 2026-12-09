@@ -26,3 +26,12 @@ test('normal action links to the actual visible render and retains native pin un
  assert.equal(recorded.parent,retrieval.id);assert.equal(recorded.clue,display.textContent);assert.deepEqual(recorded.evidenceWrites,[]);
  assert.deepEqual(recorded.pin,pin);assert.deepEqual(recorded.displayed,['source clue']);
 });
+
+test('authored word pieces rebuild the marked form, and printed recall retains written accents',async()=>{
+ const {lenses,matchesForm}=await import('./move-map.mjs');
+ const {packs}=await import('./scenes.mjs');
+ for(const [lang,lens] of Object.entries(lenses))assert.equal(lens.parts.map(piece=>piece[0]).join(''),packs[lang].form);
+ assert.ok(matchesForm(' estará ',packs.es.form,'es'));
+ assert.ok(matchesForm('estara\u0301',packs.es.form,'es'));
+ assert.equal(matchesForm('estara',packs.es.form,'es'),false);
+});

@@ -55,6 +55,21 @@ try{
  findButton('#clue','Skip').click();check(text('#trace').includes('unobserved'),'Skipping writes no recognition result');
  select('#source','ar');select('#scene','ar-hillside');select('#help','es');click('#excerpt button');check(text('#clue').includes('un manantial'),'RTL Arabic passage resolves a Spanish clue');
  q('#gloss').value='un manantial';click('#find');check(q('#matches [data-work="ar-hillside"]')&&!q('#matches [data-work="ar-consultation"]'),'Reverse gloss navigation returns attested readings only');
+ frame.src='/word-card/instructor.html?view=score&scene=el-timbre&help=en';await wait(()=>q('#all-moves button')&&q('#scene')?.value==='el-timbre'&&q('#help')?.value==='en');
+ check(q('#all-moves').querySelectorAll('tbody tr').length===3&&q('#all-moves').querySelectorAll('button').length===12,'Every skill and modality is visible together');
+ check(!q('#founders').open&&!q('#settings-panel').open,'Example opens without setup or founder analysis');
+ click('#excerpt button');check(q('.word-lens')?.textContent.includes('Estar')&&q('.word-lens')?.textContent.includes('á'),'Form breakdown supplies authored component labels');
+ click('[data-cell="recall/Write"]');let exercise=q('dialog[open]');
+ check(exercise&&!exercise.textContent.includes('Estará'),'Written recall covers the original form');
+ exercise.querySelector('input').value='estará';exercise.querySelector('form').requestSubmit();
+ check(exercise.textContent.includes('You remembered the word'),'Cued writing checks the form from the line just read');
+ exercise.close();
+ click('[data-cell="use/Write"]');exercise=q('dialog[open]');exercise.querySelector('textarea').value='Pablo estará en casa.';exercise.querySelector('form').requestSubmit();
+ check(exercise.textContent.includes('has not been graded'),'Original writing stays an ungraded draft');
+ exercise.close();click('[data-cell="use/Write"]');check(q('dialog textarea').value==='Pablo estará en casa.','The local draft reopens for the same example');q('dialog').close();
+ frame.src='/word-card/instructor.html?view=score&scene=ar-hillside&help=es';await wait(()=>q('#excerpt button')&&q('#source')?.value==='ar');
+ check(q('#help').value==='es'&&q('#scene').value==='ar-hillside','An example link restores the selected passage and help language');
+ click('#excerpt button');check(q('.word-lens').textContent.includes('al-ʿayn'),'Arabic lens includes a reading of the script');
  await finish(true);
 }catch(e){await finish(false,String(e));}
 async function finish(passed,error){await fetch('/__result',{method:'POST',body:JSON.stringify({passed,error,count:checks.length,checks})});}

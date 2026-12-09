@@ -46,3 +46,13 @@ test('only a fresh signed form issued to this founder unlocks the preview',async
   assert.equal(result.status,403);assert.equal(result.headers.get('set-cookie'),null);
  }
 });
+
+test('the example link preserves the exact scene and explanation language through unlock',async()=>{
+ const path='/word-card/instructor.html?view=score&scene=ar-hillside&help=es';
+ const html=await (await serve(req(path,owner),env,assets,100)).text();
+ assert.ok(html.includes('name="return_to" value="'+path+'"'));
+ const token=html.match(/name="form_token" value="([^"]+)"/)[1];
+ const response=await serve(req('/unlock',{...owner,'content-type':'application/x-www-form-urlencoded'},
+  {method:'POST',body:new URLSearchParams({password:'test-only',form_token:token,return_to:path})}),env,assets,101);
+ assert.equal(response.status,303);assert.equal(response.headers.get('location'),path);
+});

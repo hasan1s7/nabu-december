@@ -7,7 +7,7 @@ files = sorted([
     'control-contract.mjs','control-runner.mjs','control-tape.mjs','control-room.mjs','control.css',
     'content.mjs','engine.mjs','reader.mjs','histories.mjs','journal.mjs','index.html','card.css',
     '../motif/receipt.mjs','../motif/receipt-view.mjs','../motif/display.css','../motif/desk.css',
-    '../motif/scenes.mjs','../motif/retrieve.mjs','../motif/score.mjs',
+    '../motif/scenes.mjs','../motif/retrieve.mjs','../motif/score.mjs','../motif/move-map.mjs',
     'instructor.html','instructor.css','../core.mjs','../kernel.mjs','../source-anchor.mjs',
     '../chapter/index.html','../chapter/reader.mjs','../chapter/chapter.css','../chapter/edition.mjs',
     '../chapter/evidence.mjs','../reading-help/book-model.mjs',

@@ -35,6 +35,7 @@ async function acceptsForm(token,env,id,now){
 const deskHome='/word-card/instructor.html?view=score';
 function destination(path){
  if(path==='/word-card/instructor.html?view=control')return path;
+ if(/^\/word-card\/instructor\.html\?view=score&scene=[a-z0-9-]{1,64}&help=[a-z]{2}$/.test(path))return path;
  if(path==='/chapter/index.html'||/^\/chapter\/index\.html\?share=[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(path))return path;
  return deskHome;
 }
