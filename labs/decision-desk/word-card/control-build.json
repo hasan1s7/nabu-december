@@ -1,5 +1,5 @@
 {
-  "build": "desk-9935378df20fa77f",
+  "build": "desk-ea8cf783caf8020a",
   "assets": {
     "../chapter/app-capture.mjs": "2d8738f0c7139164fc9516e36534af0ad54126f8abf1eda3a30650110d7f11d5",
     "../chapter/capture-examples.mjs": "d3cc7aa9105e7f62e36e8060a3cc458e6d83030afc77032ba9ee2903979e9349",
@@ -25,7 +25,7 @@
     "../reading-help/lookup.mjs": "b26aab84b6931b3f6c49c95ceb34e511af9de03173a4c2cab4a718284558e27a",
     "../reading-help/ui.mjs": "1b6b597cd2774625e77126d73b05792d45e4494e0575e5d15c1b52dca7243d51",
     "../source-anchor.mjs": "457ed291f12f78ea9034b1cfbf89eac32aa103d86d3055229a38ea0dbdc17069",
-    "aligned-exercises.mjs": "39d20d78c52b39353a2fc1312d345b1d22d224f268e51006a18546e07370b35b",
+    "aligned-exercises.mjs": "fa48338242756c0f92532efced44685063ae72843c4bfc083dd134caacf6be8c",
     "aligned-reader-ui.mjs": "b337b7f6d0bb975abd21b77884a2650ef6122e367423187606aa1d296ef122c8",
     "aligned-simulator-ui.mjs": "8ff938558b87e16d0faf0d2e058879edd1e460bf8b368c4d5b05dcc739972b6b",
     "alignment-packs/ar.mjs": "6e91ceb874e8452bae0f83c4f7bcad17ae976be411acd4bdd2827481b4039b0c",

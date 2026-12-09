@@ -9,7 +9,7 @@ const RECENT_HELP = 15 * 60_000;
 const SKILLS = ['recognition', 'recall', 'production'];
 const MODALITIES = ['reading', 'listening', 'writing', 'speaking'];
 const readingKinds = ['view', 'open', 'help', 'save', 'offer'];
-const attemptKinds = ['show', 'hint', 'answer', 'revision', 'feedback', 'skip'];
+const attemptKinds = ['show', 'playback', 'hint', 'answer', 'revision', 'feedback', 'skip'];
 const text = value => typeof value === 'string' && value.trim().length > 0;
 const copy = value => JSON.parse(JSON.stringify(value));
 const dimension = d => JSON.stringify([d.targetId, d.skill, d.modality]);
@@ -21,7 +21,7 @@ export function validateExercise(exercise) {
   check(e && (!e.schema || e.schema === EXERCISE_SCHEMA), 'Unknown aligned exercise version.');
   check(['id','sourceLanguage','promptLanguage','responseLanguage','contextId','stimulus','prompt','ambiguity']
     .every(k => text(e[k])), 'Exercise needs stable identity, languages, stimulus, prompt and evidence limits.');
-  check(['reveal','contrast','fresh','use'].includes(e.move) && ['reveal','choice','text'].includes(e.format),
+  check(['reveal','contrast','fresh','use'].includes(e.move) && ['reveal','choice','text','recording'].includes(e.format),
     'Unknown exercise move or response format.');
   check(Array.isArray(e.targetIds) && e.targetIds.length && e.targetIds.every(text) &&
     new Set(e.targetIds).size === e.targetIds.length, 'Exercise needs distinct graph target IDs.');
@@ -39,7 +39,24 @@ export function validateExercise(exercise) {
     e.answer.accepted.every(text) && (e.answer.wrong ?? []).every(text), 'Missing authored key or draft declaration.');
   check((e.move === 'reveal') === (e.format === 'reveal'), 'A reveal must use its explanatory format.');
   if (e.format === 'reveal') check(!e.supports.length, 'A reveal cannot independently assess a skill.');
+  else if (e.format === 'recording') {
+    const rubric = e.answer.rubric;
+    check(e.answer.method === 'human-rubric' && !e.answer.accepted.length &&
+      text(rubric?.id) && (text(rubric.version) || Number.isSafeInteger(rubric.version) && rubric.version > 0) &&
+      Array.isArray(rubric.criteria) && rubric.criteria.length && rubric.criteria.every(c =>
+        text(c) || c && text(c.id) && text(c.label)), 'A spoken task requires an identified, versioned human rubric.');
+    check(e.demands.some(d => d.modality === 'speaking'), 'Spoken response needs a declared speaking demand.');
+  }
   else if (e.answer.status === 'authored') check(e.answer.accepted.length, 'An authored response needs an explicit accepted answer.');
+  const listening = e.demands.some(d => d.modality === 'listening');
+  if (listening || e.audio) {
+    const a = e.audio;
+    check(a && text(a.id) && text(a.src) && text(a.transcript) && text(a.voice) && text(a.language) &&
+      Number.isFinite(a.durationMs) && a.durationMs > 0 && Intl.getCanonicalLocales(a.language).length === 1,
+      'A listening item needs a pinned audio asset, transcript, voice, language and duration.');
+  }
+  check(!e.supports.some(d => d.modality === 'speaking') || e.format === 'recording',
+    'Independent speaking evidence needs a recorded response and human adjudication.');
   if (e.format === 'choice') check(Array.isArray(e.options) && e.options.length >= 2 &&
     e.options.every(text) && new Set(e.options).size === e.options.length &&
     e.answer.accepted.every(a => e.options.includes(a)), 'Choice keys must identify displayed alternatives.');
@@ -83,12 +100,20 @@ function revealMatches(exercise, contextId, edition) {
 }
 
 function seenContext(rows, exercise) {
+  const played = new Set(rows.filter(e => e.kind === 'playback').map(e => e.attemptId));
+  const stimulus = exercise.audio?.transcript ?? exercise.stimulus;
   return rows.filter(e => {
     if (e.anchor.sourceLanguage !== exercise.sourceLanguage) return false;
-    if (e.kind === 'show') return e.exercise.contextId === exercise.contextId || e.exercise.stimulus === exercise.stimulus;
+    if (e.kind === 'show') {
+      const previous = e.exercise;
+      if (previous.audio && !played.has(e.id)) return false;
+      return previous.contextId === exercise.contextId ||
+        previous.audio && previous.audio.id === exercise.audio?.id ||
+        (previous.audio?.transcript ?? previous.stimulus) === stimulus;
+    }
     return ['view','open','help'].includes(e.kind) &&
-      (e.anchor.contextId === exercise.contextId || e.shown?.stimulus === exercise.stimulus ||
-        e.shown?.lines?.some(line => line.text === exercise.stimulus));
+      (e.anchor.contextId === exercise.contextId || e.shown?.stimulus === stimulus ||
+        e.shown?.lines?.some(line => line.text === stimulus));
   });
 }
 
@@ -116,6 +141,7 @@ function recentlyExposed(rows, exercise, at, answers = exercise.answer.accepted)
 
 function grade(exercise, response, assisted) {
   if (exercise.answer.status === 'draft') return 'draft';
+  if (exercise.format === 'recording') return 'pending_review';
   const folded = normalize(response, exercise.responseLanguage);
   const matches = list => list.some(item => normalize(item, exercise.responseLanguage) === folded);
   const accepted = matches(exercise.answer.accepted);
@@ -163,6 +189,11 @@ export function createExerciseEvent(input, events = []) {
     event.shown = copy({stimulus:e.stimulus, stimulusVersion:e.stimulusVersion, stimulusLanguage:e.stimulusLanguage,
       prompt:e.prompt, promptLanguage:e.promptLanguage, responseLanguage:e.responseLanguage, options:e.options ?? [],
       exposureKeys:e.discloses ?? [], ...shown});
+    if (e.audio) {
+      // The transcript belongs to the immutable asset contract. Learners see only a playback prompt.
+      event.shown.mediaId = e.audio.id;
+      if (e.stimulus === e.audio.transcript) event.shown.stimulus = null;
+    }
     return event;
   }
   const start = rows.find(e => e.id === attemptId && e.kind === 'show');
@@ -182,6 +213,19 @@ export function createExerciseEvent(input, events = []) {
   const hints = attempt.filter(e => e.kind === 'hint');
   event.hintTimes = hints.map(e => e.at);
   event.firstAnswerId = first?.id ?? null;
+  if (kind === 'playback') {
+    const asset = start.exercise.audio;
+    const last = attempt.filter(e => e.kind === 'playback').at(-1);
+    const tolerance = asset && Math.max(150,asset.durationMs * .05);
+    check(!response && !first && !skipped && asset && shown.assetId === asset.id && shown.completed === true &&
+      shown.playbackRate === 1 && Number.isFinite(shown.durationMs) && Number.isFinite(shown.playedMs) &&
+      Math.abs(shown.durationMs - asset.durationMs) <= tolerance &&
+      shown.playedMs >= .95 * shown.durationMs && shown.playedMs <= shown.durationMs + tolerance &&
+      at - (last?.at ?? start.at) >= .90 * asset.durationMs,
+      'Listening needs completed playback of this asset at normal speed.');
+    event.playNumber = 1 + attempt.filter(e => e.kind === 'playback').length;
+    return event;
+  }
   if (kind === 'hint' || kind === 'skip' || kind === 'feedback') {
     check(response == null && !skipped && (kind !== 'skip' || !first), 'This attempt is closed or has an unexpected response.');
     if (kind === 'hint') event.hintTimes.push(at);
@@ -189,12 +233,24 @@ export function createExerciseEvent(input, events = []) {
   }
   check(!skipped && text(response) && start.exercise.format !== 'reveal' && (kind === 'revision') === Boolean(first),
     'Record the first answer once, with revisions linked afterward.');
+  const playbacks = attempt.filter(e => e.kind === 'playback');
+  if (start.exercise.demands.some(d => d.modality === 'listening')) {
+    check(playbacks.length > 0, 'Play the complete recording before answering this listening check.');
+    event.playbackIds = playbacks.map(e => e.id);
+  }
+  if (start.exercise.format === 'recording') {
+    const media = shown.recording;
+    check(media && typeof media.sha256 === 'string' && /^[a-f0-9]{64}$/.test(media.sha256) &&
+      response === 'sha256:' + media.sha256 && text(media.mimeType) && /^audio\/[a-zA-Z0-9.+-]+(?:;.*)?$/.test(media.mimeType) &&
+      Number.isSafeInteger(media.bytes) && media.bytes > 0 && Number.isFinite(media.durationMs) && media.durationMs > 0,
+      'A spoken submission requires the exact recording digest, media type, byte count and duration.');
+  }
   event.response = response;
   event.firstAnswerId = first?.id ?? id;
   event.firstResponse = first?.response ?? response;
   const exposed = recentlyExposed(rows, start.exercise, at, [...start.exercise.answer.accepted,response]);
-  const assisted = hints.length > 0 || attempt.some(e => e.kind === 'feedback') || exposed.length > 0;
-  event.helpReceiptIds = [...new Set([...hints,...exposed,...attempt.filter(e => e.kind === 'feedback')].map(e => e.id))];
+  const assisted = playbacks.length > 1 || hints.length > 0 || attempt.some(e => e.kind === 'feedback') || exposed.length > 0;
+  event.helpReceiptIds = [...new Set([...playbacks.slice(1),...hints,...exposed,...attempt.filter(e => e.kind === 'feedback')].map(e => e.id))];
   event.assisted = assisted;
   event.grade = grade(start.exercise, response, assisted);
   event.status = first ? 'revised' : event.grade;
@@ -209,10 +265,35 @@ export function createExerciseEvent(input, events = []) {
   else if (event.grade === 'draft') event.evidenceReason = 'Unreviewed draft; this response is unscored.';
   else if (assisted) event.evidenceReason = 'Help or a disclosed answer preceded this response.';
   else if (!event.fresh) event.evidenceReason = 'This stimulus was previously shown.';
+  else if (event.grade === 'pending_review') event.evidenceReason = 'Recording captured. A separate human rubric review is required.';
   else if (event.grade === 'needs_review') event.evidenceReason = 'The response falls outside the authored answer contract.';
   else if (!event.supports.length) event.evidenceReason = 'This task has no independently attributable demand.';
   else event.evidenceReason = 'First unaided response to a fresh stimulus.';
   return event;
+}
+
+// Caller authenticates and authorizes the independent reviewer on the server. This
+// receipt type has no learner-write path. Its recording digest refers to the exact
+// first submission and its rubric version comes from the frozen presentation.
+export function createReviewedRecordingEvent(input, events) {
+  const {learnerId, reviewerId, attemptId, answerId, sha256, rubricId, rubricVersion, verdict,
+    id = globalThis.crypto.randomUUID(), at = Date.now(), stream = 'learner'} = input;
+  check(stream === 'learner' && text(id) && Number.isFinite(at) && text(reviewerId) && text(learnerId) &&
+    reviewerId !== learnerId && ['match','mismatch','unresolved'].includes(verdict),
+    'An independent reviewer and an explicit human decision are required.');
+  const rows = timeline(events,learnerId,at,stream);
+  const start = rows.find(e => e.id === attemptId && e.kind === 'show');
+  const first = rows.find(e => e.attemptId === attemptId && e.kind === 'answer');
+  const rubric = start?.exercise.answer.rubric;
+  check(start?.exercise.format === 'recording' && start.exercise.answer.status === 'authored' &&
+    first?.id === answerId && first.response === 'sha256:' + sha256 && first.shown.recording?.sha256 === sha256 &&
+    rubric?.id === rubricId && rubric.version === rubricVersion &&
+    !rows.some(e => e.kind === 'review' && e.answerId === answerId), 'No eligible unreviewed original recording for this rubric.');
+  return {schema:EVENT_SCHEMA, kind:'review', stream, synthetic:false, id, at, learnerId, reviewerId,
+    sequence:1 + (rows.at(-1)?.at === at ? rows.at(-1).sequence : 0), source:'authenticated-human-rubric',
+    attemptId, answerId, sha256, rubricId, rubricVersion, verdict,
+    anchor:copy(start.anchor), exerciseId:start.exercise.id, independent:false,
+    evidenceReason:'Human rubric decision linked to the original recording.'};
 }
 
 const LOCAL_PREFIX = 'nabu.aligned-exercise.learner.v1/';
@@ -276,6 +357,11 @@ export function recordExerciseEvent(input) {
 export function dueQueue(events, learnerId, now = Date.now(), stream = 'learner') {
   const due = new Map(), attempts = new Map(), answered = new Set();
   const history = timeline(events, learnerId, now, stream);
+  const reviews = new Map();
+  for (const event of history) if (event.kind === 'review' && event.source === 'authenticated-human-rubric') {
+    // Multiple adjudications of the same response must never supply more observations.
+    reviews.set(event.answerId, reviews.has(event.answerId) ? null : event);
+  }
   const before = [];
   for (const [index,event] of history.entries()) {
     if (index) before.push(history[index-1]);
@@ -294,7 +380,9 @@ export function dueQueue(events, learnerId, now = Date.now(), stream = 'learner'
     if (event.kind !== 'answer' || answered.has(event.attemptId)) continue;
     answered.add(event.attemptId);
     const start = attempts.get(event.attemptId);
-    if (!event.independent || !start || start.exercise.answer.status !== 'authored') continue;
+    if (!start || start.exercise.answer.status !== 'authored') continue;
+    const review = reviews.get(event.id);
+    if (!event.independent && !review) continue;
     // Distinct storage keys from another tab can arrive after submission. Project using the full
     // observed prefix; preserve the initially recorded answer and its original assistance fields.
     const simultaneous = [];
@@ -305,20 +393,32 @@ export function dueQueue(events, learnerId, now = Date.now(), stream = 'learner'
     let observed;
     try {
       observed = createExerciseEvent({kind:'answer', learnerId, stream, anchor:event.anchor, id:event.id,
-        at:event.at, attemptId:event.attemptId, response:event.response}, [...before,...simultaneous]);
+        at:event.at, attemptId:event.attemptId, response:event.response,shown:event.shown}, [...before,...simultaneous]);
     } catch { continue; }
-    if (!observed.independent || observed.grade !== event.grade) continue;
+    if (observed.grade !== event.grade) continue;
+    let verdict = observed.grade;
+    if (start.exercise.format === 'recording') {
+      if (!review || review.at < event.at || !observed.fresh || observed.assisted ||
+        review.verdict === 'unresolved' || !observed.supports.length) continue;
+      try { createReviewedRecordingEvent(review,[...before,event]); } catch { continue; }
+      verdict = review.verdict;
+    } else if (!observed.independent) continue;
     for (const d of start.exercise.supports) {
       const key = scopedKey(start.exercise.sourceLanguage,d);
       const row = due.get(key);
       if (!row) continue;
-      const match = observed.grade === 'match';
+      const match = verdict === 'match';
       row.streak = match ? Math.min(5, row.streak + 1) : 0;
       const days = match ? 2 ** row.streak : 1;
       row.dueAt = event.at + days * DAY;
       row.reason = match ? 'Fresh unaided match. Review in ' + days + ' days.' : 'Fresh unaided miss. Revisit in one day.';
       row.independentCount++;
-      row.lastEventId = event.id;
+      row.lastEventId = review?.id ?? event.id;
+      if (review) {
+        row.reviewedAnswerId = event.id;
+        row.reason = match ? 'Human-reviewed unaided recording. Review in ' + days + ' days.' :
+          'Human-reviewed independent miss. Revisit in one day.';
+      }
       row.lastContextId = start.exercise.contextId;
       row.lastFormat = start.exercise.format;
       row.responseLanguage = start.exercise.responseLanguage;
@@ -336,7 +436,7 @@ function goalValue(goal, e) {
 }
 
 export function selectExercises({exercises, targetIds, events = [], learnerId, now = Date.now(), goal = 'reading',
-  skill, modality, responseLanguage, sourceLanguage, contextId, edition, dueOnly = false, stream = 'learner'}) {
+  skill, modality, responseLanguage, sourceLanguage, contextId, edition, dueOnly = false, stream = 'learner', mediaCapabilities = {}}) {
   const targets = new Set(targetIds.map(t => typeof t === 'string' ? t : t.id));
   const rows = timeline(events, learnerId, now, stream);
   const due = dueQueue(rows,learnerId,now,stream).filter(d => targets.has(d.targetId) &&
@@ -353,6 +453,8 @@ export function selectExercises({exercises, targetIds, events = [], learnerId, n
     let reason;
     if (sourceLanguage && e.sourceLanguage !== sourceLanguage) reason = 'Different source language.';
     else if (!e.targetIds.some(t => targets.has(t))) reason = 'No authored graph link to this target.';
+    else if (e.audio && mediaCapabilities.canPlay === false) reason = 'Audio playback is unavailable on this device.';
+    else if (e.format === 'recording' && mediaCapabilities.canRecord === false) reason = 'Audio recording is unavailable on this device.';
     else if (e.move === 'reveal' && contextId && !revealMatches(e,contextId,edition))
       reason = 'This reveal explains a different source or edition.';
     else if (responseLanguage && responseLanguage !== e.responseLanguage) reason = 'Different response language.';
@@ -380,6 +482,7 @@ export function selectExercises({exercises, targetIds, events = [], learnerId, n
     if (parts.reviewUrgency) why.push('checks a due ability in a fresh context');
     if (parts.goalRelevance) why.push('fits the ' + goal + ' goal');
     if (parts.observationValue) why.push(observed ? 'adds an independent observation' : 'can provide a first independent observation');
+    if (parts.observationValue && e.format === 'recording') why.push('requires independent human review of the recording');
     if (parts.combination) why.push(e.combinationReason);
     if (parts.recentFormatRepetition) why.push('recently used format (' + parts.recentFormatRepetition + ')');
     eligible.push({exercise:e, score, parts, reason:why.join(', ') || 'Authored practice for this target.'});
