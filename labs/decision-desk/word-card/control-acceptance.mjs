@@ -1,0 +1,50 @@
+const frame=document.querySelector('#app'),checks=[];
+const q=s=>frame.contentDocument?.querySelector(s);
+const wait=async fn=>{for(let n=0;n<650;n++){if(fn())return;await new Promise(r=>setTimeout(r,12));}throw Error('Timed out: '+fn+' / '+q('#status')?.textContent);};
+function check(value,label){if(!value)throw Error(label);checks.push(label);}
+const text=id=>q(id)?.textContent??'';
+function select(id,value){q(id).value=value;q(id).dispatchEvent(new Event('change'));}
+const click=s=>q(s).click();
+const row=i=>click('#steps button:nth-child('+i+')');
+async function fork(key,value){
+ select('#setting',key);select('#value',value);click('#compare');await wait(()=>!q('main[aria-busy]'));
+}
+try{
+ frame.src='/word-card/instructor.html?view=control';await wait(()=>text('#status')==='Replay ready.');
+ check(q('#steps').children.length===13,'Thirteen real frontend steps recorded');
+ check(text('#inspect').includes('Offer form recall')&&text('#inspect').includes('Try recalling the form'),'Card links recorded recommendation to the displayed control');
+ row(3);check(text('#inspect').includes('Nothing changed.')&&text('#inspect').includes('Wrote save'),'Saving changes the journal only');
+ row(6);check(text('#inspect').includes('Offer form recall → Keep reading'),'Unaided response releases the retrieval offer');
+ row(9);check(text('#inspect').includes('Reader requested this probe.'),'Manual probe is distinguished from card offer');
+ row(10);check(text('#inspect').includes('es-who')&&text('#inspect').includes('es-when'),'Fresh paired check records two distinct responses');
+ row(12);check(text('#inspect').includes('Try using it in a new sentence'),'Subsequent card shows production button without awarding production');
+ row(13);check(text('#inspect').includes('prior-weather-01')&&text('#inspect').includes('Reviewed sentence note'),'No-card fallback retains an independent recognition record');
+ click('#edit');await fork('help','before');
+ check(text('#delta').includes('Submit or skip recall · Keep reading → Offer form recall'),'First different policy decision occurs on answer after a hint');
+ check(text('#inspect').includes('assisted match'),'Inspector shows assisted answer');
+ await fork('answer','skip');check(text('#inspect').includes('unobserved')&&text('#inspect').includes('Wrote skip'),'Skip records no observed answer');
+ await fork('weather','unknown');row(13);check(text('#inspect').includes('Recognition unknown')&&text('#inspect').includes('explanation expanded'),'Missing recognition changes the no-card fallback display');
+ await fork('bridge','hidden');check(text('#delta').includes('Same next task throughout'),'Hiding a display edge leaves policy tied');
+ row(2);const edit=[...q('#inspect').querySelectorAll('button')].find(b=>b.textContent.startsWith('Test edited'));edit.click();
+ check(text('#inspect').includes('original unavailable'),'Fixed-offset source edit does not substitute for archived revision');
+ await fork('goal','reading');check(text('#delta').includes('Open passage · Offer form recall → Keep reading'),'Goal-only fork changes the initial policy');
+ await fork('priorRecall','absent');check(text('#delta').includes('Open passage · Offer form recall → Keep reading'),'Removing one prior miss changes the policy');
+ await fork('help','before');q('#name').value='Hint rehearsal';click('#save-scenario');check(text('#library').includes('Hint rehearsal'),'Explicit scenario save succeeds');
+ const d=text('#delta');click('#restore');await wait(()=>!q('main[aria-busy]'));check(text('#delta')===d,'Named scenario reproduces the same divergence');
+ const child=frame.contentWindow;let fileURL=null;
+ const origCreate=child.URL.createObjectURL,origClick=child.HTMLAnchorElement.prototype.click;
+ child.URL.createObjectURL=blob=>{fileURL=blob;return origCreate.call(child.URL,blob);};
+ child.HTMLAnchorElement.prototype.click=function(){};
+ click('#export');child.URL.createObjectURL=origCreate;child.HTMLAnchorElement.prototype.click=origClick;
+ const raw=await fileURL.text(),bundle=JSON.parse(raw);
+ check(!raw.includes('aguantaremos hasta')&&!raw.includes('authored-key":')&&bundle.schema==='nabu.trace/1'&&bundle.events.length===13&&!raw.includes('"response":'),'Export contains source pins and answer classes without raw text');
+ async function importBundle(obj){const dt=new child.DataTransfer();dt.items.add(new child.File([JSON.stringify(obj)],'fixture.json',{type:'application/json'}));
+ const inp=q('#trace-file');inp.files=dt.files;inp.dispatchEvent(new Event('change'));await wait(()=>!q('main[aria-busy]'));}
+ await importBundle(bundle);check(text('#status')==='Export verified event for event.','Export reproduces every event on the pinned build');
+ await importBundle({...bundle,build:'different'});check(text('#status').includes('original build'),'Different build cannot silently replay a trace');
+ click('#drive');await wait(()=>text('#next')==='Tap aguantaremos');q('#runner').contentDocument.querySelector('#word-es-storm').click();await wait(()=>text('#next')==='Save this occurrence');
+ check(q('#runner').contentDocument.querySelector('#card[open]')&&text('#inspect').includes('Wrote open'),'Interactive reader click is traced');
+ check(!Object.keys(localStorage).some(k=>k.startsWith('nabu.word-card.replay.v1/')),'Founder session did not persist reader history');
+ await finish(true);
+}catch(e){await finish(false,String(e));}
+async function finish(passed,error){await fetch('/__result',{method:'POST',body:JSON.stringify({passed,error,count:checks.length,checks})});}

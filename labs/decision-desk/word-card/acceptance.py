@@ -13,6 +13,7 @@ import webbrowser
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--browser", help="Browser executable to launch instead of the default browser")
+    parser.add_argument("--control-room", action="store_true")
     args = parser.parse_args()
     result = Queue(maxsize=1)
     desk = Path(__file__).resolve().parents[1]
@@ -31,7 +32,7 @@ def main():
               <style>iframe{width:390px;height:740px;border:1px solid #999}</style>
               <h1>Word card acceptance</h1><pre id="report">Running...</pre>
               <iframe id="app" title="Synthetic reader"></iframe>
-              <script type="module" src="/word-card/acceptance.mjs"></script>""")
+              <script type="module" src="/word-card/acceptance.mjs"></script>""".replace(b"/word-card/acceptance.mjs", b"/word-card/control-acceptance.mjs" if args.control_room else b"/word-card/acceptance.mjs"))
 
         def do_POST(self):
             if self.path != "/__result":

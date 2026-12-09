@@ -4,7 +4,7 @@ import { historyFor, profiles } from './histories.mjs';
 import { appendJournal, journalWarning, readJournal } from './journal.mjs';
 
 const $ = id => document.getElementById(id);
-const params = new URLSearchParams(location.search);
+const params = new URLSearchParams(globalThis.nabuFounderFixture?.params ?? location.search);
 const learner = profiles.find(p => p.id === params.get('learner')) ?? profiles[0];
 const goal = ['reading','friday'].includes(params.get('goal')) ? params.get('goal') : learner.goal;
 const lang = params.get('lang') === 'ar' ? 'ar' : 'es';
@@ -12,7 +12,11 @@ const languageName = lang === 'ar' ? 'العربية' : 'Español';
 const primaryId = lang === 'ar' ? 'ar-loan' : 'es-storm';
 const passageId = params.get('occurrence') ?? primaryId;
 const target = Object.hasOwn(OCCURRENCES, passageId) ? OCCURRENCES[passageId] : null;
-const seeded = historyFor(learner.id, lang);
+// The founder harness injects a tab-local journal into its same-origin, synthetic iframe.
+const rehearsal = globalThis.nabuFounderFixture;
+const seeded = rehearsal?.seed ?? historyFor(learner.id, lang);
+const clock = () => rehearsal ? rehearsal.time() : Date.now();
+const journal = () => rehearsal ? rehearsal.events : readJournal(lang, learner.id);
 const occurrenceButtons = new Map();
 const viewed = new Set();
 let selected = null;
@@ -21,15 +25,16 @@ let exercise = null;
 let lastLanguage = 'en';
 
 function events() {
-  return [...seeded, ...readJournal(lang, learner.id)];
+  return [...seeded, ...journal()];
 }
 
 function record(kind, occurrenceId, data = {}) {
   const event = encounter({
-    id: Array.from(crypto.getRandomValues(new Uint32Array(4)), n => n.toString(16).padStart(8,'0')).join(''),
-    learnerId: learner.id, kind, occurrenceId, at: Date.now(), ...data
+    id: rehearsal ? rehearsal.nextId() : Array.from(crypto.getRandomValues(new Uint32Array(4)), n => n.toString(16).padStart(8,'0')).join(''),
+    learnerId: learner.id, kind, occurrenceId, at: clock(), ...data
   });
-  appendJournal(lang, learner.id, event);
+  if (rehearsal) rehearsal.events.push(event);
+  else appendJournal(lang, learner.id, event);
   return event;
 }
 
@@ -122,7 +127,8 @@ function renderPassage() {
       }
     }
   });
-  for (const word of occurrenceButtons.values()) observer.observe(word);
+  if (rehearsal) recordView(target.id);
+  else for (const word of occurrenceButtons.values()) observer.observe(word);
   if (params.has('occurrence')) {
     const word = occurrenceButtons.get(target.id);
     word?.focus({preventScroll:true});
@@ -155,7 +161,7 @@ function openCard(term) {
   position = {ref:term.ref, button:anchor, left:window.scrollX, top:window.scrollY};
   selected = term;
   recordView(term.id);
-  const at = Date.now();
+  const at = clock();
   const offer = offerAt({events:events(), learnerId:learner.id, goal, occurrenceId:term.id, at});
   const open = record('open', term.id, {at, offer});
   $('headword').textContent = term.surface;
@@ -187,7 +193,7 @@ function openCard(term) {
     closeCard(false);
     present([result.promptId], 'card-offer', open.id);
   } : null;
-  const saved = readJournal(lang, learner.id).some(e => e.kind === 'save' && e.occurrenceId === term.id);
+  const saved = journal().some(e => e.kind === 'save' && e.occurrenceId === term.id);
   $('save').textContent = saved ? 'Saved' : 'Save card';
   $('save').disabled = saved;
   $('card').showModal();
@@ -243,7 +249,7 @@ function distinctEarlierPresentations(prompt, time) {
 
 function present(ids, origin, offerReceiptId = null) {
   const prompts = ids.map(id => PROMPTS[id]);
-  const shownAt = Date.now();
+  const shownAt = clock();
   const prior = distinctEarlierPresentations(prompts[0], shownAt);
   exercise = {prompts, shownAt, prior, helpAt:null, finished:false};
   for (const p of prompts) record('show', p.occurrenceId, {
@@ -283,7 +289,7 @@ function present(ids, origin, offerReceiptId = null) {
     const hint = document.createElement('p');
     hint.hidden = true;
     const help = button('Show a hint', () => {
-      exercise.helpAt = Date.now();
+      exercise.helpAt = clock();
       const p = prompts[0];
       record('hint', p.occurrenceId, {promptId:p.id, shownAt, priorExposures:prior, helpAt:exercise.helpAt, at:exercise.helpAt});
       hint.textContent = lang === 'es' ? 'Start with aguantar and add the future ending for “we.”' : 'The lending verb begins with أعا.';
@@ -313,7 +319,7 @@ function present(ids, origin, offerReceiptId = null) {
 function finishPractice(formData) {
   if (!exercise || exercise.finished) return;
   const {prompts, shownAt, helpAt, prior} = exercise;
-  const at = Date.now();
+  const at = clock();
   const responses = prompts.map(p => {
     const response = formData?.get(p.id) ?? null;
     return record(response === null ? 'skip' : 'answer', p.occurrenceId, {
@@ -355,7 +361,7 @@ function openReplay() {
   $('replay-current').hidden = false;
   const rec = decision(selected?.id ?? (target?.lang === lang ? target.id : primaryId));
   $('reason').textContent = rec.reason;
-  const rows = readJournal(lang, learner.id);
+  const rows = journal();
   const link = route('instructor.html');
   if (rows.length) link.searchParams.set('journal','1');
   $('instructor').href = link;

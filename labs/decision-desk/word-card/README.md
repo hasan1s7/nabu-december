@@ -2,6 +2,14 @@
 
 Tap the first *aguantaremos* in **Hasta que amaine**. Its meaning in the story appears first. Close the card and keep reading from the word you tapped. The second *aguantaremos* holds a door in place. It has the same spelling and a different card.
 
+## Founder control room
+
+Open the Decision Desk instructor rehearsal and select **Founder control room**, or run `python3 labs/decision-desk/word-card/run.py --control-room` from this branch. The loopback launcher needs Python 3.9+ and a current browser. For the two founders to share a hosted URL, the same build needs an approved, access-controlled preview. Both can run this private branch locally and exchange a redacted trace file now.
+
+**Drive the reader** executes the existing card and check handlers against a fresh in-memory synthetic journal. Select a timeline row to reopen its captured screen. **Fork session** runs the same action sequence on the baseline and a one-input variant. Initial read criteria come from the existing Friday retrieval fixture. The no-card lookup uses the reading-help resolver and its separately scoped weather evidence. The comparison reports the earliest changed observation, selected task and UI display separately. At the source gate, an edited revision preserves the word’s offsets while changing its sentence.
+
+The [trace contract](control-contract.mjs) versions the build, policy, initial fixture, operation, source pin, displayed result, receipts and policy state. The [runner](control-runner.mjs) preserves the real frontend screen in memory. The exported file contains the recipe and redacted receipt fields. Import verifies the build and re-executes the recipe before comparing every event. Only an explicitly named scenario persists locally. Run `python3 labs/decision-desk/word-card/control-build.py` after changing a runtime asset to update the build fingerprint. Run the founder browser gate with `python3 labs/decision-desk/word-card/acceptance.py --control-room`.
+
 ## Run it
 
 From the repository root or the extracted download, use Python 3.9+ and a modern browser.

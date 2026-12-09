@@ -12,6 +12,7 @@
   <div class="sheet">
     <header>
       <span class="masthead">Nabu <span> / </span> <small>Decision Desk</small></span>
+      <a href="?view=control" id="founder-link">Founder control room</a>
       <a id="reader-link" href="./index.html">Return to reader <span aria-hidden="true">↗</span></a>
     </header>
     <main id="main" tabindex="-1">
@@ -33,6 +34,9 @@
       <noscript>Enable JavaScript to run the instructor rehearsal.</noscript>
     </main>
   </div>
-  <script type="module" src="./instructor.mjs"></script>
+  <script type="module">
+    if (new URLSearchParams(location.search).get('view') === 'control') await import('./control-room.mjs');
+    else await import('./instructor.mjs');
+  </script>
 </body>
 </html>
