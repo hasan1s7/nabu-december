@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Instructor replay · Nabu</title>
+  <link rel="stylesheet" href="instructor.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to evidence</a>
+  <div class="sheet">
+    <header>
+      <span class="masthead">Nabu <span> / </span> <small>Decision Desk</small></span>
+      <a id="reader-link" href="./index.html">Return to reader <span aria-hidden="true">↗</span></a>
+    </header>
+    <main id="main" tabindex="-1">
+      <div class="kicker">Instructor rehearsal <span aria-hidden="true">·</span> Synthetic cases</div>
+      <h1 id="title">Tomorrow’s five minutes</h1>
+      <p id="intro" class="deck">Choose how to spend five minutes with this reader as each piece of evidence arrives.</p>
+      <div class="filters" aria-label="Rehearsal controls">
+        <label>Passage <select id="language"><option value="es">Spanish</option><option value="ar">Arabic</option></select></label>
+        <label id="reader-filter">Reader <select id="learner"></select></label>
+        <label id="goal-filter">Goal <select id="goal"><option value="reading">Read for pleasure</option><option value="friday">Friday transfer</option></select></label>
+      </div>
+      <p id="notice" role="status" class="notice"></p>
+      <div id="panel"></div>
+      <details id="ledger">
+        <summary>Decisions recorded in this browser</summary>
+        <div id="records"></div>
+      </details>
+      <p class="foot" id="foot"></p>
+      <noscript>Enable JavaScript to run the instructor rehearsal.</noscript>
+    </main>
+  </div>
+  <script type="module" src="./instructor.mjs"></script>
+</body>
+</html>

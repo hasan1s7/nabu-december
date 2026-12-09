@@ -1,5 +1,7 @@
 # Who gets the key?
 
+The [word-card rehearsal](../word-card/README.md) pairs a Spanish reading passage with the instructor’s three-way comparison. Its Arabic example transfers this role-tracking exercise to a loaned book.
+
 **Patrick, run the rehearsal before reading the answer key or opening the replay.** You have five minutes of class time to spend. A marked worksheet says one answer was correct. Choose what to teach on that basis first. The program saves your choice before revealing the evidence behind that answer.
 
 ## Run independently

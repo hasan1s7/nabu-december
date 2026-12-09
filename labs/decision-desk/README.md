@@ -4,6 +4,8 @@ Open [Nabu-Decision-Desk.html](Nabu-Decision-Desk.html) in a browser to run the 
 
 ## Three demonstrations
 
+For Patrick’s five-minute Spanish word-card rehearsal, start with [the passage and instructor walkthrough](word-card/README.md). It opens on *aguantaremos* and compares four synthetic reading histories. The Arabic example follows the recipient of a loaned book.
+
 - **A learner changes their answer.** From Desk, choose a practice language. At Word map you can swap the people or retell the same event from the recipient's side. A viewed item loses its fresh status. At Switch seats, one person describes a concealed scene and the other responds on the same device. Studio offers nine synthetic English audio files and local recording attachment for the other varieties.
 - **A real Nabu catalogue occurrence.** Choose Studio, then Open Nabu reader excerpt. Read Samer’s request and Layla’s reply. Tap قريب من المحطة, choose Return to the source words and inspect the source location. This connects the existing versioned Nabu catalogue format to the standalone Desk. It uses a two-segment extract of original Nabu material with provenance in catalogue-excerpt.json. Actor identity, tenant access and cloud sync are outside this build.
 - **An institutional source changes.** In Decision room choose a sector. Commit your interpretation and scope, then issue v2. A wording-only version can carry both fields. A changed assignment reopens the affected field. An incomplete v3 supports asking for clarification. Download the decision record to replay it with the CLI. A read-back never grants authorization.

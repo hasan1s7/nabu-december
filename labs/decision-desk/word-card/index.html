@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Nabu · Reader</title>
+  <link rel="stylesheet" href="card.css">
+</head>
+<body>
+  <a class="skip" href="#reading">Skip to passage</a>
+  <header class="mast">
+    <div class="wordmark"><span class="sigil" aria-hidden="true">n</span><span>Nabu</span></div>
+    <span class="section-name">Reader</span>
+    <button id="open-replay" class="quiet small" type="button">Reader replay</button>
+  </header>
+
+  <main id="reading" tabindex="-1" class="reading">
+    <div id="page-content" hidden>
+      <div class="reading-head">
+        <span class="target" id="target"></span>
+        <h1 id="title"></h1>
+      </div>
+      <article id="passage" aria-labelledby="title"></article>
+      <p class="passage-note">Tap the underlined word to open its card.</p>
+    </div>
+    <p id="load-status" role="status">Opening passage…</p>
+    <noscript>This reader needs JavaScript. Open the page with JavaScript enabled.</noscript>
+  </main>
+
+  <dialog id="card" aria-labelledby="headword">
+    <div class="sheet">
+      <div class="sheet-line"><span class="kicker" id="card-language">Word card</span>
+        <button class="icon" id="dismiss-card" type="button" aria-label="Close word card">×</button>
+      </div>
+      <h2 id="headword"></h2>
+      <div class="meaning" id="meaning"></div>
+      <div class="details-stack">
+        <details id="built"><summary>How it’s built</summary><p id="build-text"></p></details>
+        <details id="translations"><summary>Translation</summary>
+          <div id="languages" class="langs" aria-label="Choose a translation"></div>
+          <p id="translation" class="gloss" role="status" hidden></p>
+        </details>
+      </div>
+      <div id="suggestion" hidden><button type="button" id="try-action" class="practice-link"></button></div>
+      <div class="card-footer">
+        <button id="return-to-source" class="primary" type="button">Keep reading</button>
+        <button id="save" class="text-button" type="button">Save card</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="practice" aria-labelledby="practice-heading">
+    <div class="sheet">
+      <div class="sheet-line"><span class="kicker">Optional practice</span>
+        <button class="icon" id="dismiss-practice" type="button" aria-label="Close optional practice">×</button>
+      </div>
+      <h2 id="practice-heading"></h2>
+      <div id="exercise"></div>
+    </div>
+  </dialog>
+
+  <dialog id="replay" aria-labelledby="replay-heading">
+    <div class="sheet">
+      <div class="sheet-line"><span class="kicker">Synthetic replay</span>
+        <button class="icon" id="dismiss-replay" type="button" aria-label="Close reader replay">×</button>
+      </div>
+      <h2 id="replay-heading">Reader replay</h2>
+      <form id="replay-form" class="form-grid">
+        <label>Reader<select id="learner"></select></label>
+        <label>Goal<select id="goal"><option value="reading">Read for pleasure</option><option value="friday">Transfer on Friday</option></select></label>
+        <label>Target language<select id="lang"><option value="es">Español</option><option value="ar">العربية</option></select></label>
+        <button class="primary" type="submit">Read this passage</button>
+      </form>
+      <div id="replay-current">
+      <section class="replay-section"><h3>This reader’s next action</h3><p id="reason"></p></section>
+      <div class="replay-actions">
+        <button id="fresh" type="button" class="quiet">Try an unaided check</button>
+        <a id="instructor" href="instructor.html">Instructor replay</a>
+      </div>
+      <section class="replay-section" id="saved-section" hidden><h3>Saved occurrences</h3><div id="saved"></div></section>
+      </div>
+      <p id="storage-status" role="status" hidden></p>
+    </div>
+  </dialog>
+  <div class="sr" id="announce" role="status" aria-live="polite"></div>
+  <script type="module" src="reader.mjs"></script>
+</body>
+</html>
