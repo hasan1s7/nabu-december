@@ -77,7 +77,7 @@ test('source deep link survives unlock and missing storage fails closed',async()
  const target='/chapter/index.html?share='+crypto.randomUUID(),r=await serve(new Request(base+target,{headers:me}),env,{},100);
  const html=await r.text();assert.ok(html.includes('name="return_to" value="'+target+'"'));
  const form_token=html.match(/name="form_token" value="([^"]+)"/)[1];
- for(const [href,dest] of [[target,target],['https://elsewhere.invalid','/word-card/instructor.html?view=control']]){
+ for(const [href,dest] of [[target,target],['https://elsewhere.invalid','/word-card/instructor.html?view=score']]){
   const unlocked=await serve(new Request(base+'/unlock',{method:'POST',headers:{...me,'content-type':'application/x-www-form-urlencoded'},body:new URLSearchParams({return_to:href,form_token,password:env.NABU_PREVIEW_PASSWORD})}),env,{},100);
   assert.equal(unlocked.headers.get('Location'),dest);
   const cookie=unlocked.headers.get('Set-Cookie').split(';')[0];

@@ -32,8 +32,9 @@ async function acceptsForm(token,env,id,now){
  const signature=Uint8Array.from(parts[3].match(/../g),pair=>parseInt(pair,16));
  return crypto.subtle.verify('HMAC',await keyFor(env.NABU_COOKIE_KEY),signature,formMessage(id,expiry,parts[2]));
 }
-const deskHome='/word-card/instructor.html?view=control';
+const deskHome='/word-card/instructor.html?view=score';
 function destination(path){
+ if(path==='/word-card/instructor.html?view=control')return path;
  if(path==='/chapter/index.html'||/^\/chapter\/index\.html\?share=[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(path))return path;
  return deskHome;
 }
@@ -67,7 +68,7 @@ export async function serve(req,env,assets,now=Math.floor(Date.now()/1000)){
  }
  if(!['GET','HEAD'].includes(req.method))return response(null,405);
  if(!await valid(req,env,id,now))return req.method==='HEAD'?response(null,200,'text/html; charset=utf-8'):loginForm(env,id,now,200,'',back);
- if(url.pathname==='/')return response(null,302,'text/plain',{Location:'/word-card/instructor.html?view=control'});
+ if(url.pathname==='/')return response(null,302,'text/plain',{Location:deskHome});
  if(!Object.hasOwn(assets,url.pathname))return response('Unknown preview asset.',404);
  const [mime,body]=assets[url.pathname];return response(req.method==='HEAD'?null:body,200,mime);
 }

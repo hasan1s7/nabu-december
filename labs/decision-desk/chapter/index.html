@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Shared reading · Nabu</title><link rel="stylesheet" href="./chapter.css">
-<header><a href="../word-card/instructor.html?view=control">Nabu / Decision Desk</a><button id="shelf">Shared shelf</button></header>
+<title>Shared reading · Nabu</title><link rel="stylesheet" href="./chapter.css"><link rel="stylesheet" href="../motif/display.css">
+<header><a href="../word-card/instructor.html?view=score">Nabu / Decision Desk</a><button id="shelf">Shared shelf</button></header>
 <main><p id="notice" role="status"></p>
 <section id="home"><h1>Read a chapter together</h1><p>Bring something you want to read. Leave your cofounder a note on the line that caught your eye.</p>
 <form id="import"><label>Chapter title <input id="title" maxlength="180" required></label>
@@ -18,7 +18,7 @@
 <article id="passage" aria-label="Chapter text"></article>
 <section id="detail" hidden><button id="back">Return to the line</button><h2 id="selection" dir="auto"></h2>
 <p id="local-line" dir="auto"></p><h3 id="status"></h3><div id="candidates"></div>
-<details><summary>Why these lines?</summary><p id="trace"></p></details>
+<button id="inspect-tap">Inspect this tap</button><details><summary>Why these lines?</summary><p id="trace"></p></details>
 <form id="compose"><label>Supporting line (optional) <input id="support" type="number" min="1" step="1" placeholder="Line number"></label>
 <label>Your note <textarea id="note" dir="auto" maxlength="1500" rows="3" required></textarea></label>
 <label>Note language <select id="note-language"></select></label>

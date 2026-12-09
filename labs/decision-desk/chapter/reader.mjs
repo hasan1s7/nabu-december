@@ -1,3 +1,5 @@
+import {startTap,record,acknowledge} from '../motif/receipt.mjs';
+import {inspectDisplay} from '../motif/receipt-view.mjs';
 import {canonical,languages,pin,revision,verify} from './edition.mjs';
 import {indexChapter,evidence} from './evidence.mjs';
 
@@ -93,6 +95,8 @@ function draw(mark=anchor||received?.packet.anchor){
  el('next').disabled=(page+1)*pageSize>=shown.length;
  el('page').textContent='Page '+(page+1)+' of '+Math.ceil(shown.length/pageSize);
 }
+let displayReceipt=null;
+const build=await fetch('../word-card/control-build.json').then(r=>r.json()).then(r=>r.build).catch(()=>null);
 function choose(p){
  if(anchor)drafts.set(anchor.start,{note:el('note').value,line:el('support').value,lang:el('note-language').value});
  const draft=drafts.get(p.start);
@@ -112,6 +116,12 @@ function choose(p){
  el('support').max=index.rows.length;
  el('audience').textContent=partner?'Share the entire chapter, marked words, supporting line and note with '+partner+'.':'Connect to the shared shelf to see the recipient.';
  el('share').disabled=!partner;draw();el('detail').scrollIntoView({block:'start'});
+ if(!build){displayReceipt=null;el('inspect-tap').hidden=true;return;}
+ const tap=startTap({pin:p,sourceLanguage:chapter.lang,helpLanguage:'en',goal:'read',mode:'private-tab',build});
+ const retrieval=record(tap,'retrieve',{policy:result.trace.policy,status:result.status,candidates:result.candidates});
+ const context=result.candidates.map(c=>({label:'Reopen line '+c.line+' · '+c.kind,pin:c.pin}));
+ const visible=acknowledge(tap,retrieval,el('status'),{origin:'source-candidates',controls:[el('back')],context});
+ displayReceipt={tap,visible};
 }
 el('import').onsubmit=event=>{event.preventDefault();run(async()=>{
  const text=canonical(el('text').value),lang=el('language').value,title=el('title').value.trim();
@@ -149,6 +159,11 @@ el('compose').onsubmit=event=>{event.preventDefault();run(async()=>{
 });};
 function closeDetail(){el('detail').hidden=true;if(anchor)jump(anchor);}
 el('back').onclick=closeDetail;
+el('inspect-tap').onclick=()=>{
+ if(!displayReceipt)return;
+ inspectDisplay(displayReceipt.tap,displayReceipt.visible,{locate:p=>verify(index.text,index.rev,p),
+  returnTo:p=>{el('detail').hidden=true;jump(p);}});
+};
 el('prev').onclick=()=>{page--;el('detail').hidden=true;draw();};
 el('next').onclick=()=>{page++;el('detail').hidden=true;draw();};
 el('to-anchor').onclick=()=>jump(received.packet.anchor);

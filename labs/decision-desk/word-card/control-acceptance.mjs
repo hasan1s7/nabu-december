@@ -53,8 +53,8 @@ try{
  check(text('#clue').includes('سيكون هناك لاحقًا')&&text('#trace').includes('other entry'),'Spanish to Arabic uses the guarded remote citation');
  findButton('#clue','Try a fresh line').click();check(text('#clue').includes('Tendrá el móvil apagado.'),'Fresh contrast changes the wording');
  findButton('#clue','Skip').click();check(text('#trace').includes('unobserved'),'Skipping writes no recognition result');
- select('#scene','ar-hillside');select('#help','es');click('#excerpt button');check(text('#clue').includes('un manantial'),'RTL Arabic passage resolves a Spanish clue');
- q('#gloss').value='un manantial';click('#find');check(text('#matches').includes('ar-hillside')&&!text('#matches').includes('ar-consultation'),'Reverse gloss navigation returns attested readings only');
+ select('#source','ar');select('#scene','ar-hillside');select('#help','es');click('#excerpt button');check(text('#clue').includes('un manantial'),'RTL Arabic passage resolves a Spanish clue');
+ q('#gloss').value='un manantial';click('#find');check(q('#matches [data-work="ar-hillside"]')&&!q('#matches [data-work="ar-consultation"]'),'Reverse gloss navigation returns attested readings only');
  await finish(true);
 }catch(e){await finish(false,String(e));}
 async function finish(passed,error){await fetch('/__result',{method:'POST',body:JSON.stringify({passed,error,count:checks.length,checks})});}
