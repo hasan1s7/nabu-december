@@ -11,14 +11,38 @@ test('authentication gates every source asset before and after unlock',async()=>
  assert.equal((await serve(req('/app.mjs',{...owner,'oai-authenticated-user-email':'stranger@example.test'}),env,assets)).status,403);
  assert.match(await (await serve(req('/app.mjs',owner),env,assets)).text(),/Shared password/);
  for(const who of [owner,second]){
-  const form=(pw,origin=root)=>req('/unlock',{...who,origin,'content-type':'application/x-www-form-urlencoded'},{method:'POST',body:'password='+pw});
-  assert.equal((await serve(form('bad'),env,assets)).status,403);
-  assert.equal((await serve(form('test-only','https://elsewhere.example'),env,assets)).status,403);
+  const token=await tokenFor(who);
+  const form=(pw,origin=root)=>post(who,token,{origin},pw);
+  assert.equal((await serve(form('bad'),env,assets,100)).status,403);
   const unlocked=await serve(form('test-only'),env,assets,100);
   assert.equal(unlocked.status,303);
   const cookie=unlocked.headers.get('Set-Cookie').split(';')[0];
   assert.equal(await (await serve(req('/app.mjs',{...who,cookie}),env,assets,101)).text(),'private fixture');
   assert.match(await (await serve(req('/app.mjs',{...(who===owner?second:owner),cookie}),env,assets,101)).text(),/Shared password/);
   assert.match(await (await serve(req('/app.mjs',{...who,cookie}),env,assets,20000)).text(),/Shared password/);
+ }
+});
+
+async function tokenFor(who,now=100){
+ const page=await (await serve(req('/',who),env,assets,now)).text();
+ return page.match(/name="form_token" value="([^"]+)"/)[1];
+}
+function post(who,token,headers={},password='test-only'){
+ return new Request('https://internal.test/unlock',{method:'POST',
+  headers:{...who,'content-type':'application/x-www-form-urlencoded',...headers},
+  body:new URLSearchParams({password,form_token:token})});
+}
+test('actual form allows a public origin, opaque origin or missing origin through an internal routing host',async()=>{
+ for(const headers of [{origin:'https://public.test'},{origin:'null'},{}]){
+  const form=await tokenFor(owner);
+  assert.equal((await serve(post(owner,form,headers),env,assets,101)).status,303);
+ }
+});
+test('only a fresh signed form issued to this founder unlocks the preview',async()=>{
+ const token=await tokenFor(owner);
+ for(const [who,value,now,headers] of [[second,token,101,{}],[owner,'',101,{}],[owner,token,701,{}],
+  [owner,token.replace(/.$/,(x)=>x==='1'?'0':'1'),101,{}],[owner,token,101,{'sec-fetch-site':'cross-site'}]]){
+  const result=await serve(post(who,value,headers),env,assets,now);
+  assert.equal(result.status,403);assert.equal(result.headers.get('set-cookie'),null);
  }
 });
