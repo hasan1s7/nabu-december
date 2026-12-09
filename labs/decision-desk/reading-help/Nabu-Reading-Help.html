@@ -1,0 +1,172 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Nabu · Hasta que amaine</title>
+<style>
+:root{--paper:#f9f8f1;--ink:#1a382f;--green:#235b44;--line:#ccdacd;--dim:#52665a}*{box-sizing:border-box}body{background:var(--paper);color:var(--ink);margin:0;font:16px/1.5 system-ui,sans-serif}header,main,footer{width:min(100% - 36px,680px);margin:auto}header{padding:19px 0;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between}.brand{font:bold 26px Georgia,serif}.tag,small{color:var(--dim);font-size:.83rem}main{padding:36px 0 14px}h1{font:400 clamp(36px,8vw,57px)/1.08 Georgia,serif;letter-spacing:-.04em;margin:12px 0 24px}article>p{font:clamp(19px,4vw,23px)/1.65 Georgia,serif;margin:1em 0}button,select{font:inherit;color:var(--ink)}button,summary,select{cursor:pointer}button{background:#fffef8;border:1px solid var(--line);border-radius:7px;padding:7px 12px}button:hover{border-color:var(--green)}button:focus-visible,summary:focus-visible,select:focus-visible{outline:3px solid #93671c;outline-offset:3px}.word{background:transparent;border:0;border-radius:2px;padding:0;color:var(--green);font:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}.word[aria-expanded=true]{background:#dbe9d9}aside{border-inline-start:3px solid #84a78a;background:#edf2e8;border-radius:0 10px 10px 0;padding:13px 16px;font-size:.93rem}aside strong{font:500 21px/1.35 Georgia,serif}aside p{margin:5px 0 10px}aside details{margin:9px 0}aside .controls{display:flex;gap:7px;flex-wrap:wrap;margin-top:13px}aside .primary{background:var(--green);color:white}.quiet{background:transparent}footer{border-top:1px solid var(--line);padding:14px 0 32px;font-size:.87rem}.tools{margin-top:14px;color:var(--dim)}.tools label{display:block;margin:12px 0}.tools select{max-width:100%;padding:6px}li{margin:6px 0}summary{color:var(--green)}[hidden]{display:none!important}#status{margin:12px 0;color:var(--dim)}.tip{color:var(--dim);font-size:.85rem}h2{font-size:1rem}ul{padding-left:20px}
+</style><header><span class="brand">Nabu</span><span class="tag">Español · Reader</span></header><main><h1 lang="es">Hasta que amaine</h1><article id="passage" lang="es" aria-label="Spanish passage"></article><p id="status" role="status"></p><p class="tip">Tap an underlined word for help in this sentence.</p></main><footer><details id="saved-panel"><summary>Saved places <span id="count"></span></summary><ul id="saved"></ul></details><details class="tools"><summary>Rehearse this passage</summary><label>Synthetic reader <select id="reader"><option value="new">No prior record</option><option value="returning">Prior independent recognition</option></select></label><p>Try <i>aguantaremos</i>, <i>amaine</i>, then <i>ráfaga</i>. The first gust lookup for each reader simulates a temporary outage.</p><details><summary>Lookup receipts</summary><ol id="log"></ol></details></details></footer><script type="module">const SOURCES=[{"id":"es/refugio","version":1,"lang":"es","title":"Hasta que amaine","segments":[{"id":"rain","text":"La lluvia borró el camino de vuelta. Desde la ventana del refugio, Inés contaba los segundos entre un trueno y el siguiente."},{"id":"storm","text":"Le pasé la última manta. «Si viene otra ráfaga, aguantaremos aquí hasta que amaine»."},{"id":"door","text":"La puerta volvió a ceder. «Entonces aguantaremos la puerta entre los dos», dijo Inés."},{"id":"quiet","text":"Un rato después oímos el agua caer del tejado, gota a gota."}],"annotations":[{"id":"es-storm","segmentId":"storm","start":48,"end":60,"quote":"aguantaremos","prefix":"Le pasé la última manta. «Si viene otra ráfaga, ","suffix":" aquí hasta que amaine»."},{"id":"es-hold","segmentId":"door","start":36,"end":48,"quote":"aguantaremos","prefix":"La puerta volvió a ceder. «Entonces ","suffix":" la puerta entre los dos», dijo Inés."}]}];const OCCURRENCES={"es-storm":{"id":"es-storm","ref":{"contentId":"es/refugio","version":1,"annotationId":"es-storm"},"lang":"es","sourceId":"es/refugio","revision":1,"spanId":"es-storm","segmentId":"storm","start":48,"end":60,"surface":"aguantaremos","title":"Hasta que amaine","lemma":"aguantar","senseId":"es/aguantar/endure","constructionId":"es/future-indicative-1pl","meaning":"We’ll hold out here until the storm lets up.","build":"aguantar + -emos. Here the infinitive aguantar takes -emos to mark first-person plural future: we will.","translations":{"en":"we’ll hold out","ar":"سنصمد","zh":"我们会撑下去","fr":"nous tiendrons bon","ru":"мы продержимся","tr":"dayanacağız","de":"wir werden durchhalten","ko":"우리는 버틸 거예요","ja":"私たちは持ちこたえるだろう","it":"resisteremo","pt":"vamos aguentar"}},"es-hold":{"id":"es-hold","ref":{"contentId":"es/refugio","version":1,"annotationId":"es-hold"},"lang":"es","sourceId":"es/refugio","revision":1,"spanId":"es-hold","segmentId":"door","start":36,"end":48,"surface":"aguantaremos","title":"Hasta que amaine","lemma":"aguantar","senseId":"es/aguantar/support","constructionId":"es/future-indicative-1pl","meaning":"We’ll hold the door in place together.","build":"aguantar + -emos. Here the infinitive aguantar takes -emos to mark first-person plural future: we will.","translations":{"en":"we’ll hold the door in place","ar":"سنُمسك الباب في مكانه","zh":"我们会扶住门","fr":"nous maintiendrons la porte en place","ru":"мы удержим дверь","tr":"kapıyı tutacağız","de":"wir werden die Tür festhalten","ko":"우리가 문을 잡고 있을 거예요","ja":"私たちがドアを支えます","it":"terremo ferma la porta","pt":"vamos segurar a porta"}}};
+function locateOccurrence(item, ref) {
+  if (!ref || !item || ref.contentId !== item.id || ref.version !== item.version)
+    return {status:"different_source_version"};
+  const matches = (item.annotations || []).filter(a => a.id === ref.annotationId);
+  if (matches.length !== 1) return {status:"unknown_occurrence"};
+  const a = matches[0];
+  const segments = (item.segments || []).filter(s => s.id === a.segmentId);
+  if (segments.length !== 1 || typeof segments[0].text !== "string")
+    return {status:"unknown_segment"};
+  const s = segments[0], chars = Array.from(s.text);
+  if (!Number.isSafeInteger(a.start) || !Number.isSafeInteger(a.end) ||
+      a.start < 0 || a.end <= a.start || a.end > chars.length)
+    return {status:"invalid_span"};
+  const before = chars.slice(0,a.start).join(""), quote = chars.slice(a.start,a.end).join(""),
+        after = chars.slice(a.end).join("");
+  if (quote !== a.quote || typeof a.prefix !== "string" || typeof a.suffix !== "string" ||
+      !before.endsWith(a.prefix) || !after.startsWith(a.suffix))
+    return {status:"source_changed"};
+  return {status:"located",contentId:item.id,version:item.version,segmentId:s.id,annotationId:a.id,
+    conceptId:a.conceptId||null,quote,scalar:[a.start,a.end],utf16:[before.length,before.length+quote.length]};
+}
+
+const edition = SOURCES.find(s => s.id === 'es/refugio' && s.version === 1);
+function span(id, quote) {
+  const segment = edition.segments.find(s => s.id === 'storm');
+  const index = segment.text.indexOf(quote);
+  if (index < 0 || index !== segment.text.lastIndexOf(quote)) throw Error('Ambiguous authoring span');
+  const prefix = segment.text.slice(0, index);
+  const start = Array.from(prefix).length;
+  return {id, segmentId:segment.id, start, end:start + Array.from(quote).length, quote,
+    prefix, suffix:segment.text.slice(index + quote.length)};
+}
+const passage = {...edition, annotations:[...edition.annotations, span('wind-eases','amaine'), span('gust','ráfaga')]};
+const sense = 'es/amainar/weather-eases';
+const profiles = {new:'No prior record', returning:'Prior independent recognition'};
+const prior = Object.freeze({id:'prior-weather-01', source:'es/puerto', revision:1, span:'viento',
+  quote:'Al anochecer amainó el viento.', prompt:'What happened to the wind?', response:'It eased.',
+  key:'It eased.', sense, skill:'recognition', first:true, helpAt:null, at:'2026-12-01T13:00:00Z'});
+const notes = {
+  'wind-eases':{sense, gloss:'Until the wind lets up.', detail:'They plan to stay in the shelter until the gusts ease.'},
+  gust:{sense:'es/ráfaga/gust',gloss:'A sudden gust of wind.',detail:'Another gust would keep them in the shelter.'}
+};
+function anchor(id) {
+  const ref = {contentId:passage.id,version:passage.version,annotationId:id};
+  const hit = locateOccurrence(passage, ref);
+  if (hit.status !== 'located') throw Error('Original occurrence unavailable');
+  return {source:hit.contentId,revision:hit.version,segment:hit.segmentId,span:id,range:hit.scalar,quote:hit.quote};
+}
+function resolve(ref, history, fail = false) {
+  const pinned = anchor(ref.span);
+  if (pinned.source !== ref.source || pinned.revision !== ref.revision) throw Error('Original revision unavailable');
+  const base = {anchor:pinned, practice:null, evidenceIds:[]};
+  if (fail) return {...base,status:'failed',message:'Help didn’t load. Your place is here.'};
+  const card = OCCURRENCES[ref.span];
+  if (card) return {...base,status:'card',gloss:card.meaning,detail:card.build};
+  const note = notes[ref.span];
+  const evidence = history.find(e => e.sense === note.sense && e.skill === 'recognition' && e.first &&
+    e.helpAt === null && e.response === e.key);
+  return {...base,status:'source-note',gloss:note.gloss,detail:note.detail,expanded:!evidence,
+    evidenceIds:evidence ? [evidence.id] : [], previous:evidence ?? null};
+}
+function performLookup({reader,ref,previousAttempts,requestId,at}) {
+  const history = reader === 'returning' ? [prior] : [];
+  const failed = ref.span === 'gust' && !previousAttempts.some(e => e.anchor.span === ref.span);
+  const result = resolve(ref,history,failed);
+  const receipt = {id:requestId,reader,at,anchor:result.anchor,status:result.status,
+    evidenceIds:result.evidenceIds,practice:null,synthetic:true};
+  return {result,receipt};
+}
+
+
+const prefix='nabu.reading-help.portable.v1/';
+let reader='new';
+try {reader=sessionStorage.getItem(prefix+'reader')||'new';}catch{}
+function entries(kind){const p=prefix+reader+'/'+kind+'/';return Object.keys(localStorage).filter(k=>k.startsWith(p)).map(k=>JSON.parse(localStorage.getItem(k)));}
+globalThis.nabuOfflineRequest=async (path,body={})=>{
+ if(path==='session'){if(!Object.hasOwn(profiles,body.reader))throw Error('Unknown reader');reader=body.reader;sessionStorage.setItem(prefix+'reader',reader);return {reader};}
+ const key=prefix+reader+'/';
+ if(path==='state')return {reader,passage,profiles,saved:entries('saved'),attempts:entries('attempts').map(x=>x.receipt).sort((a,b)=>a.at.localeCompare(b.at))};
+ if(body.expectedReader!==reader)throw Error('Reader changed');
+ if(path==='lookup'){
+   const cached=localStorage.getItem(key+'attempts/'+body.id);if(cached)return JSON.parse(cached);
+   const a=performLookup({reader,ref:body.ref,previousAttempts:entries('attempts').map(x=>x.receipt),requestId:body.id,at:new Date().toISOString()});
+   localStorage.setItem(key+'attempts/'+body.id,JSON.stringify(a));return a;
+ }
+ if(path==='save'){
+   const a=JSON.parse(localStorage.getItem(key+'attempts/'+body.id));if(!a||a.result.status==='failed')throw Error('No usable help');
+   const ref=a.result.anchor;localStorage.setItem(key+'saved/'+JSON.stringify([ref.source,ref.revision,ref.span]),JSON.stringify(ref));return {saved:ref};
+ }
+ throw Error('Unknown action');
+};
+const el=id=>document.getElementById(id);
+function make(tag,text) {const n=document.createElement(tag);if(text!==undefined)n.textContent=text;return n;}
+function control(label,fn,cls='') {const b=make('button',label);b.type='button';b.className=cls;b.onclick=fn;return b;}
+const request=globalThis.nabuOfflineRequest ?? (async function(path,body){
+  const response=await fetch('/api/'+path,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{cache:'no-store'});
+  const data=await response.json();if(!response.ok)throw Object.assign(Error(data.error),{status:response.status});return data;
+});
+let state, active, sequence=0, profileEpoch=0;
+const buttons=new Map();
+function dismiss(restore=true) {
+  sequence++;
+  if(!active)return;
+  const {button,top,left,box}=active;box.remove();button.setAttribute('aria-expanded','false');active=null;
+  if(restore){button.focus({preventScroll:true});window.scrollTo(left,top);}
+}
+function renderUsage(){
+  el('count').textContent='('+state.saved.length+')';
+  const list=el('saved');list.replaceChildren();
+  if(!state.saved.length)list.append(make('li','No saved places yet.'));
+  for(const ref of state.saved){const li=make('li');li.append(control(ref.quote+' · '+ref.segment,()=>{
+    const b=buttons.get(ref.span);
+    if(ref.source!==state.passage.id || ref.revision!==state.passage.version || !b){el('status').textContent='The saved revision is unavailable.';return;}
+    el('saved-panel').open=false;b.focus();b.scrollIntoView({block:'center'});openHelp(ref,b);
+  }));list.append(li);}
+  el('log').replaceChildren(...state.attempts.map(a=>make('li',a.anchor.quote+' · '+a.status+' · '+a.anchor.source+' v'+a.anchor.revision+' · '+a.anchor.span+' ['+a.anchor.range.join(', ')+') · '+(a.evidenceIds.join(', ')||'no recognition evidence used')+' · no practice assigned')));
+}
+function renderPassage(){
+  const article=el('passage');article.replaceChildren();buttons.clear();el('reader').value=state.reader;
+  for(const seg of state.passage.segments){const p=make('p'),chars=Array.from(seg.text);let pos=0;
+    for(const a of state.passage.annotations.filter(a=>a.segmentId===seg.id).sort((a,b)=>a.start-b.start)){
+      p.append(chars.slice(pos,a.start).join(''));
+      const b=control(a.quote,()=>openHelp({source:state.passage.id,revision:state.passage.version,span:a.id},b),'word');
+      b.dataset.span=a.id;b.setAttribute('aria-expanded','false');buttons.set(a.id,b);p.append(b);pos=a.end;
+    }
+    p.append(chars.slice(pos).join(''));article.append(p);
+  }
+  renderUsage();
+}
+async function openHelp(ref,b){
+  const position=active?.button===b?active:{top:window.scrollY,left:window.scrollX};dismiss(false);
+  const id=sequence, epoch=profileEpoch, box=make('aside');box.lang='en';box.tabIndex=-1;box.setAttribute('aria-label','Help for '+b.textContent);
+  box.append(make('p','Looking up '+b.textContent+'…'),control('Keep reading',()=>dismiss()));
+  b.closest('p').after(box);b.setAttribute('aria-expanded','true');active={top:position.top,left:position.left,button:b,box};box.focus({preventScroll:true});
+  try{
+    const result=await request('lookup',{id:crypto.randomUUID(),expectedReader:state.reader,ref});
+    if(epoch!==profileEpoch)return;
+    if(!state.attempts.some(a=>a.id===result.receipt.id)){state.attempts.push(result.receipt);renderUsage();}
+    if(id!==sequence)return;
+    const {result:r,receipt}=result;box.replaceChildren();box.dataset.kind=r.status;
+    const bar=make('div');bar.className='controls';bar.append(control('Keep reading',()=>dismiss(),'primary'));
+    if(r.status==='failed'){box.append(make('strong',r.message));bar.append(control('Retry lookup',()=>openHelp(ref,b)));box.append(bar);return;}
+    box.append(make('strong',r.gloss));
+    const detail=make('details');detail.append(make('summary',r.status==='card'?'How it’s built':'In this sentence'),make('p',r.detail));detail.open=!!r.expanded;box.append(detail);
+    if(r.previous){const d=make('details');d.append(make('summary','Earlier example'),make('p',r.previous.quote),make('p',r.previous.prompt+' You answered “'+r.previous.response+'” independently.'));box.append(d);}
+    const isSaved=state.saved.some(s=>s.source===ref.source&&s.revision===ref.revision&&s.span===ref.span);
+    const save=control(isSaved?'Saved':'Save this place',async()=>{
+      save.disabled=true;
+      try{const reply=await request('save',{id:receipt.id,expectedReader:state.reader});if(epoch!==profileEpoch)return;
+        if(!state.saved.some(s=>s.span===reply.saved.span&&s.source===reply.saved.source&&s.revision===reply.saved.revision))state.saved.push(reply.saved);
+        save.textContent='Saved';renderUsage();el('status').textContent='Place saved.';}
+      catch{save.disabled=false;el('status').textContent='Save failed. Try again from this place.';}
+    });save.disabled=isSaved;bar.append(save);box.append(bar);
+  }catch{if(id!==sequence)return;box.dataset.kind='failed';box.replaceChildren(make('strong','Help is unavailable. Your place is here.'),control('Keep reading',()=>dismiss()),control('Retry lookup',()=>openHelp(ref,b)));}
+}
+async function start(choice){
+  const epoch=++profileEpoch;dismiss(false);el('reader').disabled=true;el('status').textContent='';
+  try {
+    if(choice)await request('session',{reader:choice});
+    let next;try{next=await request('state');}catch(e){if(choice||e.status!==401)throw e;await request('session',{reader:'new'});next=await request('state');}
+    if(epoch===profileEpoch){state=next;renderPassage();}
+  }catch{el('passage').replaceChildren();el('saved').replaceChildren();el('log').replaceChildren();el('count').textContent='';el('status').replaceChildren('The reader could not load. ',control('Try again',()=>start(choice)));}
+  finally{if(epoch===profileEpoch)el('reader').disabled=false;}
+}
+el('reader').onchange=()=>start(el('reader').value);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&active){e.preventDefault();dismiss();}});
+start();
+</script></html>
