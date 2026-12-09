@@ -98,3 +98,14 @@ Checks exercise actual modules, explicit Chrome API fixtures and real ASGI/SQLit
 They do not establish an installed Chrome runtime. Native permissions, real
 selection injection, microphone/tab audio and browser layout still need an
 installed-extension acceptance pass. Minimum declared Chrome remains 116.
+
+## Open an excerpt in the founder reader
+
+In the Capture panel, review the selected words and context. Choose **Use this
+excerpt in the founder reader** and **Export selection file**. Open that file
+under **Bring your own text** in the founder preview. This local transfer works without
+a connected translation or learning server. A captured exact range uses UTF-16
+offsets into the excerpt. If the user edits the excerpt and the same quote
+appears twice, the reader asks them to locate it. The file omits the page
+address, title, account details, notes and player position. It can reopen the
+imported excerpt. It cannot navigate back to the live browser tab.

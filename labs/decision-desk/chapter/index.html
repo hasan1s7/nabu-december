@@ -3,15 +3,24 @@
 <title>Shared reading · Nabu</title><link rel="stylesheet" href="./chapter.css"><link rel="stylesheet" href="../motif/display.css">
 <header><a href="../word-card/instructor.html?view=score">Nabu / Decision Desk</a><button id="shelf">Shared shelf</button></header>
 <main><p id="notice" role="status"></p>
-<section id="home"><h1>Read a chapter together</h1><p>Bring something you want to read. Leave your cofounder a note on the line that caught your eye.</p>
-<form id="import"><label>Chapter title <input id="title" maxlength="180" required></label>
-<label>Chapter language <select id="language"></select></label>
-<label>Chapter text <textarea id="text" dir="auto" rows="6" maxlength="90000" required></textarea></label>
-<label>Or open a text file or PDF <input id="file" type="file" accept=".txt,.pdf,text/plain,application/pdf"></label>
-<small>The draft stays in this tab. Reloading before you share discards it.</small>
+<section id="home"><h1>Read something together</h1><p>Paste a passage from any app, open a file, or bring a selection saved with Nabu.</p>
+<form id="import"><label>Chapter text <textarea id="text" dir="auto" rows="5" maxlength="90000" required></textarea></label>
+<label>Chapter language <select id="language" required><option value="" disabled>Choose a language</option></select></label>
+<label>Title (optional) <input id="title" maxlength="180"></label>
+<label>Or open a text file, PDF or Nabu selection (.json) <input id="file" type="file" accept=".txt,.pdf,.json,text/plain,application/pdf,application/json"></label>
+<details id="try-capture"><summary>Try an example from another app</summary>
+<p>See the same line with and without the surrounding passage.</p>
+<button type="button" id="example-web">From a web page</button>
+<button type="button" id="example-message">From a message</button></details>
+<p id="import-status" role="status"></p><small>This draft stays in this tab until you choose to share it. Reloading discards it.</small>
 <button class="primary">Start reading</button></form>
-<h2>Shared notes</h2><div id="notes"></div><button hidden id="more">Older notes</button></section>
+<h2>Shared notes</h2><p id="shelf-status" role="status"></p><div id="notes"></div><button hidden id="more">Older notes</button></section>
 <section id="reading" hidden><p id="edition"></p><h1 id="book-title" dir="auto"></h1>
+<aside id="capture-panel" hidden aria-label="Where this passage came from">
+<strong id="capture-origin"></strong><span id="capture-location"></span>
+<p id="capture-status"></p><button type="button" hidden id="captured-words">Show selected words in this copy</button>
+<a id="source-page" hidden rel="noopener noreferrer" referrerpolicy="no-referrer" target="_blank"></a>
+</aside>
 <section hidden id="received"><h2>Reader’s note</h2><p id="credit"></p><blockquote id="observation" dir="auto"></blockquote>
 <button id="to-anchor">Go to marked words</button><button id="to-support" hidden>Go to supporting line</button></section>
 <nav aria-label="Chapter pages"><button id="prev">Previous</button><span id="page"></span><button id="next">Next</button></nav>

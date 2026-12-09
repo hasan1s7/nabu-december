@@ -30,3 +30,38 @@ test('worker never overwrites an unsaved capture unless deliberately replaced',a
 test('worker sends configured credential only to controlled API helper',async t=>{const w=await workerFixture(t);w.local.connection=config;const r=await w.send({type:'server-request',path:'capture',method:'POST',body:{}});assert.equal(r.ok,true);assert.equal(w.calls[0].config,config);assert.equal(w.calls[0].path,'capture');});
 
 test('YouTube source retains the video ID but drops tracking tokens',()=>{assert.equal(X.sourceURL('https://www.youtube.com/watch?v=abcdefghijk&token=secret#private'),'https://www.youtube.com/watch?v=abcdefghijk');});
+
+test('reader file preserves the exact UTF-16 occurrence in its excerpt and includes only capture fields',()=>{
+ const text='🌒 العين ثم العين',quote='العين',start=text.lastIndexOf(quote);
+ const packet=X.readerSelectionPacket({text:quote,context:text,contextSelectionStart:start,contextSelectionEnd:start+quote.length,
+  pageLanguage:'ar-LB',sourceUrl:'https://example.test/private/document',sourceTitle:'Private',offsetSeconds:42,
+  note:'private note',transcript:'private transcript',meaning:'private gloss',_nabuDraftOwner:'private account'});
+ assert.deepEqual(packet,{schema:'nabu.app-capture/1',kind:'web',text,lang:'ar',selection:{start,end:start+quote.length,unit:'utf16',quote}});
+});
+
+test('reader export keeps repeated unanchored quotes unresolved and refuses stale explicit offsets',()=>{
+ const packet=X.readerSelectionPacket({text:'dos',context:'dos y dos',sourceLang:'en'});
+ assert.deepEqual(packet.selection,{quote:'dos'});assert.equal(packet.text,'dos y dos');assert.equal(packet.lang,undefined);
+ assert.throws(()=>X.readerSelectionPacket({text:'dos',context:'dos y dos',contextSelectionStart:1,contextSelectionEnd:4}),/matches/);
+ assert.equal(X.readerSelectionPacket({text:'dos',context:'unrelated private line'}).text,'dos');
+});
+
+test('reader export accepts a declared language or current page hint, never a stale panel default',()=>{
+ const manual={text:'门',pageLanguage:'en',sourceLang:'zh-CN',sourceLanguageEdited:true};
+ assert.equal(X.readerSelectionPacket(manual).lang,'zh');
+ assert.equal(X.readerSelectionPacket({text:'门',pageLanguage:'zh-Hans',sourceLang:'en'}).lang,'zh');
+ assert.equal(X.readerSelectionPacket({text:'门',sourceLang:'es',sourceLanguageOrigin:'page-declared'}).lang,undefined);
+ assert.throws(()=>X.readerSelectionPacket({text:'   '}));
+});
+
+test('Chrome export is read by the chapter adapter with repeat, revision and owner boundaries intact',async()=>{
+ const {normalizeCapture,restoreCapture}=await import('../labs/decision-desk/chapter/app-capture.mjs');
+ const context='📖\r\nLes yeux et les yeux.',quote='yeux',start=context.lastIndexOf(quote);
+ const draft={text:quote,context,pageLanguage:'fr-CA',sourceUrl:'https://example.test/private',note:'not shared'};
+ const packet=X.readerSelectionPacket({...draft,contextSelectionStart:start,contextSelectionEnd:start+quote.length});
+ const imported=await normalizeCapture(JSON.parse(JSON.stringify(packet)),'es');
+ assert.equal(imported.selectionStatus,'pinned');assert.equal(imported.lang,'fr');assert.equal(imported.origin.url,null);
+ assert.equal(imported.pin.start,imported.text.lastIndexOf(quote));assert.equal(imported.pin.quote,quote);
+ assert.equal((await restoreCapture(imported,{...imported,text:imported.text.replace('Les','Des')})).status,'unavailable');
+ assert.equal((await normalizeCapture(X.readerSelectionPacket(draft),'fr')).selectionStatus,'ambiguous');
+});

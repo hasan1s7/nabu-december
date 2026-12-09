@@ -1,5 +1,6 @@
 /** Review an explicit native share in the current account. This controller has
- * no persistence or fetch boundary. Only the existing intake form sends text.
+ * no automatic export or fetch boundary. A reader can explicitly send a local
+ * passage file to the existing native export chooser.
  */
 export function installNativeCaptureReview({document=globalThis.document,window=globalThis.window,native=window?.NabuNative,getSession,stageDraft,before=document?.querySelector('#main')}={}) {
  if(!native?.pendingCapture||!native?.discardCapture)return {start:async()=>{},destroy(){}};
@@ -16,7 +17,13 @@ export function installNativeCaptureReview({document=globalThis.document,window=
   removeNotice();notice=document.createElement('aside');notice.className='panel native-capture-notice';notice.setAttribute('aria-label','Shared text');
   const copy=document.createElement('p');copy.setAttribute('role','status');copy.textContent=message;notice.append(copy);
   const actions=document.createElement('div');actions.className='button-row';
-  if(review){const button=document.createElement('button');button.type='button';button.className='button primary';button.textContent='Review shared text';button.disabled=busy;button.addEventListener('click',()=>void reviewPending());actions.append(button);}
+  if(review){const button=document.createElement('button');button.type='button';button.className='button primary';button.textContent='Review shared text';button.disabled=busy;button.addEventListener('click',()=>void reviewPending());actions.append(button);
+   if(pending?.text&&typeof native.exportFile==='function'){
+    const save=document.createElement('button');save.type='button';save.className='button secondary';
+    save.textContent='Export passage file';save.disabled=busy;
+    save.addEventListener('click',()=>void reviewPending({exportPassage:true}));actions.append(save);
+   }
+  }
   const discard=document.createElement('button');discard.type='button';discard.className='button secondary';discard.textContent='Discard';discard.disabled=busy;
   discard.addEventListener('click',()=>void discardPending());actions.append(discard);notice.append(actions);
   if(before?.parentNode)before.parentNode.insertBefore(notice,before);else document.body.append(notice);
@@ -50,11 +57,11 @@ export function installNativeCaptureReview({document=globalThis.document,window=
    if(!destroyed&&token===epoch&&serial===readSerial){pending=null;owner=null;show(!account&&error?.code==='NATIVE_CAPTURE_SIGN_IN_REQUIRED'?'Sign in to Nabu, then share the text again. It has not been sent or imported.':'This share could not be opened. Keep the original material and retry in Nabu; no import was confirmed.');}
   }
  }
- async function reviewPending() {
+ async function reviewPending({exportPassage=false}={}) {
   if(busy||!pending||destroyed)return;
   const token=epoch,capture=pending,account=owner;
   if(!same(account,session())){await discardPending();return;}
-  busy=true;show('Opening the shared draft…');
+  busy=true;show(exportPassage?'Preparing the passage file…':'Opening the shared draft…');
   try {
    await clearBarrier;
    if(destroyed||token!==epoch||!same(account,session()))return;
@@ -62,6 +69,18 @@ export function installNativeCaptureReview({document=globalThis.document,window=
    const latest=await native.pendingCapture();
    if(destroyed||token!==epoch||!same(account,session()))return;
    if(!latest||latest.id!==capture.id){pending=null;owner=null;show('The shared text changed or expired. Share it again.');return;}
+   if(exportPassage){
+    if(!latest.text||latest.sourceUrl||typeof native.exportFile!=='function'){
+     busy=false;show('Add passage text before exporting a reading copy.',{review:true});return;
+    }
+    // This is the native handoff's own copy. The sending app gave us no source
+    // edition, surrounding text, return URL or verified source-app identity.
+    const packet={schema:'nabu.app-capture/1',kind:'text',text:latest.text};
+    if(latest.kind==='selection'&&latest.text.length<=2048)packet.selection={quote:latest.text};
+    await native.exportFile('nabu-capture.json',JSON.stringify(packet));
+    if(destroyed||token!==epoch||!same(account,session()))return;
+    busy=false;show('If you saved the file, open it in the chapter reader. Your shared text is still available here until it expires.',{review:true});return;
+   }
    const result=await stageDraft({text:latest.text,title:latest.title,sourceUrl:latest.sourceUrl,language:latest.language});
    if(destroyed||token!==epoch||!same(account,session()))return;
    if(result?.staged){
@@ -78,7 +97,7 @@ export function installNativeCaptureReview({document=globalThis.document,window=
     };
     busy=false;show(messages[result?.reason]||'The shared draft could not be opened. Your current passage is still available.',{review:true});
    }
-  }catch{if(!destroyed&&token===epoch){busy=false;show('The shared draft could not be opened. Try again while this account is connected.',{review:true});}}
+  }catch{if(!destroyed&&token===epoch){busy=false;show(exportPassage?'The export was cancelled or could not finish. You can try again or review the shared text.':'The shared draft could not be opened. Try again while this account is connected.',{review:true});}}
   finally{if(token===epoch){busy=false;if(refreshPending){refreshPending=false;void inspect();}}}
  }
  const captureListener=()=>void inspect();

@@ -1,6 +1,22 @@
 # Reading a chapter together
 
-Open **Read a chapter together** from the founder Control Room. Bring a text file, pasted chapter, or text-bearing PDF. Choose the source language, select a word, and inspect the lines Nabu can justify showing. Sharing is an explicit action. The recipient sees the sender, the note in its own language, and the archived text with the original selection.
+Open **Bring your own text** from the Decision Desk. Paste an excerpt or open a text file, text-bearing PDF or Nabu selection file. Choose the source language, select a word, and inspect the lines Nabu can justify showing. Sharing is an explicit action. The recipient sees the sender, the note in its own language, and the archived text with the original selection.
+
+## Bringing a selection from another app
+
+The reader offers the same passage in two forms under **Try an example from another app**. A page sends its context and a selected word. A message sends just the reply. Both examples run locally in the selected reading language.
+
+| Input | What the reader can use | What can be reopened |
+| --- | --- | --- |
+| Browser selection exported by the Chrome side panel | Selected words, available surrounding text, declared language or page-language hint, and range when known | A validated occurrence in the reviewed copy |
+| Native share or selected text exported by Nabu’s mobile review | The text explicitly supplied by the other app; the reader chooses a language when missing | The copy; mobile share supplies no verified originating app position |
+| Paste from messages, documents or captions | Only the pasted characters | The reader selects an occurrence in that copy |
+| PDF or document capture | Extracted PDF text, or an excerpt with an optional supplied page number | Text in the archived edition; a page number describes provenance |
+| Timed caption capture | Supplied caption text and optional cue times | Text in the captured edition; the time label does not start a media player |
+
+The shared input schema is `nabu.app-capture/1`. New adapters should pass only the excerpt and the provenance they can substantiate. Text is required. Selection ranges are half-open offsets in the producer’s raw text, declared as UTF-16 units or Unicode scalars. A quoted selection without offsets must match exactly once. A stale explicit range cannot be rescued by guessing another occurrence. Normalization preserves original spelling, converts line endings, and computes the edition digest before producing reader offsets.
+
+Unknown schemas and unsupported kinds give a paste fallback. A bare link supplies no passage. Supplied page URLs are optional and opened only by the reader. Message links, credentials, query strings and fragments are excluded from source navigation. The Chrome and mobile exports omit original page URLs. A founder share archives the reviewed text, title, selected span and note through the existing account-checked shelf. Capture origin metadata stays in the importing tab.
 
 ## Which problem comes first?
 
@@ -28,7 +44,7 @@ From the private repository root with Node 24 and Python 3:
 ```sh
 cd labs/decision-desk
 python founder-preview/build.py /tmp/nabu-chapter-worker.mjs
-node --test founder-preview/*.test.mjs word-card/*.test.mjs motif/*.test.mjs
+node --test chapter/*.test.mjs founder-preview/*.test.mjs word-card/*.test.mjs motif/*.test.mjs
 node founder-preview/chapter-browser.mjs /tmp/nabu-chapter-worker.mjs /path/to/browser
 ```
 

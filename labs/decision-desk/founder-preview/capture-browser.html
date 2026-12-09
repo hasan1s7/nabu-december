@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><title>App handoff acceptance</title>
+<!-- Local browser acceptance only. Copy next to the other founder-preview files in the
+     static QA tree, serve the Decision Desk root, and open /founder-preview/capture-browser.html.
+     The founder preview builder intentionally excludes this file. -->
+<h1>App handoff acceptance</h1><output id="result" aria-live="polite">Running…</output>
+<ol id="checks"></ol><iframe title="Chapter reader under test" style="width:min(100%,25rem);height:32rem"></iframe>
+<script type="module">
+const frame=document.querySelector('iframe'), result=document.getElementById('result');
+let count=0;
+const doc=()=>frame.contentDocument;
+const field=id=>doc().getElementById(id);
+const busy=()=>doc().querySelector('main')?.inert;
+const marked=()=>doc().querySelector('#passage mark[data-capture]');
+function check(ok,label){
+ if(!ok)throw new Error(label);
+ const li=document.createElement('li');li.textContent=label;document.getElementById('checks').append(li);count++;
+}
+async function until(condition,label){
+ const limit=performance.now()+6000;
+ while(!condition()){
+  if(performance.now()>limit)throw new Error(label);
+  await new Promise(resolve=>setTimeout(resolve,25));
+ }
+}
+const unexpected=[];
+async function home(){
+ const loaded=new Promise(resolve=>{frame.onload=resolve;});
+ frame.src='../chapter/index.html';await loaded;
+ await until(()=>typeof field('file')?.onchange==='function'&&!busy(),'Reader did not finish opening');
+ // Follow the shipped page normally. After its startup shelf read, none of these interactions
+ // should need a fetch. Refuse any attempt before it leaves the test frame.
+ frame.contentWindow.fetch=async()=>{unexpected.push('fetch');throw new Error('Unexpected fetch during local import');};
+}
+function input(id,value){
+ field(id).value=value;field(id).dispatchEvent(new frame.contentWindow.Event('input',{bubbles:true}));
+}
+async function upload(packet){
+ const w=frame.contentWindow,transfer=new w.DataTransfer();
+ transfer.items.add(new w.File([JSON.stringify(packet)],'capture.json',{type:'application/json'}));
+ field('file').files=transfer.files;field('file').dispatchEvent(new w.Event('change',{bubbles:true}));
+ await until(()=>!busy()&&field('file').value==='','File review did not finish');
+}
+async function submit(){
+ field('import').requestSubmit();
+ await until(()=>!busy()&&!field('reading').hidden,'Passage did not open');
+}
+const text='🪶 Una nota.\nOtra nota.', quote='nota', start=text.lastIndexOf(quote);
+const valid={schema:'nabu.app-capture/1',kind:'web',title:'Dos notas',lang:'es',text,
+ selection:{unit:'utf16',start,end:start+quote.length,quote},url:'https://reader.example.invalid/passage'};
+async function run(){
+ if(!['127.0.0.1','localhost','[::1]'].includes(location.hostname))throw new Error('Run on the local QA origin only');
+ await home();await upload(valid);
+ check(!field('home').hidden&&field('text').value===text,'File contents land in the review form before opening');
+ await submit();
+ check(marked()?.textContent===quote&&marked().closest('p').dataset.line==='2','The supplied occurrence points to the second identical word');
+ check(!field('source-page').hidden&&field('source-page').href===valid.url,'A page-only return link preserves the safe source URL');
+ check(!frame.contentWindow.location.href.includes(quote),'The selected text stays out of the reader URL');
+ const firstNote=[...field('passage').querySelector('[data-line="1"]').querySelectorAll('button')].find(b=>b.textContent===quote);
+ firstNote.click();
+ check(field('local-line').textContent.startsWith('🪶'),'A normal reader tap opens the other occurrence');
+ field('back').click();
+ const focusLine=()=>doc().activeElement?.closest('p')?.dataset.line;
+ await until(()=>focusLine()==='1'&&marked()?.closest('p').dataset.line==='1','Reader did not return to the tapped first occurrence');
+ field('captured-words').click();
+ await until(()=>!busy()&&focusLine()==='2','Restore did not finish on the second occurrence');
+ check(marked()?.textContent===quote&&marked().closest('p').dataset.line==='2','Return to captured words uses the original pin');
+
+ await home();await upload({...valid,kind:'message',selection:{quote}});await submit();
+ check(!marked()&&field('captured-words').hidden,'A repeated quote without coordinates never picks an occurrence');
+ check(field('source-page').hidden,'A message capture with a URL provides no external return link');
+ check(field('capture-status').textContent.trim().length>0,'Ambiguous selection has a user-visible status');
+
+ const arabic='🪶 فتح الكتاب.\r\nأغلق الكتاب.',word='الكتاب';
+ const scalarStart=Array.from(arabic.slice(0,arabic.lastIndexOf(word))).length;
+ await home();await upload({schema:valid.schema,kind:'caption',lang:'ar',title:'جملتان',text:arabic,startMs:3500,endMs:7000,
+  selection:{unit:'scalar',start:scalarStart,end:scalarStart+Array.from(word).length,quote:word}});await submit();
+ check(marked()?.textContent===word&&marked().closest('p').dataset.line==='2'&&marked().closest('p').lang==='ar',
+  'An Arabic caption with scalar positions and CRLF reopens the second occurrence');
+ check(field('capture-location').textContent.trim().length>0&&field('source-page').hidden,
+  'A caption time is shown without inventing an external media link');
+
+ await home();await upload({...valid,selection:{...valid.selection,quote:'Otra'}});await submit();
+ check(!marked()&&field('captured-words').hidden,'Stale coordinates never relocate to another matching word');
+
+ await home();await upload(valid);input('text',text.replace('Otra','Esta'));await submit();
+ check(!marked()&&field('source-page').hidden,'An edited copy loses its external source and original selection');
+
+ await home();await upload({...valid,schema:'nabu.app-capture/99'});
+ check(!field('home').hidden&&!field('text').value,'An unknown capture version cannot be opened as a valid edition');
+ field('language').value='es';field('language').dispatchEvent(new frame.contentWindow.Event('change',{bubbles:true}));
+ input('title','Un fragmento');input('text','Apenas amanecía.');await submit();
+ check(field('passage').textContent.includes('amanecía')&&!marked(),'Ordinary pasted text still opens in the reader');
+ check(unexpected.length===0,'Import, lookup and return performed zero fetches after startup');
+ result.textContent=count+' browser checks passed';
+}
+run().catch(error=>{result.textContent='Failed after '+count+' checks · '+error.message;});
+</script></html>

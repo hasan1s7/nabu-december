@@ -10,7 +10,7 @@ files = sorted([
     '../motif/scenes.mjs','../motif/retrieve.mjs','../motif/score.mjs','../motif/move-map.mjs',
     'instructor.html','instructor.css','../core.mjs','../kernel.mjs','../source-anchor.mjs',
     '../chapter/index.html','../chapter/reader.mjs','../chapter/chapter.css','../chapter/edition.mjs',
-    '../chapter/evidence.mjs','../reading-help/book-model.mjs',
+    '../chapter/app-capture.mjs','../chapter/capture-examples.mjs','../chapter/evidence.mjs','../reading-help/book-model.mjs',
     '../reading-help/lookup.mjs','../reading-help/ui.mjs','../reading-help/index.html',
 ])
 assets = {name: sha256((root / name).read_bytes()).hexdigest() for name in files}

@@ -1,4 +1,4 @@
-import {LANGUAGES,capturePayload,saveFingerprint,draftStorageKey,storedDraft,draftStorageValues,connectionIdentity} from './common.js';
+import {LANGUAGES,readerSelectionPacket,capturePayload,saveFingerprint,draftStorageKey,storedDraft,draftStorageValues,connectionIdentity} from './common.js';
 import * as M from './nabu-media.js';
 import {installCircuitPanel} from './circuit-panel.js';
 const $=id=>document.getElementById(id);let draft={},config=null,blob=null,url='',busy=false,recording=false,transcribing=false,translationGeneration=0,connectionGeneration=0,recordGeneration=0;
@@ -23,6 +23,20 @@ function action(id,fn){$(id).addEventListener('click',async event=>{event.preven
 $('capture-form').addEventListener('input',async event=>{if(busy)return;if(['selection','source-language'].includes(event.target.id))clearReading();draft.acknowledged=false;$('save').disabled=false;$('save').textContent='Save word & note to Nabu';if(['selection','meaning','source-language','target-language'].includes(event.target.id)){draft.conceptId='';translationGeneration++;}try{await persist();}catch(e){say('Draft could not be kept: '+e.message);}});
 $('capture-form').addEventListener('change',async event=>{if(event.target.id==='source-language'){draft.sourceLanguageEdited=true;draft.sourceLanguageOrigin='learner-declared';}if(['source-language','target-language'].includes(event.target.id)){clearReading();draft.conceptId='';translationGeneration++;draft.acknowledged=false;$('save').disabled=false;}try{await persist();}catch(e){say(e.message);}});
 action('settings',()=>chrome.runtime.openOptionsPage());
+action('export-reader-selection',()=>{
+ const packet=readerSelectionPacket(values());
+ const file=new Blob([JSON.stringify(packet)],{type:'application/json'});
+ const objectUrl=URL.createObjectURL(file);
+ const link=document.createElement('a');
+ link.href=objectUrl;link.download='nabu-selection.nabu.json';
+ document.body.append(link);
+ try{
+  link.click();
+  say('Selection file prepared. In the founder reader, open the file, check its text and language, then choose Start reading.');
+ }finally{
+  link.remove();setTimeout(()=>URL.revokeObjectURL(objectUrl),1000);
+ }
+});
 action('capture',async()=>{if(busy)throw new Error('Finish the current save first.');const generation=connectionGeneration,pending=values();const replace=!pending.acknowledged&&!!(pending.text||pending.meaning||pending.note);if(replace&&!confirm('Replace the unsaved capture? Its unsaved text and note will be discarded.')){say('Kept your current draft.');return;}await persistDraft(pending,generation);if(generation!==connectionGeneration)return;const d=await message({type:'capture-selection',replace});if(generation!==connectionGeneration)return;fill(d);say('Selection captured. Check the context, then find or enter its meaning.');});
 action('listen',()=>speech.play({text:$('selection').value,language:$('source-language').value,rate:1}));
 action('show-reading',()=>{const r=M.romanize($('selection').value,$('source-language').value);if(!$('selection').value.trim())throw new Error('Select or type a word first.');const el=$('reading');el.hidden=!el.hidden;el.textContent=(r.available?r.text+' - ':'')+r.warning;$('show-reading').textContent=el.hidden?'Show transliteration':'Hide transliteration';$('show-reading').setAttribute('aria-expanded',String(!el.hidden));});

@@ -52,6 +52,28 @@ export function capturedCircuitSource(draft){
  }
  return source;
 }
+/** Explicit local handoff to the versioned chapter reader. Restrict the file
+ * to the selection, its visible source text and a known language hint. */
+export function readerSelectionPacket(draft){
+ const quote=String(draft.text??'').trim();
+ const context=String(draft.context??'');
+ if(!quote||quote.length>2000||context.length>1500)throw Error('Choose up to 2,000 characters and up to 1,500 characters of context.');
+ const {contextSelectionStart:start,contextSelectionEnd:end}=draft;
+ let text,selection;
+ if(start!==undefined||end!==undefined){
+  if(!Number.isSafeInteger(start)||!Number.isSafeInteger(end)||start<0||end<=start||end>context.length||context.slice(start,end)!==quote)
+   throw Error('The selection no longer matches its context. Capture the words again.');
+  text=context;selection={start,end,unit:'utf16',quote};
+ }else{
+  // Let the reader ask about repeated occurrences instead of choosing one here.
+  text=context.includes(quote)?context:quote;
+  selection={quote};
+ }
+ const lang=draft.sourceLanguageEdited?pageLanguageHint(draft.sourceLang):pageLanguageHint(draft.pageLanguage);
+ const packet={schema:'nabu.app-capture/1',kind:draft.sourceUrl?'web':'text',text,selection};
+ if(lang)packet.lang=lang==='zh-CN'?'zh':lang;
+ return packet;
+}
 export function allowsCircuitRequest(path,method){
  if(typeof path!=='string'||path.length>1000||!path.startsWith('circuit/')||/[\\#\s]/u.test(path))return false;
  let url,route;try{url=new URL(path,'https://nabu.invalid/');route=decodeURIComponent(url.pathname.slice(1));}catch{return false;}

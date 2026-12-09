@@ -8,7 +8,7 @@ const $=id=>document.getElementById(id);
 const style=name=>{const link=e('link');link.rel='stylesheet';link.href='../motif/'+name;document.head.append(link);};
 style('desk.css');style('display.css');
 document.title='Decision Desk · Nabu';document.body.classList.add('terrain');
-$('founder-link').textContent='Action replay';$('reader-link').textContent='Open a chapter';$('reader-link').href='../chapter/index.html';
+$('founder-link').textContent='Action replay';$('reader-link').textContent='Bring your own text';$('reader-link').href='../chapter/index.html';
 $('main').innerHTML=`<div class="reader-top"><h1 id="scene-title"></h1><span id="edition"></span></div>
 <section class="sample"><article id="excerpt" aria-label="Reading passage"></article><div id="clue"></div></section>
 <section class="skillsheet" aria-labelledby="map-title"><h2 id="map-title">What can I do with this word?</h2><p class="map-intro">Try an outlined move, or keep reading.</p><div id="all-moves"></div><div id="move-info" role="status"></div></section>

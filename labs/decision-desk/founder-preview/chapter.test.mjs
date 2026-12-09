@@ -85,3 +85,13 @@ test('source deep link survives unlock and missing storage fails closed',async()
  }
  assert.equal((await serve(new Request(base+'/api/chapters',{headers:me}),env,{},100)).status,401);db.close();
 });
+
+test('an explicit chapter share keeps app locator and account hints out of the saved note',async()=>{
+ const {session,db}=setup(),author=await session(members[0]),recipient=await session(members[1]),packet=make();
+ const sent={...packet,origin:{url:'https://example.test/thread/private-id',page:7},nativeAccount:'device-fixture',anchor:{...packet.anchor,sourceApp:'sender-fixture'}};
+ assert.equal((await author('/api/chapters',post(sent))).status,200);
+ const saved=await (await recipient('/api/chapters/'+packet.id)).json();
+ assert.equal(saved.packet.text,packet.text);assert.equal(saved.packet.anchor.quote,packet.anchor.quote);
+ assert.doesNotMatch(JSON.stringify(saved.packet),/private-id|device-fixture|sender-fixture/);
+ db.close();
+});
