@@ -3,17 +3,25 @@
 <link rel="icon" href="data:,"><title>Night Sky · Nabu Observatory</title>
 <style>
 :root{color-scheme:dark;--bg:#0b101c;--panel:#101827;--ink:#eef0ed;--muted:#a4afbd;--gold:#f2cc88;--blue:#94b6c9;--line:#344052;font:15px/1.5 "Segoe UI",system-ui,sans-serif}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink)}header,main,footer{max-width:1300px;margin:auto}header{height:66px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 4vw}.brand{font:600 19px Georgia;letter-spacing:.12em}.brand i{color:var(--gold);font-style:normal;margin-right:11px}.mono,.eyebrow,summary,label,small{font:11px/1.5 ui-monospace,monospace;letter-spacing:.08em}.eyebrow{text-transform:uppercase;color:var(--gold)}main{padding:28px 4vw 16px}.heading,.bar,.tools,.scales,.actions,.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.heading{justify-content:space-between;margin-bottom:18px}h1,h2,h3,p{margin:0}h1{font:normal clamp(32px,4.3vw,62px)/1.1 Georgia,serif;letter-spacing:-.045em}.subtitle{color:var(--muted);margin-top:7px}button,select{font:inherit;color:var(--ink);background:#151e2d;border:1px solid var(--line);border-radius:5px;min-height:39px;padding:7px 12px;cursor:pointer}button:hover,select:hover{border-color:#a5baca}button:focus-visible,select:focus-visible,summary:focus-visible,[role=button]:focus-visible{outline:3px solid #a5dfff;outline-offset:2px}button[aria-pressed=true],.on{border-color:var(--gold);color:var(--gold);background:#332e27}.atlas{border:1px solid #485063;border-radius:12px;overflow:hidden;background:#0c1320}.atlashead,.status,.strip,.dock,.inspect{padding:14px 20px}.atlashead{display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid #293345;background:#101726}.atlashead strong{font:15px Georgia}.scales{gap:3px}.scales button{min-height:32px;padding:4px 9px;font:12px ui-monospace,monospace}.field{position:relative;isolation:isolate;background:radial-gradient(ellipse at 56% 52%,#1d3142 0,#152334 31%,#0c1422 74%)}svg{width:100%;height:clamp(280px,35vh,420px);display:block}.field text{font:14px ui-monospace,monospace;fill:#afc0c9;paint-order:stroke;stroke:#121e2b;stroke-width:4;stroke-linejoin:round}.field .land{font:24px Georgia,serif;fill:#f4eee2}.field .active{fill:var(--gold)}.field [role=button]{cursor:pointer}.field [role=button]:hover text{text-decoration:underline}.world{transform-origin:24% 50%;transition:transform .48s ease}.world[data-scale=Source]{transform:scale(1.16)}.world[data-scale=Landscape]{transform:scale(.89)}.star{pointer-events:none}.status{border-top:1px solid #354357;display:flex;align-items:center;justify-content:space-between;gap:12px;background:linear-gradient(100deg,#202738,#131c2a)}.status h2{font:25px Georgia}.status p,.inspect p{color:#c2cbd1}.status p{margin:3px 0}.dock{padding-top:15px}.actions{gap:7px;margin-top:8px}.actions button{flex:1 0 auto}.actions button[aria-pressed=true]:before{content:'✦ ';color:var(--gold)}.strip{border-top:1px solid var(--line);display:flex;align-items:end;gap:16px;flex-wrap:wrap}.strip select,.tools select{display:block;margin-top:3px;font:14px system-ui;max-width:100%}.strip button{margin-left:auto}.inspect{margin-top:14px;border:1px solid var(--line);border-radius:9px;background:#101827;scroll-margin-top:10px}.inspect h2{font:26px Georgia}.inspect h3{font:18px Georgia;margin-bottom:6px}.cols,.forkgrid{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin:14px 0}.tools{align-items:end;border-top:1px solid var(--line);margin-top:12px;padding-top:12px}details{border-top:1px solid var(--line);padding:10px 0}summary{cursor:pointer;color:var(--blue);font-size:13px}.note,footer{color:var(--muted)}footer{padding:0 4vw 28px}.card{position:absolute;bottom:8px;left:2%;right:2%;padding:10px 16px;border:1px solid #556273;border-radius:6px;background:#111b29f7;display:flex;align-items:center;flex-wrap:wrap;gap:12px}.card strong{font:22px Georgia,serif}.card p{font-size:14px}.card mark{background:#493c2a;color:#ffdc94;border-bottom:1px solid var(--gold)}[hidden]{display:none!important}.trace{position:absolute;inset:0;padding:20px;background:#0a101df2;display:flex;flex-direction:column;justify-content:center}.tracechain{display:flex;align-items:center;flex-wrap:wrap;gap:5px}.tracechain span{border-bottom:1px solid #c7ac77;padding:5px;color:#f0d7aa}.ledger{border-left:2px dotted var(--blue);padding-left:10px;margin-top:18px;color:#bcd3e0}.technical{overflow-wrap:anywhere}.forkgrid>div{border-left:2px solid #7e94a6;padding-left:12px}.forkgrid b{color:var(--gold)}.list{padding-left:20px}.list li{padding:3px}#caption{color:#bac9cf}.compact{font-size:13px}.light{color:var(--gold)}@media(max-width:700px){header{height:48px}.heading{margin-bottom:12px}.subtitle{font-size:14px}main{padding:16px 10px}.atlashead,.status,.dock,.strip,.inspect{padding:10px 12px}.atlashead{flex-wrap:wrap}.atlashead>.mono{font-size:10px}.scales button{min-height:36px}.status{align-items:start}.status h2{font-size:21px}.status p{font-size:13px}.status button{padding:6px 8px;white-space:nowrap;font-size:13px}.actions{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}.actions button{padding:5px 1px;min-height:40px;font-size:12px}.strip{gap:8px}.strip label{flex:1 0 40%}.strip select{width:100%}.strip button{flex:1}.cols,.forkgrid{grid-template-columns:1fr;gap:12px}.field svg{height:255px}.trace{padding:12px;font-size:13px}.card{gap:4px 10px}.card strong{font-size:19px}.card button{min-height:32px}.heading>.eyebrow{display:none}}@media(prefers-reduced-motion:reduce){*{transition:none!important}}body.still *{transition:none!important}
-#spaceToggle{font:12px ui-monospace,monospace;color:#b2cbbc}#spaceControls{align-items:center;gap:7px}#spaceControls button{margin:0;flex:none}#spaceControls small{margin-left:auto}.spatial #sky{touch-action:none;cursor:grab}.spatial #sky:active{cursor:grabbing}.spatial .field{background:radial-gradient(ellipse at 50% 50%,#233440,#0d1725 76%)}@media(max-width:700px){.spatial #sky{height:355px}.atlashead .row{gap:3px}#spaceToggle{min-height:36px;padding:4px 7px}.strip label{min-width:0}}.scales button{touch-action:manipulation}</style>
+#spaceToggle{font:12px ui-monospace,monospace;color:#b2cbbc}#spaceControls{align-items:center;gap:7px}#spaceControls button{margin:0;flex:none}#spaceControls small{margin-left:auto}.spatial #sky{touch-action:none;cursor:grab}.spatial #sky:active{cursor:grabbing}.spatial .field{background:radial-gradient(ellipse at 50% 50%,#233440,#0d1725 76%)}@media(max-width:700px){.spatial #sky{height:355px}.atlashead .row{gap:3px}#spaceToggle{min-height:36px;padding:4px 7px}.strip label{min-width:0}}.scales button{touch-action:manipulation}
+.field:has(#sky[data-camera="Source"]) .card{align-content:center}
+body.close-source .card{top:33%;bottom:8%;left:9%;right:7%;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:6px;background:linear-gradient(120deg,#19293c,#101a29);border:1px solid #7d755f;padding:14px 22px}
+body.close-source .card strong{font-size:clamp(25px,3.2vw,44px);line-height:1.25}
+body.close-source .card p{font-size:clamp(13px,1.4vw,18px)}
+#watch{color:#f2cc88;font:13px system-ui}#film{box-sizing:border-box;width:min(96vw,1220px);max-width:96vw;max-height:96vh;overflow:auto;background:#0e1724;color:#e7eced;border:1px solid #536679;border-radius:10px;padding:0}
+#film::backdrop{background:#030711df}#movie svg{display:block;width:100%;height:auto}.filmline{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:9px 15px}.filmline strong{margin-right:auto;font-family:Georgia}.filmline input{flex:1;min-width:70px}.filmline output{font:13px monospace}
+@media(max-width:700px){body.close-source .card{top:32%;bottom:4%;left:3%;right:3%;padding:8px 12px}.field #sky{height:286px}body.close-source .card strong{font-size:24px}.scales button,#watch{min-height:38px}.filmline{padding:6px 9px}.filmline button{min-height:36px}}
+</style>
 <header><span class="brand"><i>✧</i>NABU</span><span class="mono">FOUNDER OBSERVATORY</span></header><main>
 <div class="heading"><div><h1>The learner’s night sky</h1><p class="subtitle">What can I do next, and why did that move become available?</p></div><span class="eyebrow">Fig. 01 &nbsp; / &nbsp; Learning atlas</span></div>
-<section class="atlas" aria-label="Interactive learning atlas"><div class="atlashead"><strong id="crumb"></strong><div class="row"><div class="scales" id="scales" aria-label="Camera scale"></div><button id="spaceToggle">◇ Word layers · 3D</button></div></div>
+<section class="atlas" aria-label="Interactive learning atlas"><div class="atlashead"><strong id="crumb"></strong><div class="row"><div class="scales" id="scales" aria-label="Camera scale"></div><button id="watch" aria-haspopup="dialog">▶ Whole sky</button><button id="spaceToggle">◇ Word layers · 3D</button></div></div>
 <div class="field"><svg id="sky" role="group" aria-label="Interactive route chart"></svg><div class="card" id="card" hidden></div><div class="trace" id="trace" hidden></div></div>
 <div id="spaceControls" class="strip" hidden><label>LANGUAGE PLANES<select id="addplane"></select></label><button id="removeplane" aria-label="Remove last language">Remove last</button><button id="rotL" aria-label="Rotate left">↶</button><button id="rotR" aria-label="Rotate right">↷</button><button id="flat">Reset angle</button><small id="planeLegend"></small></div><div class="status"><div aria-live="polite"><span class="eyebrow" id="state"></span><h2 id="move"></h2><p id="reason"></p></div><button id="why">Why this move? ↗</button></div>
 <div class="dock"><span class="eyebrow">Inspect an exercise type</span><div class="actions" id="actions"></div></div>
 <div class="strip"><label>SCENARIO<select id="pack"></select></label><label>GOAL<select id="goal"><option value="understand">Understand the passage</option><option value="reply">Reply in context</option><option value="revisit">Revisit without help</option></select></label><label>HISTORY<select id="history"><option value="clean">No prior clue</option><option value="hint">Clue opened</option><option value="disclosed">Meaning disclosed</option><option value="due">Review due · unused context</option><option value="spent">Due · contexts exhausted</option><option value="repeat">Repeated format</option><option value="observed">Unaided reading observed</option></select></label><button id="home">⌂ Home to source</button><button id="reset">Reset view</button></div></section>
 <section class="inspect" id="ins" hidden aria-label="Object inspector"><div class="heading"><div><span class="eyebrow">Object inspector</span><h2 id="obj"></h2></div><button id="close">Close inspector ×</button></div><div class="cols"><div><h3>From the learner’s seat</h3><p id="ux"></p></div><div class="technical"><h3>Inside the selector</h3><p id="tech"></p></div></div><p id="contract"></p><div class="tools"><button id="fork">⑂ Fork this state</button><label>COMPARISON<select id="method"><option value="exact">Exact source</option><option value="graph">Typed graph</option><option value="sim">Similarity only</option></select></label><label>TARGET<select id="target"></select></label><label>INTENT<select id="intent"><option value="practice">Practice using it</option><option value="check">Check this ability</option></select></label><label>HELP LANGUAGE<select id="help"><option value="en">English</option><option value="es">Español</option></select></label><button id="motion">Reduce motion</button></div>
 <div id="forked" hidden></div><details id="full"><summary>Full decision trace &amp; candidate ledger</summary><div id="details" class="technical"></div></details></section></main><footer class="mono">◇ SOURCE &nbsp; ━ PROPOSAL &nbsp; ┄ ALTERNATIVE &nbsp; ⋮ OBSERVED EVENT &nbsp; × UNRESOLVED</footer>
-<script>
+<dialog id="film" aria-labelledby="filmtitle"><div class="filmline"><strong id="filmtitle">Whole sky · French arrival note</strong><button id="exitfilm">Back to my chart ×</button></div><div id="movie" role="img" aria-label="Source occurrence, language planes, goal paths, exercise skills, retrieval and learner record"></div><div class="filmline"><button id="playfilm">Pause</button><input type="range" id="scrub" aria-label="Animation time" min="0" max="29.99" step=".05"><output id="clock"></output></div><p id="chapter" class="filmline" aria-live="polite"></p></dialog><script>
 'use strict';
 const packs={
  fr:{name:'French · Arrival',place:'Arrival note',lang:'fr',edition:'grammar-v1/fr-negation-context',parts:['Je ','ne',' ','viens',' ','pas','.'],form:['ne … pas','viens'],spans:[[1,5],[3]],targets:['Read polarity','Identify the action'],cue:['The verb sits between ne and pas.','Viens is the action inside the negative frame.'],meaning:'I am not coming.',provenance:'Nabu contextual-grammar-fixtures.json · fr-negation-context, draft. Sentence-level English gloss from the fixture. Action target and candidate contexts are local rule previews.',fresh:'Elle ne part pas.',near:'Je viens parfois.',unit:'the supplied verb',production:'negation around the action'},
@@ -83,32 +91,50 @@ $('close').onclick=closeInspector;document.addEventListener('keydown',ev=>{if(ev
 $('motion').onclick=()=>{still=!still;document.body.classList.toggle('still',still);openObject('motion',still?'Camera transitions are disabled.':'Camera follows your device motion preference.')};
 $('fork').onclick=()=>{inSpace=false;forkOpen=!forkOpen;focusKind='fork';layer=false;actionNote='Compare the same catalog and goal under one changed rule input.';render()};
 function draw(r,k,g){
- const svg=$('sky'),mobile=matchMedia('(max-width:700px)').matches,W=mobile?400:1060,H=mobile?258:330;
+ const svg=$('sky'),small=matchMedia('(max-width:700px)').matches,W=small?390:960,H=small?305:332;
  svg.setAttribute('viewBox','0 0 '+W+' '+H);
- const X=mobile?72:265,Y=mobile?132:168,Z=mobile?44:78,ex=mobile?243:712,ey=mobile?75:80,gx=mobile?229:720,gy=mobile?190:240;
- const v=types[k],blocked=!!r.rows.find(x=>x.k===k).reason, tilt={Recognize:0,Recall:16,Produce:-12,Observe:8,Resume:20}[v[1]],dy=ey+tilt+(A.indexOf(k)%3)*4;
- const star=(x,y,n)=>'<path d="M '+x+' '+(y-n)+' Q '+(x+1)+' '+(y-1)+' '+(x+n)+' '+y+' Q '+(x+1)+' '+(y+1)+' '+x+' '+(y+n)+' Q '+(x-1)+' '+(y+1)+' '+(x-n)+' '+y+' Q '+(x-1)+' '+(y-1)+' '+x+' '+(y-n)+'Z"/>';
- const hit=(id,label,content)=>'<g data-hit="'+id+'" role="button" tabindex="0" aria-label="'+e(label)+'">'+content+'</g>';
- const t=(x,y,text,cls='',size=0)=>'<text x="'+x+'" y="'+y+'" class="'+cls+'" '+(size?'style="font-size:'+size+'px"':'')+'>'+e(text)+'</text>';
- let seed=781;const rand=()=>(seed=(1664525*seed+1013904223)>>>0)/4294967296;
- let field='';for(let i=0;i<(mobile?80:215);i++){let x=rand()*W,y=rand()*H;field+='<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="'+(.3+rand()*1.1).toFixed(2)+'" fill="#c0ccdc" opacity="'+(.12+rand()*.48).toFixed(2)+'"/>'}
- const orb=[];for(let i=0;i<12;i++){let theta=i*15*Math.PI/180;orb.push('<ellipse cx="'+X+'" cy="'+Y+'" rx="'+(5+Z*Math.abs(Math.sin(theta)))+'" ry="'+Z+'" transform="rotate(-26 '+X+' '+Y+')" fill="none" stroke="#76909a" stroke-opacity=".23"/>')}
- for(let j=-4;j<=4;j++){const f=j/5;orb.push('<ellipse cx="'+X+'" cy="'+(Y+Z*f)+'" rx="'+(Z*Math.sqrt(1-f*f))+'" ry="'+(Z*.11*Math.sqrt(1-f*f))+'" transform="rotate(-26 '+X+' '+Y+')" fill="none" stroke="#81959e" stroke-opacity=".28"/>')}
- let rings='';for(let i=0;i<3;i++){rings+='<ellipse cx="'+X+'" cy="'+Y+'" rx="'+(Z*(1.45+i*.35))+'" ry="'+(Z*(.43+i*.19))+'" transform="rotate(-19 '+X+' '+Y+')" fill="none" stroke="#829aa9" opacity="'+(.37-i*.06)+'" '+(i===2?'stroke-dasharray="2 7"':'')+'/>'}
- const firstX=X+Z*.9,firstY=Y-Z*.33, path=(xx,yy,sag)=>'M '+firstX+' '+firstY+' C '+(firstX+(xx-firstX)*.35)+' '+(firstY+sag)+' '+(xx-(xx-firstX)*.4)+' '+(yy-sag*.3)+' '+xx+' '+yy;
- const tap=(x,y)=>'<circle cx="'+x+'" cy="'+y+'" r="22" fill="transparent"/>';
- const prefix=scale==='Landscape'?$('goal').selectedOptions[0].text:scale==='Source'?'Source occurrence':p().place;
- let skills='';if(scale==='Treadmill'){['Recognize','Recall','Produce'].forEach((skill,i)=>{const x=mobile?19+i*126:100+i*165,y=H-13;skills+=hit('skill'+i,skill+' route',t(x,y,(v[1]===skill?'◆ ':'○ ')+skill,v[1]===skill?'active':'',mobile?12:13)+ '<rect x="'+x+'" y="'+(y-18)+'" width="100" height="24" fill="transparent"/>')})}
- let globe= '<circle cx="'+X+'" cy="'+Y+'" r="'+Z+'" fill="url(#planet)" stroke="#8296a5" stroke-opacity=".6"/>'+orb.join('')+rings;
- let source=hit('source','Fly to '+p().place,globe+'<path d="M '+(firstX-5)+' '+firstY+' l 5 -5 5 5 -5 5Z" fill="#e4d4af"/>'+t(mobile?12:X-Z,Y+Z+22,p().place,'land',mobile?18:22));
- const ghostText=g.reason?'× Blocked':picked&&g.k===r.best?'◆ Proposed':'○ Alternate';
- let routes=hit('ghost','Inspect '+types[g.k][0]+' alternative','<path d="'+path(gx,gy,28)+'" fill="none" stroke="#93a8ba" stroke-width="1.6" stroke-dasharray="5 7"/>'+tap(gx,gy)+'<circle cx="'+gx+'" cy="'+gy+'" r="5" fill="#131c2a" stroke="#b3c1ce"/>'+t(gx+11,gy-4,ghostText,'',mobile?11:13)+t(gx+11,gy+14,types[g.k][0],'',mobile?14:17));
- routes+=hit('active','Inspect selected route','<path d="'+path(ex,dy,-29)+'" stroke="'+(blocked?'#a3adbf':'#f2cc88')+'" stroke-width="2.5" '+(blocked?'stroke-dasharray="2 6"':'')+' fill="none"/>'+tap(ex,dy)+'<circle cx="'+ex+'" cy="'+dy+'" r="14" fill="none" stroke="#c2ac80" opacity=".45"/><g fill="#ffdb97">'+star(ex,dy,11)+'</g>'+t(ex+16,dy-6,blocked?'× Blocked':v[2]+' · '+v[1],'active',mobile?10:13)+t(ex+16,dy+17,v[0],'land active',mobile?16:24));
- let guide=mobile?'':t(26,33,'N  /  '+String(Object.keys(packs).indexOf(s.pack)+1).padStart(2,'0'),'')+'<path d="M 25 45 h 42 m -21 -4 v 8" stroke="#798593"/>';
- const previous=svg.querySelector('.world'); const oldScale=previous?.dataset.scale;
- svg.innerHTML='<defs><radialGradient id="planet" cx="30%" cy="22%"><stop stop-color="#49596a"/><stop offset=".55" stop-color="#26394a"/><stop offset="1" stop-color="#101b29"/></radialGradient></defs><g class="star">'+field+guide+'</g><g class="world" data-scale="'+scale+'">'+routes+source+'</g>'+skills+t(mobile?12:W-245,20,mobile?prefix:'FIELD  /  '+prefix,'',mobile?11:12);
- const world=svg.querySelector('.world');if(oldScale&&oldScale!==scale){world.dataset.scale=oldScale;world.getBoundingClientRect();world.dataset.scale=scale}
- svg.querySelectorAll('[data-hit]').forEach(n=>{const go=()=>{const a=n.dataset.hit;if(a==='source')$('home').click();else if(a.startsWith('skill'))selectType(['recognize','recall','write'][+a.slice(-1)]);else if(a==='active')$('why').click();else {openObject('ghost',altReason(s,r,g,k));$('state').scrollIntoView({block:'nearest'})}};n.onclick=go;n.onkeydown=ev=>{if(['Enter',' '].includes(ev.key)){ev.preventDefault();go()}}});
+ const t=(x,y,str,size,color='#c6d4da',font='sans-serif')=>'<text x="'+x+'" y="'+y+'" style="font:'+size+'px '+font+';fill:'+color+';stroke:none">'+e(str)+'</text>';
+ const line=(d,color,dash='')=>'<path d="'+d+'" fill="none" stroke="'+color+'" stroke-width="1.7" stroke-dasharray="'+dash+'"/>';
+ const dot=(x,y,n,c)=>'<circle cx="'+x+'" cy="'+y+'" r="'+n+'" fill="'+c+'"/>';
+ const hit=(id,label,bits)=>'<g data-hit="'+id+'" tabindex="0" role="button" aria-label="'+e(label)+'">'+bits+'</g>';
+ const gold='#f2cc88',ink='#9db4c9',sourceX=small?45:135,sourceY=small?154:169;
+ const diamond=(x,y)=>'<path d="M '+x+' '+(y-7)+' l7 7 -7 7 -7 -7Z" fill="'+gold+'"/>';
+ let stars='';for(let i=0;i<115;i++)stars+=dot(((i*73.4)%107)/107*W,((i*i*11.8)%109)/109*H,i%3===0?1:.6,'#607282');
+ const goalNames={understand:'Understand',reply:'Reply in context',revisit:'Revisit unaided'};
+ const header={Landscape:'Paths from this passage',Treadmill:'One ability, three routes',Source:'The exact occurrence'};
+ let plot=t(18,26,scale.toUpperCase(),12,gold,'monospace')+t(18,53,header[scale],small?22:30,'#efece2','Georgia');
+ const anchor=hit('source','Open '+p().place,diamond(sourceX,sourceY)+t(12,sourceY+29,p().place,small?13:18));
+ if(scale==='Landscape'){
+  plot+=anchor;
+  Object.keys(goalNames).forEach((goal,i)=>{
+   const other=evaluate({...s,goal}),x=small?154:446,y=small?93+64*i:91+i*76,c=goal===s.goal?gold:ink;
+   const label=types[other.best][0];
+   plot+=hit('goal-'+goal,goalNames[goal]+' → '+label,line('M '+(sourceX+7)+' '+sourceY+' C '+(sourceX+48)+' '+sourceY+' '+(x-45)+' '+y+' '+x+' '+y,c,goal===s.goal?'':'4 5')+dot(x,y,5,c)+t(x+14,y-3,goalNames[goal],small?15:20,c)+t(x+14,y+18,label,small?13:16));
+  });
+ }else if(scale==='Treadmill'){
+  const cx=small?111:320,cy=small?163:172;const routeNames=['Recognize','Recall','Produce'];
+  for(let i=0;i<3;i++){const rx=(small?51:80)+i*(small?20:43),ry=(small?26:33)+i*(small?12:17);
+   plot+='<ellipse cx="'+cx+'" cy="'+cy+'" rx="'+rx+'" ry="'+ry+'" transform="rotate(-18 '+cx+' '+cy+')" fill="none" stroke="'+(types[k][1]===routeNames[i]?gold:'#516777')+'" stroke-width="1.4"/>'}
+  plot+=hit('source','Open '+p().place,diamond(cx,cy)+t(cx-(small?34:53),cy+24,p().place,small?12:16));
+  routeNames.forEach((name,i)=>{
+   const x=small?213:585,y=small?99+i*58:92+i*66,c=types[k][1]===name?gold:ink;
+   const modalities=['Reading · Listening','Writing','Writing · Speaking'];
+   plot+=hit('skill'+i,'Inspect '+name,line('M '+(cx+35+i*15)+' '+(cy+13*(i-1))+' Q '+(x-32)+' '+y+' '+x+' '+y,c)+dot(x,y,5,c)+t(x+12,y-2,name,small?17:22,c)+t(x+12,y+16,modalities[i],small?12:15))
+  });
+ }else{
+  const x=small?48:133,y=small?86:104;
+  plot+=hit('source','Exact occurrence '+p().place,diamond(x,y)+t(x+18,y+5,p().place+'  /  '+p().lang,small?16:21,gold));
+  plot+=line('M '+x+' '+(y+11)+' v42 h'+(small?48:110),'#647c8f','3 4');plot+=hit('ghost','Inspect alternate '+types[g.k][0],t(W-(small?123:210),y+4,'┄ '+types[g.k][0],small?13:17,ink));
+ }
+ const bottom=H-13;if(scale!=='Source')plot+=hit('ghost','Inspect alternative '+types[g.k][0],t(15,bottom,'┄ '+types[g.k][0]+' · '+(g.reason?'blocked':'alternate'),small?12:15,ink));
+ if(scale!=='Source')plot+=hit('active','Inspect selected route',t(small?207:W-260,bottom,'✦ '+types[k][0]+' ↗',small?13:16,gold));
+ const prior=svg.dataset.camera;svg.dataset.camera=scale;
+ svg.innerHTML='<g class="star">'+stars+'</g><g class="world view-'+scale.toLowerCase()+'" data-scene="'+scale+'">'+plot+'</g>';
+ if(prior!==scale&&!still&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&svg.animate)svg.animate([{opacity:.45},{opacity:1}],{duration:240});
+ svg.querySelectorAll('[data-hit]').forEach(n=>{const go=()=>{const a=n.dataset.hit;
+ if(a==='source')$('home').click();else if(a.startsWith('goal-')){$('goal').value=a.slice(5);$('goal').dispatchEvent(new Event('change'))}
+ else if(a.startsWith('skill'))selectType(['recognize','recall','write'][+a.slice(-1)]);else if(a==='active')$('why').click();else openObject('ghost',altReason(s,r,g,k))};
+ n.onclick=go;n.onkeydown=ev=>{if(['Enter',' '].includes(ev.key)){ev.preventDefault();go()}}});
 }
 function drawCard(){
  let f=p(),label=s.help==='es'?'No reviewed Spanish alignment for this occurrence.':f.meaning?'Whole-sentence gloss · '+f.meaning:f.roman?'Whole-frame transliteration · '+f.roman:'No supported translation or transliteration for this occurrence.';
@@ -133,13 +159,13 @@ function drawFork(q){
 function render(){
  setControls();const r=evaluate(s),k=picked||r.best,g=ghost(s,r,k),ghosting=inspect&&focusKind==='ghost',key=ghosting?g.k:k,row=r.rows.find(x=>x.k===key),tr=traceFor(s,r,key),f=p();
  $('crumb').textContent=f.place+'  /  '+scale;$('ins').hidden=!inspect;
- document.querySelectorAll('[data-type]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.type===k));document.querySelectorAll('[data-scale]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.scale===scale));
+ document.querySelectorAll('[data-type]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.type===k));document.querySelectorAll('[data-scale]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.scale===scale&&!inSpace));
  const reason=ghosting?altReason(s,r,g,k):decisive(s,r,key);
  $('state').textContent=ghosting?'Ghost route · '+(row.reason?'ineligible':'eligible alternative'):picked?(row.reason?'Inspected · blocked':'Inspected type'):'Proposed move';
  $('move').textContent=types[key][0]+' · '+f.targets[s.target];$('reason').textContent=reason;
  $('why').textContent=ghosting?'Trace branch ↗':'Why this move? ↗';
  if(ghosting)$('why').onclick=()=>{layer=true;render()};else $('why').onclick=()=>{openObject('trace','Follow the highlighted route from this occurrence to its retrieved context.',true);$('close').focus({preventScroll:true})};
- draw(r,k,g);drawCard();drawTrace(s,r,key);
+ document.body.classList.toggle('close-source',scale==='Source'&&!inSpace);draw(r,k,g);drawCard();drawTrace(s,r,key);
  const titles={camera:scale+' view',move:types[key][0],trace:'Why '+types[key][0].toLowerCase()+'?',ghost:'Ghost · '+types[key][0],goal:'Goal changed',history:'Learner record',pack:f.place,target:f.targets[s.target],intent:'Practice or check',method:'Retrieval comparison',help:'Aligned help',fork:'Fork this state',motion:'Camera motion'};
  $('obj').textContent=titles[focusKind]||types[key][0];$('ux').textContent=[actionNote,focusKind==='ghost'?'The faint branch identifies the alternative.':reason,'You can return to '+f.place+' or inspect '+types[(key===g.k?k:g.k)][0]+'.'].filter(Boolean).join(' ');
  const kindInfo={history:'History changes eligibility before ranking.',method:'Retrieval changes only the returned candidate. Budget = 1.',goal:'The goal changes the priority ordering.',help:'Help language changes alignment lookup only.',camera:'Camera changes presentation only.',target:'The target changes the keyed ability.',intent:'Check mode fixes reading recognition as the measurement contract.',pack:'The selected pack supplies this edition and its indexed source segments.',motion:'Camera interpolation changes only.',fork:'One input varies between isolated selector runs.'};
@@ -249,5 +275,65 @@ $('sky').onpointerdown=ev=>{if(!inSpace)return;gesture={x:ev.clientX,y:ev.client
 $('sky').onpointermove=ev=>{if(!gesture)return;let dx=ev.clientX-gesture.x,dy=ev.clientY-gesture.y;if(Math.abs(dx)+Math.abs(dy)<5&&!ignoreTap)return;ignoreTap=true;$('sky').setPointerCapture(ev.pointerId);angle=gesture.a+dx*.009;pitch=Math.max(-.6,Math.min(.75,gesture.p+dy*.006));renderSpace()};
 $('sky').onpointerup=$('sky').onpointercancel=()=>{gesture=null;if(ignoreTap)setTimeout(()=>ignoreTap=false,0)};
 
+// One clock renders both the offline overview and its MP4 export.
+const filmSeconds=30;
+const filmChapters=[
+ ['The source anchors the chart','The two marked pieces carry negation. The verb opens a separate lexical path.'],
+ ['Open the clue','The source contrast loses eligibility. A grammar reveal can still support reading.'],
+ ['Retrieve another context','The typed edge finds a different sentence. Its distinction has not been disclosed.'],
+ ['Change the goal to replying','The same context now favors a writing move that uses the supplied form.'],
+ ['Plan an unaided revisit','The fresh context makes a reading check available for this target.'],
+ ['Exhaust the catalog','No unseen context remains. Keep reading wins, and the review stays due.']
+];
+function filmFrame(time){
+ const phase=Math.min(5,Math.floor(time/5)),local=time%5, f=packs.fr;
+ const q={...defaults,history:phase===0?'clean':phase===5?'spent':'hint',method:phase<2?'exact':'graph',goal:phase<3?'understand':phase===3?'reply':'revisit'};
+ const r=evaluate(q),k=r.best,g=ghost(q,r,k),gold='#f4d18a',blue='#91b6d4',clay='#dda28b',sage='#a0c4a5',pale='#e8eef0',muted='#a8b8c4';
+ const txt=(x,y,msg,sz=18,col=pale,face='sans-serif',attrs='')=>'<text x="'+x+'" y="'+y+'" fill="'+col+'" font-family="'+face+'" font-size="'+sz+'" '+attrs+'>'+e(msg)+'</text>';
+ const label=(x,y,msg,col)=>txt(x,y,msg,15,col||muted,'monospace','letter-spacing="1.7"');
+ const path=(d,col,w=1,dash='')=>'<path d="'+d+'" stroke="'+col+'" stroke-width="'+w+'" fill="none" stroke-dasharray="'+dash+'"/>';
+ const circle=(x,y,rad,col,fill='none',w=1)=>'<circle cx="'+x+'" cy="'+y+'" r="'+rad+'" stroke="'+col+'" fill="'+fill+'" stroke-width="'+w+'"/>';
+ const orb=(x,y,rx,ry,c)=>'<ellipse cx="'+x+'" cy="'+y+'" rx="'+rx+'" ry="'+ry+'" transform="rotate(-15 '+x+' '+y+')" fill="none" stroke="'+c+'"/>';
+ function wire(x1,y1,x2,y2,col,offset,dash=''){
+  const mx=(x1+x2)/2,u=(time*.27+offset)%1,v=1-u;
+  const x=v*v*v*x1+3*v*v*u*mx+3*v*u*u*mx+u*u*u*x2,y=v*v*v*y1+3*v*v*u*y1+3*v*u*u*y2+u*u*u*y2;
+  return path('M'+x1+' '+y1+' C'+mx+' '+y1+' '+mx+' '+y2+' '+x2+' '+y2,col,1.6,dash)+circle(x,y,3,col,col);
+ }
+ let out='<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="768" viewBox="0 0 1280 768"><defs><radialGradient id="neb"><stop stop-color="#223448"/><stop offset="1" stop-color="#0b1320"/></radialGradient></defs><rect width="1280" height="768" fill="url(#neb)"/>';
+ for(let i=1;i<135;i++)out+=circle((i*71.3)%1280,(i*i*21.4)%633,i%3===0?1:.6,'none','#556775');
+ out+=txt(40,64,'One passage, one sky',42,pale,'Georgia')+label(838,55,'NABU   /   RULE PREVIEW   /   FR',gold)+path('M40 87 H1240','#344553');
+ // A single geometry joins all five scales to the same occurrence and selector.
+ out+=wire(320,369,577,369,gold,0)+wire(267,321,431,233,blue,.3,'4 6')+wire(864,224,625,360,clay,.2)+wire(760,398,869,416,gold,.7)+wire(345,546,570,397,sage,.1,'2 6')+wire(550,482,590,401,blue,.5);
+ out+=label(42,271,'SOURCE OCCURRENCE',gold)+'<text x="42" y="321" font-family="Georgia" font-size="35" fill="'+pale+'">Je <tspan fill="'+gold+'" text-decoration="underline">ne</tspan> viens <tspan fill="'+gold+'" text-decoration="underline">pas</tspan>.</text>'+txt(42,367,'Read polarity',21)+txt(42,397,'ne … pas brackets the verb',16,muted);
+ out+=label(382,121,'LANGUAGE GRAPH',blue);
+ const colors=[gold,blue,clay,sage],langs=['fr','en','ru','es'];
+ const prev=[];for(let i=0;i<4;i++){let y=164+i*31,theta=-.43+.38*Math.sin(time*.28),base=470+i*12;
+ const proj=(x,z)=>[base+x*Math.cos(theta)+z*Math.sin(theta),y+(z*Math.cos(theta)-x*Math.sin(theta))*.16];
+ const corners=[[-72,-32],[85,-32],[85,32],[-72,32]].map(a=>proj(...a));const pt=proj(4,0);
+ out+='<polygon points="'+corners.map(c=>c.join(',')).join(' ')+'" fill="'+colors[i]+'" fill-opacity=".055" stroke="'+colors[i]+'" stroke-opacity=".65"/>';
+ if(i)out+=path('M'+prev[i-1].join(' ')+' L'+pt.join(' '),colors[i],2.5,'4 3');
+ prev.push(pt);out+=circle(pt[0],pt[1],4,colors[i],colors[i])+txt(593,y+6,langs[i].toUpperCase()+'   '+glossAt('come',langs[i]),17,colors[i]);}
+ out+=txt(382,289,'Selected lexical sense · come',16,muted);
+ out+=label(861,125,'LANDSCAPE   /   GOAL',clay);
+ const goals=['understand','reply','revisit'];goals.forEach((goal,i)=>{let y=163+i*38,c=q.goal===goal?gold:muted;
+ out+=circle(870,y-5,5,c,q.goal===goal?c:'none')+txt(888,y,['Understand','Reply','Revisit'][i],18,c)+txt(1010,y,'→ '+types[evaluate({...q,goal}).best][0],18,c)});
+ out+=circle(603,370,26,gold)+circle(603,370,19,'#617383')+'<path d="M603 359l10 11-10 11-10-11z" fill="'+gold+'"/>'+label(645,342,'PROPOSED',gold)+txt(645,378,types[k][0],27,gold,'Georgia');
+ out+=label(860,348,'TREADMILL   /   SKILL',sage);
+ ['Recognize','Recall','Produce'].forEach((v,i)=>{let y=400+i*44,c=types[k][1]===v?gold:muted;out+=orb(906,443,33+13*i,17+11*i,c)+txt(992,y,v,21,c)+txt(1115,y,['read / listen','write','write / speak'][i],15,c)});
+ out+=txt(860,542,'Exercise type · '+types[k][0],19,pale)+txt(860,574,'Ghost · '+types[g.k][0],18,muted)+txt(860,600,g.reason?'× ruled out':'○ eligible, lower priority',16,g.reason?clay:muted);
+ out+=label(42,490,'SEPARATE LEARNER RECORD',sage)+txt(42,531,phase===0?'No prior clue':phase===5?'Review due':'Clue opened',26,sage,'Georgia')+txt(42,561,phase===5?'Supported contexts exhausted.':phase===0?'No response recorded.':'No answer recorded.',18,muted)+txt(42,589,'Synthetic history · read only',15,muted);
+ out+=label(426,505,'RETRIEVAL',blue)+txt(426,542,q.method==='exact'?'Exact occurrence':'Typed construction edge',23,blue,'Georgia')+txt(426,572,r.candidate.text,21)+txt(426,599,'3 candidates · return budget 1',15,muted);
+ out+='<rect x="0" y="633" width="1280" height="135" fill="#0c1522"/>'+path('M40 634 H1240','#394757')+label(42,665,'0'+(phase+1)+' / 06',gold)+txt(146,673,filmChapters[phase][0],28,pale,'Georgia')+txt(146,711,filmChapters[phase][1],20,muted);
+ for(let i=0;i<6;i++){let x=42+i*201;out+=path('M'+x+' 742h186','#314252',3);if(i<=phase)out+=path('M'+x+' 742h'+(i<phase?186:186*local/5),gold,3)}
+ return out+'</svg>';
+}
+
+let filmTime=0,filmTick=null,filmStart=0,lastChapter=-1;
+function paintFilm(){const ix=Math.min(5,Math.floor(filmTime/5));$('movie').innerHTML=filmFrame(filmTime);$('scrub').value=filmTime;$('clock').textContent=Math.floor(filmTime)+' / 30 s';if(ix!==lastChapter){$('chapter').textContent=filmChapters[ix].join(' · ');lastChapter=ix}}
+function stopFilm(){clearInterval(filmTick);filmTick=null;$('playfilm').textContent=filmTime>=29.98?'Replay':'Play'}
+function startFilm(){if(filmTime>=29.98)filmTime=0;filmStart=performance.now()-filmTime*1000;$('playfilm').textContent='Pause';filmTick=setInterval(()=>{filmTime=Math.min(29.99,(performance.now()-filmStart)/1000);paintFilm();if(filmTime>=29.99)stopFilm()},100)}
+$('watch').onclick=()=>{filmTime=0;lastChapter=-1;paintFilm();$('film').showModal();if(still||matchMedia('(prefers-reduced-motion:reduce)').matches)stopFilm();else startFilm()};
+$('exitfilm').onclick=()=>$('film').close();$('film').onclose=()=>{stopFilm();$('watch').focus()};
+$('playfilm').onclick=()=>{if(filmTick)stopFilm();else startFilm()};$('scrub').oninput=()=>{filmTime=Number($('scrub').value);filmStart=performance.now()-filmTime*1000;paintFilm()};
 matchMedia('(max-width:700px)').addEventListener('change',render);render();
 </script></html>
