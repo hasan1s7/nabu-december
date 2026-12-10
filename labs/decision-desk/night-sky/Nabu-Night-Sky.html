@@ -11,17 +11,27 @@ body.close-source .card p{font-size:clamp(13px,1.4vw,18px)}
 #watch{color:#f2cc88;font:13px system-ui}#film{box-sizing:border-box;width:min(96vw,1220px);max-width:96vw;max-height:96vh;overflow:auto;background:#0e1724;color:#e7eced;border:1px solid #536679;border-radius:10px;padding:0}
 #film::backdrop{background:#030711df}#movie svg{display:block;width:100%;height:auto}.filmline{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:9px 15px}.filmline strong{margin-right:auto;font-family:Georgia}.filmline input{flex:1;min-width:70px}.filmline output{font:13px monospace}
 @media(max-width:700px){body.close-source .card{top:32%;bottom:4%;left:3%;right:3%;padding:8px 12px}.field #sky{height:286px}body.close-source .card strong{font-size:24px}.scales button,#watch{min-height:38px}.filmline{padding:6px 9px}.filmline button{min-height:36px}}
+
+.viewbar{padding:8px;background:linear-gradient(110deg,#1a2738,#101724 60%,#202b32);border-bottom:1px solid #354253}
+#scales,#focuses{display:flex;align-items:stretch;gap:5px;flex-wrap:wrap}
+#scales [role=tab],#focuses button{background:rgba(143,178,200,.075);border:1px solid rgba(164,192,209,.22);color:#c1cdd5;min-height:42px;flex:1;font:500 15px/1.2 system-ui;padding:8px 9px;white-space:nowrap}
+#scales [aria-selected=true],#focuses [aria-pressed=true]{background:#f0d4a1;color:#18202b;border-color:#f0d4a1;font-weight:650;box-shadow:inset 0 -3px #b78b49}
+#scales button:hover,#focuses button:hover{border-color:#b6bdc0}
+.placebar{padding:8px 16px;color:#b8c8d2;font:12px monospace;border-bottom:1px solid #293646}
+#film{width:100%;max-width:none;max-height:none;overflow:visible;border:none;border-radius:0;margin:0;background:#101926}
+#focuses{padding:0 14px 8px}#focuses button{min-height:34px;flex:0 1 auto;font-size:13px}
+#film .filmline strong{font:22px Georgia}.filmline p{margin:0}
+@media(max-width:700px){#scales{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}#scales button{grid-column:span 2}#scales button:nth-last-child(-n+2){grid-column:span 3}#scales [role=tab]{min-height:40px;font-size:14px}#focuses{gap:4px;padding:0 8px 6px}#focuses button{min-height:34px;padding:4px 7px}}
 </style>
 <header><span class="brand"><i>✧</i>NABU</span><span class="mono">FOUNDER OBSERVATORY</span></header><main>
-<div class="heading"><div><h1>The learner’s night sky</h1><p class="subtitle">What can I do next, and why did that move become available?</p></div><span class="eyebrow">Fig. 01 &nbsp; / &nbsp; Learning atlas</span></div>
-<section class="atlas" aria-label="Interactive learning atlas"><div class="atlashead"><strong id="crumb"></strong><div class="row"><div class="scales" id="scales" aria-label="Camera scale"></div><button id="watch" aria-haspopup="dialog">▶ Whole sky</button><button id="spaceToggle">◇ Word layers · 3D</button></div></div>
-<div class="field"><svg id="sky" role="group" aria-label="Interactive route chart"></svg><div class="card" id="card" hidden></div><div class="trace" id="trace" hidden></div></div>
+<div class="heading"><div><h1>The learner’s night sky</h1><p class="subtitle">What can I do next, and why did that move become available?</p></div></div>
+<section class="atlas" aria-label="Interactive learning atlas"><nav class="viewbar" aria-label="Chart views"><div id="scales" role="tablist" aria-label="Choose a view"></div></nav><div id="chartPanel" role="tabpanel"><div class="placebar"><strong id="crumb"></strong></div><div class="field"><svg id="sky" role="group" aria-label="Interactive route chart"></svg><div class="card" id="card" hidden></div><div class="trace" id="trace" hidden></div></div>
 <div id="spaceControls" class="strip" hidden><label>LANGUAGE PLANES<select id="addplane"></select></label><button id="removeplane" aria-label="Remove last language">Remove last</button><button id="rotL" aria-label="Rotate left">↶</button><button id="rotR" aria-label="Rotate right">↷</button><button id="flat">Reset angle</button><small id="planeLegend"></small></div><div class="status"><div aria-live="polite"><span class="eyebrow" id="state"></span><h2 id="move"></h2><p id="reason"></p></div><button id="why">Why this move? ↗</button></div>
 <div class="dock"><span class="eyebrow">Inspect an exercise type</span><div class="actions" id="actions"></div></div>
-<div class="strip"><label>SCENARIO<select id="pack"></select></label><label>GOAL<select id="goal"><option value="understand">Understand the passage</option><option value="reply">Reply in context</option><option value="revisit">Revisit without help</option></select></label><label>HISTORY<select id="history"><option value="clean">No prior clue</option><option value="hint">Clue opened</option><option value="disclosed">Meaning disclosed</option><option value="due">Review due · unused context</option><option value="spent">Due · contexts exhausted</option><option value="repeat">Repeated format</option><option value="observed">Unaided reading observed</option></select></label><button id="home">⌂ Home to source</button><button id="reset">Reset view</button></div></section>
+<div class="strip"><label>SCENARIO<select id="pack"></select></label><label>GOAL<select id="goal"><option value="understand">Understand the passage</option><option value="reply">Reply in context</option><option value="revisit">Revisit without help</option></select></label><label>HISTORY<select id="history"><option value="clean">No prior clue</option><option value="hint">Clue opened</option><option value="disclosed">Meaning disclosed</option><option value="due">Review due · unused context</option><option value="spent">Due · contexts exhausted</option><option value="repeat">Repeated format</option><option value="observed">Unaided reading observed</option></select></label><button id="home">⌂ Home to source</button><button id="reset">Reset view</button></div></div><section id="film" role="tabpanel" aria-labelledby="watch" hidden><div class="filmline"><strong id="filmtitle">Whole sky · French arrival note</strong></div><div id="focuses" class="focuses" role="group" aria-label="Highlight one layer"></div><div id="movie" role="img" aria-label="Source occurrence, language planes, goal paths, exercise skills, retrieval and learner record"></div><div class="filmline"><button id="playfilm">Pause</button><input type="range" id="scrub" aria-label="Animation time" min="0" max="29.99" step=".05"><output id="clock"></output></div><p id="chapter" class="filmline" aria-live="polite"></p></section></section>
 <section class="inspect" id="ins" hidden aria-label="Object inspector"><div class="heading"><div><span class="eyebrow">Object inspector</span><h2 id="obj"></h2></div><button id="close">Close inspector ×</button></div><div class="cols"><div><h3>From the learner’s seat</h3><p id="ux"></p></div><div class="technical"><h3>Inside the selector</h3><p id="tech"></p></div></div><p id="contract"></p><div class="tools"><button id="fork">⑂ Fork this state</button><label>COMPARISON<select id="method"><option value="exact">Exact source</option><option value="graph">Typed graph</option><option value="sim">Similarity only</option></select></label><label>TARGET<select id="target"></select></label><label>INTENT<select id="intent"><option value="practice">Practice using it</option><option value="check">Check this ability</option></select></label><label>HELP LANGUAGE<select id="help"><option value="en">English</option><option value="es">Español</option></select></label><button id="motion">Reduce motion</button></div>
 <div id="forked" hidden></div><details id="full"><summary>Full decision trace &amp; candidate ledger</summary><div id="details" class="technical"></div></details></section></main><footer class="mono">◇ SOURCE &nbsp; ━ PROPOSAL &nbsp; ┄ ALTERNATIVE &nbsp; ⋮ OBSERVED EVENT &nbsp; × UNRESOLVED</footer>
-<dialog id="film" aria-labelledby="filmtitle"><div class="filmline"><strong id="filmtitle">Whole sky · French arrival note</strong><button id="exitfilm">Back to my chart ×</button></div><div id="movie" role="img" aria-label="Source occurrence, language planes, goal paths, exercise skills, retrieval and learner record"></div><div class="filmline"><button id="playfilm">Pause</button><input type="range" id="scrub" aria-label="Animation time" min="0" max="29.99" step=".05"><output id="clock"></output></div><p id="chapter" class="filmline" aria-live="polite"></p></dialog><script>
+<script>
 'use strict';
 const packs={
  fr:{name:'French · Arrival',place:'Arrival note',lang:'fr',edition:'grammar-v1/fr-negation-context',parts:['Je ','ne',' ','viens',' ','pas','.'],form:['ne … pas','viens'],spans:[[1,5],[3]],targets:['Read polarity','Identify the action'],cue:['The verb sits between ne and pas.','Viens is the action inside the negative frame.'],meaning:'I am not coming.',provenance:'Nabu contextual-grammar-fixtures.json · fr-negation-context, draft. Sentence-level English gloss from the fixture. Action target and candidate contexts are local rule previews.',fresh:'Elle ne part pas.',near:'Je viens parfois.',unit:'the supplied verb',production:'negation around the action'},
@@ -80,7 +90,28 @@ function button(name,fn){const b=document.createElement('button');b.textContent=
 function openObject(kind,note='',trace=false){if(!inspect)returnFocus=document.activeElement;focusKind=kind;actionNote=note;inspect=true;layer=trace;forkOpen=false;showWhy=false;render()}
 function selectType(k){inSpace=false;picked=k;showGloss=false;scale=k==='grammar'||k==='keep'?'Source':k==='write'||k==='speak'?'Landscape':'Treadmill';openObject('move','You inspected '+types[k][0]+'.')}
 for(const k of A){let b=button(types[k][0],()=>selectType(k));b.dataset.type=k;$('actions').append(b)}
-for(const name of ['Landscape','Treadmill','Source']){let b=button(name,()=>{inSpace=false;scale=name;openObject('camera','You moved to the '+name.toLowerCase()+' view. The occurrence stays anchored.')});b.dataset.scale=name;$('scales').append(b)}
+let movieOpen=false,filmFocus='All';
+const views=['Landscape','Treadmill','Source','Word layers','Whole sky'];
+function openView(name){
+ if(name==='Whole sky'){
+  if(movieOpen)return;movieOpen=true;filmTime=0;lastChapter=-1;filmFocus='All';paintFilm();
+  if(still||matchMedia('(prefers-reduced-motion:reduce)').matches)stopFilm();else startFilm();
+ }else{
+  if(movieOpen)stopFilm();movieOpen=false;layer=false;forkOpen=false;inspect=false;
+  if(name==='Word layers'){if(!inSpace){setSpace(true);inspect=false}}
+  else{inSpace=false;scale=name;showGloss=false;focusKind='camera';actionNote='Viewing '+name+'.'}
+ }
+ render()
+}
+function syncViews(){
+ const name=movieOpen?'Whole sky':inSpace?'Word layers':scale;
+ for(const b of $('scales').children){const selected=b.dataset.view===name;b.setAttribute('aria-selected',selected);b.tabIndex=selected?0:-1;b.removeAttribute('aria-pressed');if(selected&&!movieOpen)$('chartPanel').setAttribute('aria-labelledby',b.id)}
+ $('chartPanel').hidden=movieOpen;$('film').hidden=!movieOpen;if(movieOpen)$('ins').hidden=true;
+}
+views.forEach((name,i)=>{const b=button(name,()=>openView(name));b.id=['landTab','millTab','sourceTab','spaceToggle','watch'][i];b.dataset.view=name;if(i<3)b.dataset.scale=name;
+ b.setAttribute('role','tab');b.setAttribute('aria-controls',i===4?'film':'chartPanel');$('scales').append(b);
+ b.onkeydown=ev=>{const next={ArrowRight:(i+1)%5,ArrowLeft:(i+4)%5,Home:0,End:4}[ev.key];if(next===undefined)return;ev.preventDefault();const el=$('scales').children[next];el.click();el.focus()}
+});
 function setControls(){for(const id of ['pack','goal','history','method','intent','help'])$(id).value=s[id];initSelect('target',p().targets.map((v,i)=>[i,v]));$('target').value=s.target}
 for(const id of ['pack','goal','history','method','target','intent','help'])$(id).onchange=()=>{inSpace=false;if(id==='pack'){planes=[];chosen='';chosenLang=''}const old=evaluate(s).best, before=$(id).selectedOptions[0].text;s={...s,[id]:id==='target'?Number($(id).value):$(id).value};if(id==='pack'){s.target=0;s.historyTarget=0;s.history='clean'}if(id==='history')s.historyTarget=s.target;if(id!=='help')picked=null;showGloss=false;openObject(id,before+'. '+(old===evaluate(s).best?'The proposed move stays available.':types[old][0]+' gives way to '+types[evaluate(s).best][0]+'.'),id==='method')};
 $('why').onclick=()=>{openObject('trace','Follow the highlighted route from this occurrence to its retrieved context.',true);$('close').focus({preventScroll:true})};
@@ -176,7 +207,7 @@ function render(){
  const ranking=r.eligible.map(x=>types[x.k][0]+' ('+Object.entries(x.weights).map(([a,b])=>a+' '+b).join(', ')+')').join(' → ');
  const c=r.candidate;
  $('details').innerHTML='<p><b>Local synthetic retrieval</b> · 3 catalog entries, return budget 1 in every mode. Exact uses the occurrence ID. Typed graph follows sameConstruction to a different frame. Similarity chooses the closest non-source text by character-set Jaccard distance. Distance 0 = identical sets, 1 = disjoint. Chart placement is schematic.</p><ul>'+catalog(s).map(x=>'<li>'+e(x.id)+' · <bdi>'+e(x.text)+'</bdi> · '+(x.edge||'× relation unresolved')+' · d '+x.d.toFixed(2)+(x.id===c.id?' · retrieved':' · outside return budget')+'</li>').join('')+'</ul><p><b>Selector path</b> · '+e(tr.edges.map(x=>x.join(' → ')).join(' | '))+'</p><p><b>Ledger read</b> · '+e($('history').selectedOptions[0].text)+'. '+(s.history==='hint'?'Clue opening has no answer attached. ':s.history==='observed'?'Synthetic first correct response on a fresh reading context, scoped to this target and reading recognition only. ':'')+'Ledger scoped to '+e(s.pack+'/t'+s.historyTarget)+' · '+(r.sameTarget?'matched':'different target, excluded')+'. Response language '+e(f.lang)+' for target-language production. Source '+e(f.lang)+', help '+s.help+'.</p><ul class="list">'+r.rows.map(x=>'<li>'+types[x.k][0]+' · '+(x.reason?'× '+e(x.reason):'eligible · priority '+x.rank)+'</li>').join('')+'</ul><p><b>Eligible ranking</b> · '+e(ranking)+'. Ties follow the goal’s authored order. Priority describes a decision, never mastery.</p><p><b>Source provenance</b> · '+e(f.provenance)+' Span indices '+f.spans[s.target].map(i=>{const start=f.parts.slice(0,i).join('').length;return '['+start+','+(start+f.parts[i].length)+')'}).join(' and ')+' in UTF-16. Preview catalog keys are local. No model call or ledger write.</p>';
- drawFork(s);document.body.classList.toggle("spatial",inSpace);renderSpace();
+ drawFork(s);document.body.classList.toggle("spatial",inSpace);renderSpace();syncViews();
 }
 // Each row names one lexical sense. Cross-plane edges share this row ID only.
 // Column position is a registry key, never inferred from spelling or distance.
@@ -267,7 +298,7 @@ function renderSpace(){
  $('contract').textContent='Solid lines group scene vocabulary. Dashed cross-plane links are authored dictionary-sense correspondences, with no grammatical equivalence or learner evidence implied.';
  $('why').textContent='Inspect word ↘';$('why').onclick=()=>{$('ins').hidden=false;$('ins').scrollIntoView({block:'start'});$('close').focus({preventScroll:true})};
 }
-$('spaceToggle').onclick=()=>setSpace(!inSpace);
+
 $('addplane').onchange=()=>{let l=$('addplane').value;if(l&&l!==s.pack&&!planes.includes(l)&&planes.length<3)planes.push(l);focusKind='plane';actionNote='Added '+packs[l].name.split(' · ')[0]+' at a distinct depth.';render()};
 $('removeplane').onclick=()=>{planes.pop();actionNote='Removed the most recently added language plane.';render()};
 $('rotL').onclick=()=>spin(-Math.PI/9);$('rotR').onclick=()=>spin(Math.PI/9);$('flat').onclick=()=>{angle=-.45;pitch=.32;actionNote='Restored the original camera angle.';render()};
@@ -285,7 +316,7 @@ const filmChapters=[
  ['Plan an unaided revisit','The fresh context makes a reading check available for this target.'],
  ['Exhaust the catalog','No unseen context remains. Keep reading wins, and the review stays due.']
 ];
-function filmFrame(time){
+function filmFrame(time,focus='All',exported=false){
  const phase=Math.min(5,Math.floor(time/5)),local=time%5, f=packs.fr;
  const q={...defaults,history:phase===0?'clean':phase===5?'spent':'hint',method:phase<2?'exact':'graph',goal:phase<3?'understand':phase===3?'reply':'revisit'};
  const r=evaluate(q),k=r.best,g=ghost(q,r,k),gold='#f4d18a',blue='#91b6d4',clay='#dda28b',sage='#a0c4a5',pale='#e8eef0',muted='#a8b8c4';
@@ -301,11 +332,15 @@ function filmFrame(time){
  }
  let out='<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="768" viewBox="0 0 1280 768"><defs><radialGradient id="neb"><stop stop-color="#223448"/><stop offset="1" stop-color="#0b1320"/></radialGradient></defs><rect width="1280" height="768" fill="url(#neb)"/>';
  for(let i=1;i<135;i++)out+=circle((i*71.3)%1280,(i*i*21.4)%633,i%3===0?1:.6,'none','#556775');
- out+=txt(40,64,'One passage, one sky',42,pale,'Georgia')+label(838,55,'NABU   /   RULE PREVIEW   /   FR',gold)+path('M40 87 H1240','#344553');
+ out+=txt(40,55,'One passage, one sky',36,pale,'Georgia')+path('M40 85 H1240','#344553');
+ if(exported){let x=485;for(const name of ['All','Source','Word layers','Landscape','Treadmill','Retrieval','Evidence']){const width=name.length*9+21,on=name===focus;
+ out+='<rect x="'+x+'" y="28" width="'+width+'" height="35" rx="6" fill="'+(on?gold:blue)+'" fill-opacity="'+(on?1:.12)+'"/>'+txt(x+10,51,name,16,on?'#111925':muted);x+=width+5}}
+ const group=name=>'<g data-layer="'+name+'" opacity="'+(focus==='All'||name===focus?1:.32)+'">';
+
  // A single geometry joins all five scales to the same occurrence and selector.
- out+=wire(320,369,577,369,gold,0)+wire(267,321,431,233,blue,.3,'4 6')+wire(864,224,625,360,clay,.2)+wire(760,398,869,416,gold,.7)+wire(345,546,570,397,sage,.1,'2 6')+wire(550,482,590,401,blue,.5);
- out+=label(42,271,'SOURCE OCCURRENCE',gold)+'<text x="42" y="321" font-family="Georgia" font-size="35" fill="'+pale+'">Je <tspan fill="'+gold+'" text-decoration="underline">ne</tspan> viens <tspan fill="'+gold+'" text-decoration="underline">pas</tspan>.</text>'+txt(42,367,'Read polarity',21)+txt(42,397,'ne … pas brackets the verb',16,muted);
- out+=label(382,121,'LANGUAGE GRAPH',blue);
+ out+='<g opacity="'+(focus==='All' ? .85 : .32)+'">'+wire(320,369,577,369,gold,0)+wire(267,321,431,233,blue,.3,'4 6')+wire(864,224,625,360,clay,.2)+wire(760,398,869,416,gold,.7)+wire(345,546,570,397,sage,.1,'2 6')+wire(550,482,590,401,blue,.5);
+ out+='</g>'+group('Source')+label(42,271,'SOURCE OCCURRENCE',gold)+'<text x="42" y="321" font-family="Georgia" font-size="35" fill="'+pale+'">Je <tspan fill="'+gold+'" text-decoration="underline">ne</tspan> viens <tspan fill="'+gold+'" text-decoration="underline">pas</tspan>.</text>'+txt(42,367,'Read polarity',21)+txt(42,397,'ne … pas brackets the verb',16,muted);
+ out+='</g>'+group('Word layers')+label(382,121,'LANGUAGE GRAPH',blue);
  const colors=[gold,blue,clay,sage],langs=['fr','en','ru','es'];
  const prev=[];for(let i=0;i<4;i++){let y=164+i*31,theta=-.43+.38*Math.sin(time*.28),base=470+i*12;
  const proj=(x,z)=>[base+x*Math.cos(theta)+z*Math.sin(theta),y+(z*Math.cos(theta)-x*Math.sin(theta))*.16];
@@ -314,26 +349,27 @@ function filmFrame(time){
  if(i)out+=path('M'+prev[i-1].join(' ')+' L'+pt.join(' '),colors[i],2.5,'4 3');
  prev.push(pt);out+=circle(pt[0],pt[1],4,colors[i],colors[i])+txt(593,y+6,langs[i].toUpperCase()+'   '+glossAt('come',langs[i]),17,colors[i]);}
  out+=txt(382,289,'Selected lexical sense · come',16,muted);
- out+=label(861,125,'LANDSCAPE   /   GOAL',clay);
+ out+='</g>'+group('Landscape')+label(861,125,'LANDSCAPE   /   GOAL',clay);
  const goals=['understand','reply','revisit'];goals.forEach((goal,i)=>{let y=163+i*38,c=q.goal===goal?gold:muted;
  out+=circle(870,y-5,5,c,q.goal===goal?c:'none')+txt(888,y,['Understand','Reply','Revisit'][i],18,c)+txt(1010,y,'→ '+types[evaluate({...q,goal}).best][0],18,c)});
- out+=circle(603,370,26,gold)+circle(603,370,19,'#617383')+'<path d="M603 359l10 11-10 11-10-11z" fill="'+gold+'"/>'+label(645,342,'PROPOSED',gold)+txt(645,378,types[k][0],27,gold,'Georgia');
- out+=label(860,348,'TREADMILL   /   SKILL',sage);
+ out+='</g>'+circle(603,370,26,gold)+circle(603,370,19,'#617383')+'<path d="M603 359l10 11-10 11-10-11z" fill="'+gold+'"/>'+label(645,342,'PROPOSED',gold)+txt(645,378,types[k][0],27,gold,'Georgia');
+ out+=group('Treadmill')+label(860,348,'TREADMILL   /   SKILL',sage);
  ['Recognize','Recall','Produce'].forEach((v,i)=>{let y=400+i*44,c=types[k][1]===v?gold:muted;out+=orb(906,443,33+13*i,17+11*i,c)+txt(992,y,v,21,c)+txt(1115,y,['read / listen','write','write / speak'][i],15,c)});
  out+=txt(860,542,'Exercise type · '+types[k][0],19,pale)+txt(860,574,'Ghost · '+types[g.k][0],18,muted)+txt(860,600,g.reason?'× ruled out':'○ eligible, lower priority',16,g.reason?clay:muted);
- out+=label(42,490,'SEPARATE LEARNER RECORD',sage)+txt(42,531,phase===0?'No prior clue':phase===5?'Review due':'Clue opened',26,sage,'Georgia')+txt(42,561,phase===5?'Supported contexts exhausted.':phase===0?'No response recorded.':'No answer recorded.',18,muted)+txt(42,589,'Synthetic history · read only',15,muted);
- out+=label(426,505,'RETRIEVAL',blue)+txt(426,542,q.method==='exact'?'Exact occurrence':'Typed construction edge',23,blue,'Georgia')+txt(426,572,r.candidate.text,21)+txt(426,599,'3 candidates · return budget 1',15,muted);
- out+='<rect x="0" y="633" width="1280" height="135" fill="#0c1522"/>'+path('M40 634 H1240','#394757')+label(42,665,'0'+(phase+1)+' / 06',gold)+txt(146,673,filmChapters[phase][0],28,pale,'Georgia')+txt(146,711,filmChapters[phase][1],20,muted);
+ out+='</g>'+group('Evidence')+label(42,490,'SEPARATE LEARNER RECORD',sage)+txt(42,531,phase===0?'No prior clue':phase===5?'Review due':'Clue opened',26,sage,'Georgia')+txt(42,561,phase===5?'Supported contexts exhausted.':phase===0?'No response recorded.':'No answer recorded.',18,muted)+txt(42,589,'Synthetic history · read only',15,muted);
+ out+='</g>'+group('Retrieval')+label(426,505,'RETRIEVAL',blue)+txt(426,542,q.method==='exact'?'Exact occurrence':'Typed construction edge',23,blue,'Georgia')+txt(426,572,r.candidate.text,21)+txt(426,599,'3 candidates · return budget 1',15,muted);
+ out+='</g><rect x="0" y="633" width="1280" height="135" fill="#0c1522"/>'+path('M40 634 H1240','#394757')+label(42,665,'0'+(phase+1)+' / 06',gold)+txt(146,673,filmChapters[phase][0],28,pale,'Georgia')+txt(146,711,filmChapters[phase][1],20,muted);
  for(let i=0;i<6;i++){let x=42+i*201;out+=path('M'+x+' 742h186','#314252',3);if(i<=phase)out+=path('M'+x+' 742h'+(i<phase?186:186*local/5),gold,3)}
  return out+'</svg>';
 }
 
 let filmTime=0,filmTick=null,filmStart=0,lastChapter=-1;
-function paintFilm(){const ix=Math.min(5,Math.floor(filmTime/5));$('movie').innerHTML=filmFrame(filmTime);$('scrub').value=filmTime;$('clock').textContent=Math.floor(filmTime)+' / 30 s';if(ix!==lastChapter){$('chapter').textContent=filmChapters[ix].join(' · ');lastChapter=ix}}
+function paintFilm(){const ix=Math.min(5,Math.floor(filmTime/5));$('movie').innerHTML=filmFrame(filmTime,filmFocus);for(const b of $('focuses').children)b.setAttribute('aria-pressed',b.textContent===filmFocus);$('scrub').value=filmTime;$('clock').textContent=Math.floor(filmTime)+' / 30 s';if(ix!==lastChapter){$('chapter').textContent=filmChapters[ix].join(' · ');lastChapter=ix}}
 function stopFilm(){clearInterval(filmTick);filmTick=null;$('playfilm').textContent=filmTime>=29.98?'Replay':'Play'}
 function startFilm(){if(filmTime>=29.98)filmTime=0;filmStart=performance.now()-filmTime*1000;$('playfilm').textContent='Pause';filmTick=setInterval(()=>{filmTime=Math.min(29.99,(performance.now()-filmStart)/1000);paintFilm();if(filmTime>=29.99)stopFilm()},100)}
-$('watch').onclick=()=>{filmTime=0;lastChapter=-1;paintFilm();$('film').showModal();if(still||matchMedia('(prefers-reduced-motion:reduce)').matches)stopFilm();else startFilm()};
-$('exitfilm').onclick=()=>$('film').close();$('film').onclose=()=>{stopFilm();$('watch').focus()};
+for(const name of ['All','Source','Word layers','Landscape','Treadmill','Retrieval','Evidence']){
+ const b=button(name,()=>{filmFocus=name;paintFilm()});$('focuses').append(b)
+}
 $('playfilm').onclick=()=>{if(filmTick)stopFilm();else startFilm()};$('scrub').oninput=()=>{filmTime=Number($('scrub').value);filmStart=performance.now()-filmTime*1000;paintFilm()};
 matchMedia('(max-width:700px)').addEventListener('change',render);render();
 </script></html>
