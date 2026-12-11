@@ -251,7 +251,7 @@ function panel(){
     actions.innerHTML=btn('tour-next',d.next);
   }else if(kind==='research'){
     const r=researchStars.find(r=>r.id===key);
-    body.innerHTML=eyebrow('Research constellation · '+r.papers.length+' '+(r.papers.length===1?'source':'sources'))+head(r.title)+r.papers.map(p=>'<div class="paper-note"><span class="phase">'+cut(p[1])+'</span><p>'+cut(p[2])+'</p><a href="./routes.html#guide-'+p[0]+'">Explore diagram &amp; ask the guide ↗</a></div>').join('')+'<p class="phase-note">Curated research summaries, not the authors speaking. The dotted tether is a conceptual connection, not a measured coordinate.</p>';
+    body.innerHTML=eyebrow('Research constellation · '+r.papers.length+' '+(r.papers.length===1?'source':'sources'))+head(r.title)+'<p class="phase-note">Welcome. We are paper-based guides to '+cut(r.title.toLowerCase())+'. Let us show you what the research means for Nabu.</p>'+r.papers.map(p=>'<div class="paper-note"><span class="phase">'+cut(p[1])+'</span><p><b>Meet the guide.</b> '+cut(p[2])+'</p><a href="./routes.html#guide-'+p[0]+'">Explore diagram &amp; ask the guide ↗</a></div>').join('')+'<p class="phase-note">Curated research summaries, not the authors speaking. The dotted tether is a conceptual connection, not a measured coordinate.</p>';
     actions.innerHTML=btn('detail-back','Return to the whole sky');
   }else if(kind==='research-index'){
     body.innerHTML=eyebrow('Sky observatory · 9 sources')+head('Meet the research guides.')+'<p>Every constellation is attached to the part of the engine it helps explain.</p>'+researchStars.map(r=>'<button type="button" class="list-chip" data-guide-star="'+r.id+'">'+cut(r.title)+' · '+r.papers.length+' ↗</button>').join('');
