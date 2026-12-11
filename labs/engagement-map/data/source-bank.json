@@ -1,0 +1,1257 @@
+{
+  "schemaVersion": "nabu.bank-source.v1",
+  "source": {
+    "title": "Supplied Exercise Simulator",
+    "table": "D",
+    "tableSHA256": "5c643a60f475ff610b84256e8e54906db65bd5f8b5f8311d5ff29d3870791592",
+    "mappingNotes": "The source IDs, families, variants and descriptions are retained from D. The initial role and plane annotations follow the supplied four-channel audit. These inputs contain no learner history."
+  },
+  "modeAxes": {
+    "reading": {
+      "name": "Reading",
+      "quadrant": "northwest",
+      "anchor": {
+        "x": 24,
+        "y": 24
+      }
+    },
+    "listening": {
+      "name": "Listening",
+      "quadrant": "southwest",
+      "anchor": {
+        "x": 24,
+        "y": 76
+      }
+    },
+    "writing": {
+      "name": "Writing",
+      "quadrant": "northeast",
+      "anchor": {
+        "x": 76,
+        "y": 24
+      }
+    },
+    "speaking": {
+      "name": "Speaking",
+      "quadrant": "southeast",
+      "anchor": {
+        "x": 76,
+        "y": 76
+      }
+    }
+  },
+  "rows": [
+    {
+      "id": "callresp",
+      "family": "Answer the audio prompt",
+      "variant": "",
+      "label": "Answer the audio prompt",
+      "description": "A voice asks how to say something; answer aloud, then hear the answer.",
+      "cueRoles": {
+        "listening": 1.0
+      },
+      "responseRoles": {
+        "speaking": 1.0
+      },
+      "semanticX": 57.8,
+      "semanticY": 76.0,
+      "implementation": "Generic lifecycle fallback: displays the Bank demo and asks the learner to self-mark; no per-term keyed implementation."
+    },
+    {
+      "id": "apply",
+      "family": "Apply the meaning",
+      "variant": "",
+      "label": "Apply the meaning",
+      "description": "Answer a small real-world question that only the word's meaning can settle.",
+      "cueRoles": {
+        "reading": 1.0
+      },
+      "responseRoles": {},
+      "semanticX": 24.0,
+      "semanticY": 24.0,
+      "implementation": "Generic lifecycle fallback: displays the Bank demo and asks the learner to self-mark; no per-term keyed implementation."
+    },
+    {
+      "id": "arc_pop",
+      "family": "Arcade game",
+      "variant": "Pop the match",
+      "label": "Arcade game · Pop the match",
+      "description": "Pop the bubble that carries the correct match.",
+      "cueRoles": {
+        "reading": 1.0
+      },
+      "responseRoles": {},
+      "semanticX": 24.0,
+      "semanticY": 24.0,
+      "implementation": "Generic lifecycle fallback: displays the Bank demo and asks the learner to self-mark; no per-term keyed implementation."
+    },
+    {
+      "id": "arc_swipe",
+      "family": "Arcade game",
+      "variant": "Swipe right or wrong",
+      "label": "Arcade game · Swipe right or wrong",
+      "description": "A word and a meaning are shown together; swipe to say whether they match.",
+      "cueRoles": {
+        "reading": 1.0
+      },
+      "responseRoles": {},
+      "semanticX": 24.0,
+      "semanticY": 24.0,
+      "implementation": "Generic lifecycle fallback: displays the Bank demo and asks the learner to self-mark; no per-term keyed implementation."
+    },
+    {
+      "id": "build_text",
+      "family": "Build the sentence from word tiles",
+      "variant": "From a written prompt",
+      "label": "Build the sentence from word tiles · From a written prompt",
+      "description": "Tap shuffled word tiles into the right order.",
+      "cueRoles": {
+        "reading": 1.0
+      },
+      "responseRoles": {
+        "reading": 1.0
+      },
+      "semanticX": 24.0,
+      "semanticY": 24.0,
+      "implementation": "Reorders supplied sentence tokens, including the term."
+    },
+    {
+      "id": "build_audio",
+      "family": "Build the sentence from word tiles",
+      "variant": "From audio",
+      "label": "Build the sentence from word tiles · From audio",
+      "description": "Hear a phrase; arrange word tiles into its translation.",
+      "cueRoles": {
+        "listening": 1.0
+      },
+      "responseRoles": {
+        "reading": 1.0
+      },
+      "semanticX": 24.0,
+      "semanticY": 47.92,
+      "implementation": "Generic lifecycle fallback: displays the Bank demo and asks the learner to self-mark; no per-term keyed implementation."
+    },
+    {
+      "id": "colour",
+      "family": "Colour-linked translation",
+      "variant": "",
+      "label": "Colour-linked translation",
+      "description": "A phrase and its translation, with matching colours linking each word to its counterpart.",
+      "cueRoles": {
+        "reading": 1.0
+      },
+      "responseRoles": {},
+      "semanticX": 24.0,
+      "semanticY": 24.0,
+      "implementation": "Generic lifecycle fallback: displays the Bank demo and asks the learner to self-mark; no per-term keyed implementation."
+    },
+    {
+      "id": "textdeck",
+      "family": "Deck from pasted text",
+      "variant": "",
+      "label": "Deck from pasted text",
+      "description": "Paste a text, list or topic; the app pulls out words with translations and examples.",
+      "cueRoles": {},
+      "responseRoles": {},
+      "semanticX": 50,
+      "semanticY": 50,
+      "implementation": "Generic lifecycle fallback: displays the Bank demo and asks the learner to self-mark; no per-term keyed implementation."
+    },
+    {
+      "id": "drag_na",
+      "family": "Drag the word to its match",
+      "variant": "What it matches is not stated",
+      "label": "Drag the word to its match · What it matches is not stated",
+      "description": "Move a word onto the correct answer.",
+      "cueRoles": {
+        "reading": 1.0
+      },
+      "responseRoles": {},
+      "semanticX": 24.0,
+      "semanticY": 24.0,
+      "implementation": "Generic lifecycle fallback: displays the Bank demo and asks the learner to self-mark; no per-term keyed implementation."
+    },
+    {
+      "id": "explain",
+      "family": "Explain my answer",
+      "variant": "",
+      "label": "Explain my answer",
+      "description": "After answering, tap for an explanation comparing your answer with the correct one.",
+      "cueRoles": {
+        "reading": 1.0
+      },
+      "responseRoles": {},
+      "semanticX": 24.0,
+      "semanticY": 24.0,
+      "implementation": "Generic lifecycle fallback: displays the Bank demo and asks the learner to self-mark; no per-term keyed implementation."
+    },
+    {
+      "id": "cloze_pick",
+      "family": "Fill the gap",
+      "variant": "Pick",
+      "label": "Fill the gap · Pick",
+      "description": "A sentence with one blank; pick the word that fits.",
+      "cueRoles": {
+        "reading": 1.0
+      },
+      "responseRoles": {},
+      "semanticX": 24.0,
+      "semanticY": 24.0,
+      "implementation": "Selects from up to four supplied terms in context."
+    },
+    {
+      "id": "cloze_type",
+      "family": "Fill the gap",
+      "variant": "Type",
+      "label": "Fill the gap · Type",
+      "description": "A sentence with the word blanked and a cue; type the word.",
+      "cueRoles": {
+        "reading": 1.0
+      },
+      "responseRoles": {
+        "writing": 1.0
+      },
+      "semanticX": 57.28,
+      "semanticY": 24.0,
+      "implementation": "Types a term using its picture and sentence; non-Spanish terms offer answer-derived keys."
+    },
+    {
+      "id": "cloze_reveal",
+      "family": "Fill the gap",
+      "variant": "Recall, then reveal",
+      "label": "Fill the gap · Recall, then reveal",
+      "description": "A sentence with a part hidden; recall it, reveal it, mark yourself.",
+      "cueRoles": {
+        "reading": 1.0
+      },
+      "responseRoles": {},
+      "semanticX": 24.0,
+      "semanticY": 24.0,
+      "implementation": "Generic lifecycle fallback: displays the Bank demo and asks the learner to self-mark; no per-term keyed implementation."
+    },
+    {
+      "id": "cloze_media",
+      "family": "Fill the gap",
+      "variant": "In a line you saved from media",
+      "label": "Fill the gap · In a line you saved from media",
+      "description": "Saved words come back as gaps in the sentence you met them in, with its audio.",
+      "cueRoles": {
+        "reading": 0.5,
+        "listening": 0.5
+      },
+      "responseRoles": {},
+      "semanticX": 24.0,
+      "semanticY": 50.0,
+      "implementation": "Generic lifecycle fallback: displays the Bank demo and asks the learner to self-mark; no per-term keyed implementation."
+    },
+    {
+      "id": "cloze_na",
+      "family": "Fill the gap",
+      "variant": "Pick or type not stated",
+      "label": "Fill the gap · Pick or type not stated",
+      "description": "A sentence with a part missing; complete it.",
+      "cueRoles": {},
+      "responseRoles": {},
+      "semanticX": 50,
+      "semanticY": 50,
+      "implementation": "Generic lifecycle fallback: displays the Bank demo and asks the learner to self-mark; no per-term keyed implementation."
+    },
+    {
+      "id": "flip",
+      "family": "Flip card",
+      "variant": "Text front",
+      "label": "Flip card · Text front",
+      "description": "See the front, recall silently, flip, then mark yourself.",
+      "cueRoles": {
+        "reading": 1.0
+      },
+      "responseRoles": {},
+      "semanticX": 24.0,
+      "semanticY": 24.0,
+      "implementation": "Generic lifecycle fallback: displays the Bank demo and asks the learner to self-mark; no per-term keyed implementation."
+    },
+    {
+      "id": "flip_audio",
+      "family": "Flip card",
+      "variant": "Audio front, translation hidden",
+      "label": "Flip card · Audio front, translation hidden",
+      "description": "Hear the word on the front, recall, flip, then mark yourself.",
+      "cueRoles": {
+        "listening": 1.0
+      },
+      "responseRoles": {},
+      "semanticX": 24.0,
+      "semanticY": 76.0,
+      "implementation": "Generic lifecycle fallback: displays the Bank demo and asks the learner to self-mark; no per-term keyed implementation."
+    },
+    {
+      "id": "flip_rev",
+      "family": "Flip card",
+      "variant": "Reversed",
+      "label": "Flip card · Reversed",
+      "description": "See the meaning in your own language; produce the word, then flip.",
+      "cueRoles": {
+        "reading": 1.0
+      },
+      "responseRoles": {},
+      "semanticX": 24.0,
+      "semanticY": 24.0,
+      "implementation": "Generic lifecycle fallback: displays the Bank demo and asks the learner to self-mark; no per-term keyed implementation."
+    },
+    {
+      "id": "hard_nohints",
+      "family": "Hard mode",
+      "variant": "No hints",
+      "label": "Hard mode · No hints",
+      "description": "Redo finished material with harder items and no hints.",
+      "cueRoles": {},
+      "responseRoles": {},
+      "semanticX": 50,
+      "semanticY": 50,
+      "implementation": "Generic lifecycle fallback: displays the Bank demo and asks the learner to self-mark; no per-term keyed implementation."
+    },
+    {
+      "id": "hard_exam",
+      "family": "Hard mode",
+      "variant": "Timed exam with a fail limit",
+      "label": "Hard mode · Timed exam with a fail limit",
+      "description": "A timed test on a unit; a set number of wrong answers fails it.",
+      "cueRoles": {},
+      "responseRoles": {},
+      "semanticX": 50,
+      "semanticY": 50,
+      "implementation": "Generic lifecycle fallback: displays the Bank demo and asks the learner to self-mark; no per-term keyed implementation."
+    },
+    {
+      "id": "occlusion",
+      "family": "Hidden labels on a picture",
+      "variant": "",
+      "label": "Hidden labels on a picture",
+      "description": "A picture with labels covered; recall the hidden one.",
+      "cueRoles": {},
+      "responseRoles": {},
+      "semanticX": 50,
+      "semanticY": 50,
+      "implementation": "Generic lifecycle fallback: displays the Bank demo and asks the learner to self-mark; no per-term keyed implementation."
+    },
+    {
+      "id": "triage_swipe",
+      "family": "Know it / teach me",
+      "variant": "Swipe",
+      "label": "Know it / teach me · Swipe",
+      "description": "At first sight, swipe one way to skip a word you know, the other to start learning it.",
+      "cueRoles": {},
+      "responseRoles": {},
+      "semanticX": 50,
+      "semanticY": 50,
+      "implementation": "Generic lifecycle fallback: displays the Bank demo and asks the learner to self-mark; no per-term keyed implementation."
+    },
+    {
+      "id": "triage_mute",
+      "family": "Know it / teach me",
+      "variant": "Mute",
+      "label": "Know it / teach me · Mute",
+      "description": "Mute a word you already know so it stops appearing.",
+      "cueRoles": {},
+      "responseRoles": {},
+      "semanticX": 50,
+      "semanticY": 50,
+      "implementation": "Generic lifecycle fallback: displays the Bank demo and asks the learner to self-mark; no per-term keyed implementation."
+    },
+    {
+      "id": "triage_mark",
+      "family": "Know it / teach me",
+      "variant": "Tick or bin while reading",
+      "label": "Know it / teach me · Tick or bin while reading",
+      "description": "Mark words in a text as known or ignored; words left unmarked count as known when you turn the page.",
+      "cueRoles": {},
+      "responseRoles": {},
+      "semanticX": 50,
+      "semanticY": 50,
+      "implementation": "Generic lifecycle fallback: displays the Bank demo and asks the learner to self-mark; no per-term keyed implementation."
+    },
+    {
+      "id": "triage_size",
+      "family": "Know it / teach me",
+      "variant": "Set a vocabulary size",
+      "label": "Know it / teach me · Set a vocabulary size",
+      "description": "State roughly how many words you know, instead of marking words one by one.",
+      "cueRoles": {},
+      "responseRoles": {},
+      "semanticX": 50,
+      "semanticY": 50,
+      "implementation": "Generic lifecycle fallback: displays the Bank demo and asks the learner to self-mark; no per-term keyed implementation."
+    },
+    {
+      "id": "tiles_letters",
+      "family": "Letter tiles",
+      "variant": "Single letters",
+      "label": "Letter tiles · Single letters",
+      "description": "Spell the word by putting its letters in order.",
+      "cueRoles": {
+        "reading": 1.0
+      },
+      "responseRoles": {
+        "reading": 1.0
+      },
+      "semanticX": 24.0,
+      "semanticY": 24.0,
+      "implementation": "Arranges supplied letters, or pinyin pieces with the Chinese word shown."
+    },
+    {
+      "id": "tiles_chunks",
+      "family": "Letter tiles",
+      "variant": "Chunks of letters",
+      "label": "Letter tiles · Chunks of letters",
+      "description": "Spell the word from chunks of one to three letters.",
+      "cueRoles": {
+        "reading": 1.0
+      },
+      "responseRoles": {
+        "reading": 1.0
+      },
+      "semanticX": 24.0,
+      "semanticY": 24.0,
+      "implementation": "Generic lifecycle fallback: displays the Bank demo and asks the learner to self-mark; no per-term keyed implementation."
+    },
+    {
+      "id": "listenpick",
+      "family": "Listen and choose",
+      "variant": "",
+      "label": "Listen and choose",
+      "description": "Hear a word or sentence; pick the matching text or meaning.",
+      "cueRoles": {
+        "listening": 1.0
+      },
+      "responseRoles": {
+        "reading": 1.0
+      },
+      "semanticX": 24.0,
+      "semanticY": 61.44,
+      "implementation": "Generic lifecycle fallback: displays the Bank demo and asks the learner to self-mark; no per-term keyed implementation."
+    },
+    {
+      "id": "pairs_text",
+      "family": "Match the pairs",
+      "variant": "Word to meaning",
+      "label": "Match the pairs · Word to meaning",
+      "description": "A grid of boxes, half in each language; tap matching pairs in any order.",
+      "cueRoles": {
+        "reading": 1.0
+      },
+      "responseRoles": {},
+      "semanticX": 24.0,
+      "semanticY": 24.0,
+      "implementation": "Generic lifecycle fallback: displays the Bank demo and asks the learner to self-mark; no per-term keyed implementation."
+    },
+    {
+      "id": "pairs_audio",
+      "family": "Match the pairs",
+      "variant": "Audio to word",
+      "label": "Match the pairs · Audio to word",
+      "description": "Match audio clips to written words.",
+      "cueRoles": {
+        "listening": 1.0
+      },
+      "responseRoles": {
+        "reading": 1.0
+      },
+      "semanticX": 24.0,
+      "semanticY": 61.44,
+      "implementation": "Per-term audio-to-written-word selection or pairing."
+    },
+    {
+      "id": "pairs_timed",
+      "family": "Match the pairs",
+      "variant": "Against the clock",
+      "label": "Match the pairs · Against the clock",
+      "description": "Match pairs while a timer runs.",
+      "cueRoles": {
+        "reading": 1.0
+      },
+      "responseRoles": {},
+      "semanticX": 24.0,
+      "semanticY": 24.0,
+      "implementation": "Generic lifecycle fallback: displays the Bank demo and asks the learner to self-mark; no per-term keyed implementation."
+    },
+    {
+      "id": "picmatch_cards",
+      "family": "Match word to picture",
+      "variant": "Card to card",
+      "label": "Match word to picture · Card to card",
+      "description": "Several word and picture cards; pick the picture that matches a word.",
+      "cueRoles": {
+        "reading": 1.0
+      },
+      "responseRoles": {},
+      "semanticX": 24.0,
+      "semanticY": 24.0,
+      "implementation": "Per-term word-to-image selection or first pairing."
+    },
+    {
+      "id": "picmatch_drag",
+      "family": "Match word to picture",
+      "variant": "Drag the word onto the picture",
+      "label": "Match word to picture · Drag the word onto the picture",
+      "description": "Drag a word onto its picture.",
+      "cueRoles": {
+        "reading": 1.0
+      },
+      "responseRoles": {},
+      "semanticX": 24.0,
+      "semanticY": 24.0,
+      "implementation": "Generic lifecycle fallback: displays the Bank demo and asks the learner to self-mark; no per-term keyed implementation."
+    },
+    {
+      "id": "context",
+      "family": "Meaning in context",
+      "variant": "",
+      "label": "Meaning in context",
+      "description": "A word highlighted in a sentence; pick what it means there.",
+      "cueRoles": {
+        "reading": 1.0
+      },
+      "responseRoles": {},
+      "semanticX": 24.0,
+      "semanticY": 24.0,
+      "implementation": "Selects a definition with the marked term visible."
+    },
+    {
+      "id": "mistakes",
+      "family": "Mistakes session",
+      "variant": "",
+      "label": "Mistakes session",
+      "description": "A session built only from words you recently got wrong or flagged.",
+      "cueRoles": {},
+      "responseRoles": {},
+      "semanticX": 50,
+      "semanticY": 50,
+      "implementation": "Generic lifecycle fallback: displays the Bank demo and asks the learner to self-mark; no per-term keyed implementation."
+    },
+    {
+      "id": "mnemonic",
+      "family": "Mnemonic lesson",
+      "variant": "",
+      "label": "Mnemonic lesson",
+      "description": "Learn an item through a memory story and example words that contain it, then a short typed quiz.",
+      "cueRoles": {
+        "reading": 1.0
+      },
+      "responseRoles": {
+        "writing": 1.0
+      },
+      "semanticX": 48.96,
+      "semanticY": 24.0,
+      "implementation": "Generic lifecycle fallback: displays the Bank demo and asks the learner to self-mark; no per-term keyed implementation."
+    },
+    {
+      "id": "mc_w2m",
+      "family": "Multiple choice",
+      "variant": "Word given, pick the translation",
+      "label": "Multiple choice · Word given, pick the translation",
+      "description": "See a word; pick its translation from several options.",
+      "cueRoles": {
+        "reading": 1.0
+      },
+      "responseRoles": {},
+      "semanticX": 24.0,
+      "semanticY": 24.0,
+      "implementation": "Generic lifecycle fallback: displays the Bank demo and asks the learner to self-mark; no per-term keyed implementation."
+    },
+    {
+      "id": "mc_m2w",
+      "family": "Multiple choice",
+      "variant": "Meaning given, pick the word",
+      "label": "Multiple choice · Meaning given, pick the word",
+      "description": "See a cue in your own language; pick the right word or phrase from four.",
+      "cueRoles": {
+        "reading": 1.0
+      },
+      "responseRoles": {
+        "reading": 1.0
+      },
+      "semanticX": 24.0,
+      "semanticY": 24.0,
+      "implementation": "Generic lifecycle fallback: displays the Bank demo and asks the learner to self-mark; no per-term keyed implementation."
+    },
+    {
+      "id": "pic_w2p",
+      "family": "Multiple choice",
+      "variant": "Picture: word given, pick the picture",
+      "label": "Multiple choice · Picture: word given, pick the picture",
+      "description": "Hear and read a word; pick the matching picture from about four.",
+      "cueRoles": {
+        "reading": 0.7,
+        "listening": 0.3
+      },
+      "responseRoles": {},
+      "semanticX": 24.0,
+      "semanticY": 39.6,
+      "implementation": "Generic lifecycle fallback: displays the Bank demo and asks the learner to self-mark; no per-term keyed implementation."
+    },
+    {
+      "id": "pic_p2w",
+      "family": "Multiple choice",
+      "variant": "Picture: picture given, pick the word",
+      "label": "Multiple choice · Picture: picture given, pick the word",
+      "description": "See a picture; pick the word for it.",
+      "cueRoles": {},
+      "responseRoles": {
+        "reading": 1.0
+      },
+      "semanticX": 24.0,
+      "semanticY": 24.0,
+      "implementation": "Generic lifecycle fallback: displays the Bank demo and asks the learner to self-mark; no per-term keyed implementation."
+    },
+    {
+      "id": "audio_meaning",
+      "family": "Multiple choice",
+      "variant": "Audio: meaning given, pick the audio",
+      "label": "Multiple choice · Audio: meaning given, pick the audio",
+      "description": "See a translation; pick the right one of three audio clips.",
+      "cueRoles": {
+        "reading": 1.0
+      },
+      "responseRoles": {
+        "listening": 1.0
+      },
+      "semanticX": 24.0,
+      "semanticY": 60.4,
+      "implementation": "Generic lifecycle fallback: displays the Bank demo and asks the learner to self-mark; no per-term keyed implementation."
+    },
+    {
+      "id": "audio_gap",
+      "family": "Multiple choice",
+      "variant": "Audio: gap in a sentence, pick the audio",
+      "label": "Multiple choice · Audio: gap in a sentence, pick the audio",
+      "description": "See a sentence with a gap; pick the audio clip that fills it.",
+      "cueRoles": {
+        "reading": 1.0
+      },
+      "responseRoles": {
+        "listening": 1.0
+      },
+      "semanticX": 24.0,
+      "semanticY": 60.4,
+      "implementation": "Selects an offered audio token for a gap."
+    },
+    {
+      "id": "mc_na",
+      "family": "Multiple choice",
+      "variant": "Direction not stated",
+      "label": "Multiple choice · Direction not stated",
+      "description": "A word or a meaning is shown; pick its match from three or four options.",
+      "cueRoles": {
+        "reading": 1.0
+      },
+      "responseRoles": {},
+      "semanticX": 24.0,
+      "semanticY": 24.0,
+      "implementation": "Generic lifecycle fallback: displays the Bank demo and asks the learner to self-mark; no per-term keyed implementation."
+    },
+    {
+      "id": "clip",
+      "family": "Native clip, rate yourself",
+      "variant": "",
+      "label": "Native clip, rate yourself",
+      "description": "Watch a short native-speaker video; rate how much you understood.",
+      "cueRoles": {
+        "listening": 1.0
+      },
+      "responseRoles": {},
+      "semanticX": 24.0,
+      "semanticY": 76.0,
+      "implementation": "Generic lifecycle fallback: displays the Bank demo and asks the learner to self-mark; no per-term keyed implementation."
+    },
+    {
+      "id": "intro_pic",
+      "family": "New-word card",
+      "variant": "Picture only",
+      "label": "New-word card · Picture only",
+      "description": "Before any test: the word with an illustration. No translation.",
+      "cueRoles": {
+        "reading": 1.0
+      },
+      "responseRoles": {},
+      "semanticX": 24.0,
+      "semanticY": 24.0,
+      "implementation": "Generic lifecycle fallback: displays the Bank demo and asks the learner to self-mark; no per-term keyed implementation."
+    },
+    {
+      "id": "intro_video",
+      "family": "New-word card",
+      "variant": "Native-speaker video",
+      "label": "New-word card · Native-speaker video",
+      "description": "Before any test: the word with a video of a native speaker saying it.",
+      "cueRoles": {
+        "listening": 1.0
+      },
+      "responseRoles": {},
+      "semanticX": 24.0,
+      "semanticY": 76.0,
+      "implementation": "Generic lifecycle fallback: displays the Bank demo and asks the learner to self-mark; no per-term keyed implementation."
+    },
+    {
+      "id": "intro_full",
+      "family": "New-word card",
+      "variant": "Meaning, example and audio",
+      "label": "New-word card · Meaning, example and audio",
+      "description": "Before any test: the word with its meaning, an example and audio.",
+      "cueRoles": {
+        "reading": 0.55,
+        "listening": 0.45
+      },
+      "responseRoles": {},
+      "semanticX": 24.0,
+      "semanticY": 47.4,
+      "implementation": "Generic lifecycle fallback: displays the Bank demo and asks the learner to self-mark; no per-term keyed implementation."
+    },
+    {
+      "id": "intro_slides",
+      "family": "New-word card",
+      "variant": "Teaching slides",
+      "label": "New-word card · Teaching slides",
+      "description": "Slides that explain the new words and grammar before the practice.",
+      "cueRoles": {
+        "reading": 1.0
+      },
+      "responseRoles": {},
+      "semanticX": 24.0,
+      "semanticY": 24.0,
+      "implementation": "Generic lifecycle fallback: displays the Bank demo and asks the learner to self-mark; no per-term keyed implementation."
+    },
+    {
+      "id": "intro_na",
+      "family": "New-word card",
+      "variant": "Not described",
+      "label": "New-word card · Not described",
+      "description": "A lesson step that introduces new words; the screen is not described in the sources.",
+      "cueRoles": {},
+      "responseRoles": {},
+      "semanticX": 50,
+      "semanticY": 50,
+      "implementation": "Generic lifecycle fallback: displays the Bank demo and asks the learner to self-mark; no per-term keyed implementation."
+    },
+    {
+      "id": "oneunknown",
+      "family": "One-unknown ordering",
+      "variant": "",
+      "label": "One-unknown ordering",
+      "description": "New cards are sorted so each sentence holds exactly one word you don't know.",
+      "cueRoles": {},
+      "responseRoles": {},
+      "semanticX": 50,
+      "semanticY": 50,
+      "implementation": "Generic lifecycle fallback: displays the Bank demo and asks the learner to self-mark; no per-term keyed implementation."
+    },
+    {
+      "id": "aiconv",
+      "family": "Open AI conversation",
+      "variant": "",
+      "label": "Open AI conversation",
+      "description": "Talk or type freely with an AI character in a scene; feedback afterwards.",
+      "cueRoles": {
+        "reading": 0.5,
+        "listening": 0.5
+      },
+      "responseRoles": {
+        "writing": 0.5,
+        "speaking": 0.5
+      },
+      "semanticX": 64.56,
+      "semanticY": 50.0,
+      "implementation": "Generic lifecycle fallback: displays the Bank demo and asks the learner to self-mark; no per-term keyed implementation."
+    },
+    {
+      "id": "peer",
+      "family": "Peer-corrected writing",
+      "variant": "",
+      "label": "Peer-corrected writing",
+      "description": "Write or record an answer to an open prompt; native speakers correct it.",
+      "cueRoles": {
+        "reading": 1.0
+      },
+      "responseRoles": {
+        "writing": 0.5,
+        "speaking": 0.5
+      },
+      "semanticX": 64.56,
+      "semanticY": 44.28,
+      "implementation": "Generic lifecycle fallback: displays the Bank demo and asks the learner to self-mark; no per-term keyed implementation."
+    },
+    {
+      "id": "marktrans",
+      "family": "Pick the sentence translation",
+      "variant": "",
+      "label": "Pick the sentence translation",
+      "description": "See a sentence; pick which of several sentences translates it.",
+      "cueRoles": {
+        "reading": 1.0
+      },
+      "responseRoles": {},
+      "semanticX": 24.0,
+      "semanticY": 24.0,
+      "implementation": "Generic lifecycle fallback: displays the Bank demo and asks the learner to self-mark; no per-term keyed implementation."
+    },
+    {
+      "id": "firstquiz",
+      "family": "Quiz on first sight",
+      "variant": "",
+      "label": "Quiz on first sight",
+      "description": "A new word is tested the moment it appears; you must answer to move on. The question format is not stated.",
+      "cueRoles": {},
+      "responseRoles": {},
+      "semanticX": 50,
+      "semanticY": 50,
+      "implementation": "Generic lifecycle fallback: displays the Bank demo and asks the learner to self-mark; no per-term keyed implementation."
+    },
+    {
+      "id": "compare",
+      "family": "Record and compare",
+      "variant": "",
+      "label": "Record and compare",
+      "description": "Record yourself; play it back next to the native recording.",
+      "cueRoles": {
+        "listening": 1.0
+      },
+      "responseRoles": {
+        "speaking": 1.0
+      },
+      "semanticX": 55.2,
+      "semanticY": 76.0,
+      "implementation": "Generic lifecycle fallback: displays the Bank demo and asks the learner to self-mark; no per-term keyed implementation."
+    },
+    {
+      "id": "review",
+      "family": "Review session",
+      "variant": "",
+      "label": "Review session",
+      "description": "Brings back content from earlier activities.",
+      "cueRoles": {},
+      "responseRoles": {},
+      "semanticX": 50,
+      "semanticY": 50,
+      "implementation": "Generic lifecycle fallback: displays the Bank demo and asks the learner to self-mark; no per-term keyed implementation."
+    },
+    {
+      "id": "say_asr",
+      "family": "Say it",
+      "variant": "Speech-checked",
+      "label": "Say it · Speech-checked",
+      "description": "See and hear a word or sentence; say it into the microphone for a pass or a score.",
+      "cueRoles": {
+        "reading": 0.35,
+        "listening": 0.65
+      },
+      "responseRoles": {
+        "speaking": 1.0
+      },
+      "semanticX": 55.72,
+      "semanticY": 68.902,
+      "implementation": "Shows the target and audio model; learner self-marks speech."
+    },
+    {
+      "id": "say_ai",
+      "family": "Say it",
+      "variant": "AI pronunciation feedback",
+      "label": "Say it · AI pronunciation feedback",
+      "description": "Say a word or phrase; an AI coach comments on your pronunciation.",
+      "cueRoles": {
+        "reading": 0.35,
+        "listening": 0.65
+      },
+      "responseRoles": {
+        "speaking": 1.0
+      },
+      "semanticX": 55.72,
+      "semanticY": 68.902,
+      "implementation": "Generic lifecycle fallback: displays the Bank demo and asks the learner to self-mark; no per-term keyed implementation."
+    },
+    {
+      "id": "spokencard",
+      "family": "Say the word from a cue",
+      "variant": "",
+      "label": "Say the word from a cue",
+      "description": "See a picture or a meaning, no options; say the word.",
+      "cueRoles": {},
+      "responseRoles": {
+        "speaking": 1.0
+      },
+      "semanticX": 76.0,
+      "semanticY": 76.0,
+      "implementation": "Generic lifecycle fallback: displays the Bank demo and asks the learner to self-mark; no per-term keyed implementation."
+    },
+    {
+      "id": "dlg_repeat",
+      "family": "Scripted dialogue",
+      "variant": "Listen, then repeat the lines",
+      "label": "Scripted dialogue · Listen, then repeat the lines",
+      "description": "Hear a short dialogue, then repeat its lines aloud.",
+      "cueRoles": {
+        "listening": 1.0
+      },
+      "responseRoles": {
+        "speaking": 1.0
+      },
+      "semanticX": 55.2,
+      "semanticY": 76.0,
+      "implementation": "Generic lifecycle fallback: displays the Bank demo and asks the learner to self-mark; no per-term keyed implementation."
+    },
+    {
+      "id": "dlg_pick",
+      "family": "Scripted dialogue",
+      "variant": "Pick a reply",
+      "label": "Scripted dialogue · Pick a reply",
+      "description": "Hear a line; pick one of the offered replies.",
+      "cueRoles": {
+        "reading": 0.7,
+        "listening": 0.3
+      },
+      "responseRoles": {
+        "reading": 1.0
+      },
+      "semanticX": 24.0,
+      "semanticY": 29.46,
+      "implementation": "Generic lifecycle fallback: displays the Bank demo and asks the learner to self-mark; no per-term keyed implementation."
+    },
+    {
+      "id": "dlg_blanks",
+      "family": "Scripted dialogue",
+      "variant": "Fill blanks",
+      "label": "Scripted dialogue · Fill blanks",
+      "description": "Read or hear a dialogue; fill its blanks.",
+      "cueRoles": {
+        "reading": 0.74,
+        "listening": 0.26
+      },
+      "responseRoles": {
+        "writing": 1.0
+      },
+      "semanticX": 55.2,
+      "semanticY": 29.408,
+      "implementation": "Generic lifecycle fallback: displays the Bank demo and asks the learner to self-mark; no per-term keyed implementation."
+    },
+    {
+      "id": "dlg_chatbot",
+      "family": "Scripted dialogue",
+      "variant": "Chatbot with suggested replies",
+      "label": "Scripted dialogue · Chatbot with suggested replies",
+      "description": "Talk with a scripted chatbot that offers a reply when you are stuck.",
+      "cueRoles": {
+        "reading": 1.0
+      },
+      "responseRoles": {
+        "reading": 1.0
+      },
+      "semanticX": 24.0,
+      "semanticY": 24.0,
+      "implementation": "Selects one of the supplied replies, despite instructions to say it."
+    },
+    {
+      "id": "dlg_milestone",
+      "family": "Scripted dialogue",
+      "variant": "Simulated conversation ending a unit",
+      "label": "Scripted dialogue · Simulated conversation ending a unit",
+      "description": "A closing activity that walks you through a simulated conversation.",
+      "cueRoles": {},
+      "responseRoles": {},
+      "semanticX": 50,
+      "semanticY": 50,
+      "implementation": "Generic lifecycle fallback: displays the Bank demo and asks the learner to self-mark; no per-term keyed implementation."
+    },
+    {
+      "id": "knownonly",
+      "family": "Sentences from known words",
+      "variant": "",
+      "label": "Sentences from known words",
+      "description": "Hear sentences built only from words you know or practise; the text stays hidden until you ask.",
+      "cueRoles": {
+        "listening": 0.8,
+        "reading": 0.2
+      },
+      "responseRoles": {},
+      "semanticX": 24.0,
+      "semanticY": 65.6,
+      "implementation": "Generic lifecycle fallback: displays the Bank demo and asks the learner to self-mark; no per-term keyed implementation."
+    },
+    {
+      "id": "sounddrill",
+      "family": "Sound drills and minimal pairs",
+      "variant": "",
+      "label": "Sound drills and minimal pairs",
+      "description": "Practise individual sounds and near-identical word pairs, for a new script.",
+      "cueRoles": {
+        "listening": 1.0
+      },
+      "responseRoles": {
+        "reading": 1.0
+      },
+      "semanticX": 24.0,
+      "semanticY": 61.44,
+      "implementation": "A two-option sound discrimination; no speech capture."
+    },
+    {
+      "id": "ladder",
+      "family": "Strength level per word",
+      "variant": "",
+      "label": "Strength level per word",
+      "description": "Each word shows a level that rises with right answers and falls with misses or time.",
+      "cueRoles": {},
+      "responseRoles": {},
+      "semanticX": 50,
+      "semanticY": 50,
+      "implementation": "Generic lifecycle fallback: displays the Bank demo and asks the learner to self-mark; no per-term keyed implementation."
+    },
+    {
+      "id": "swipecards",
+      "family": "Swipe flashcards",
+      "variant": "",
+      "label": "Swipe flashcards",
+      "description": "Respond to flashcards by swiping up or down. What the swipe means is not stated.",
+      "cueRoles": {},
+      "responseRoles": {},
+      "semanticX": 50,
+      "semanticY": 50,
+      "implementation": "Generic lifecycle fallback: displays the Bank demo and asks the learner to self-mark; no per-term keyed implementation."
+    },
+    {
+      "id": "syn",
+      "family": "Synonym / antonym",
+      "variant": "Closest word",
+      "label": "Synonym / antonym · Closest word",
+      "description": "Pick the word closest in meaning to a given word.",
+      "cueRoles": {
+        "reading": 1.0
+      },
+      "responseRoles": {},
+      "semanticX": 24.0,
+      "semanticY": 24.0,
+      "implementation": "Generic lifecycle fallback: displays the Bank demo and asks the learner to self-mark; no per-term keyed implementation."
+    },
+    {
+      "id": "ant",
+      "family": "Synonym / antonym",
+      "variant": "Opposite word",
+      "label": "Synonym / antonym · Opposite word",
+      "description": "Pick the word opposite in meaning to a given word.",
+      "cueRoles": {
+        "reading": 1.0
+      },
+      "responseRoles": {},
+      "semanticX": 24.0,
+      "semanticY": 24.0,
+      "implementation": "Generic lifecycle fallback: displays the Bank demo and asks the learner to self-mark; no per-term keyed implementation."
+    },
+    {
+      "id": "sensyn",
+      "family": "Synonym / antonym",
+      "variant": "Replacement in a sentence",
+      "label": "Synonym / antonym · Replacement in a sentence",
+      "description": "Pick a word that could replace the highlighted word in a sentence.",
+      "cueRoles": {
+        "reading": 1.0
+      },
+      "responseRoles": {},
+      "semanticX": 24.0,
+      "semanticY": 24.0,
+      "implementation": "Generic lifecycle fallback: displays the Bank demo and asks the learner to self-mark; no per-term keyed implementation."
+    },
+    {
+      "id": "reader_text",
+      "family": "Tap-to-save reader",
+      "variant": "Text",
+      "label": "Tap-to-save reader · Text",
+      "description": "While reading, tap any word to see its meaning and save it. Words are coloured by status.",
+      "cueRoles": {
+        "reading": 1.0
+      },
+      "responseRoles": {},
+      "semanticX": 24.0,
+      "semanticY": 24.0,
+      "implementation": "Generic lifecycle fallback: displays the Bank demo and asks the learner to self-mark; no per-term keyed implementation."
+    },
+    {
+      "id": "reader_subs",
+      "family": "Tap-to-save reader",
+      "variant": "Video subtitles",
+      "label": "Tap-to-save reader · Video subtitles",
+      "description": "While watching, tap any subtitle word to see its meaning and save it. Words are coloured by status.",
+      "cueRoles": {
+        "reading": 0.5,
+        "listening": 0.5
+      },
+      "responseRoles": {},
+      "semanticX": 24.0,
+      "semanticY": 50.0,
+      "implementation": "Generic lifecycle fallback: displays the Bank demo and asks the learner to self-mark; no per-term keyed implementation."
+    },
+    {
+      "id": "timed_due",
+      "family": "Timed round",
+      "variant": "Review of due words",
+      "label": "Timed round · Review of due words",
+      "description": "Answer a run of due words under time pressure.",
+      "cueRoles": {},
+      "responseRoles": {},
+      "semanticX": 50,
+      "semanticY": 50,
+      "implementation": "Generic lifecycle fallback: displays the Bank demo and asks the learner to self-mark; no per-term keyed implementation."
+    },
+    {
+      "id": "timed_na",
+      "family": "Timed round",
+      "variant": "Not described",
+      "label": "Timed round · Not described",
+      "description": "A fast-paced timed game; the sources do not describe the screen.",
+      "cueRoles": {},
+      "responseRoles": {},
+      "semanticX": 50,
+      "semanticY": 50,
+      "implementation": "Generic lifecycle fallback: displays the Bank demo and asks the learner to self-mark; no per-term keyed implementation."
+    },
+    {
+      "id": "trace",
+      "family": "Trace the letter",
+      "variant": "",
+      "label": "Trace the letter",
+      "description": "Watch a character drawn, trace it with guides, then write it unaided.",
+      "cueRoles": {
+        "reading": 1.0
+      },
+      "responseRoles": {
+        "writing": 1.0
+      },
+      "semanticX": 63.0,
+      "semanticY": 24.0,
+      "implementation": "Guided glyph coverage, not blank recall or stroke-order grading."
+    },
+    {
+      "id": "freetrans",
+      "family": "Translate the sentence",
+      "variant": "",
+      "label": "Translate the sentence",
+      "description": "See a sentence; type or say its full translation.",
+      "cueRoles": {
+        "reading": 1.0
+      },
+      "responseRoles": {
+        "writing": 0.5,
+        "speaking": 0.5
+      },
+      "semanticX": 59.36,
+      "semanticY": 41.68,
+      "implementation": "Generic lifecycle fallback: displays the Bank demo and asks the learner to self-mark; no per-term keyed implementation."
+    },
+    {
+      "id": "tf_dialogue",
+      "family": "True / false",
+      "variant": "About a dialogue",
+      "label": "True / false · About a dialogue",
+      "description": "Judge statements about a dialogue you just heard.",
+      "cueRoles": {
+        "reading": 0.35,
+        "listening": 0.65
+      },
+      "responseRoles": {
+        "reading": 1.0
+      },
+      "semanticX": 24.0,
+      "semanticY": 46.984,
+      "implementation": "Generic lifecycle fallback: displays the Bank demo and asks the learner to self-mark; no per-term keyed implementation."
+    },
+    {
+      "id": "tf_pair",
+      "family": "True / false",
+      "variant": "About a pairing",
+      "label": "True / false · About a pairing",
+      "description": "Judge whether a word and a meaning belong together.",
+      "cueRoles": {
+        "reading": 1.0
+      },
+      "responseRoles": {},
+      "semanticX": 24.0,
+      "semanticY": 24.0,
+      "implementation": "Generic lifecycle fallback: displays the Bank demo and asks the learner to self-mark; no per-term keyed implementation."
+    },
+    {
+      "id": "tutorqa",
+      "family": "Tutor question, set answer",
+      "variant": "",
+      "label": "Tutor question, set answer",
+      "description": "A tutor asks a question and expects one specific spoken reply.",
+      "cueRoles": {
+        "listening": 1.0
+      },
+      "responseRoles": {
+        "speaking": 1.0
+      },
+      "semanticX": 58.32,
+      "semanticY": 76.0,
+      "implementation": "Generic lifecycle fallback: displays the Bank demo and asks the learner to self-mark; no per-term keyed implementation."
+    },
+    {
+      "id": "type_word",
+      "family": "Type the answer",
+      "variant": "The word, from its meaning",
+      "label": "Type the answer · The word, from its meaning",
+      "description": "See a meaning or a cue; type the word.",
+      "cueRoles": {
+        "reading": 1.0
+      },
+      "responseRoles": {
+        "writing": 1.0
+      },
+      "semanticX": 67.68,
+      "semanticY": 24.0,
+      "implementation": "Generic lifecycle fallback: displays the Bank demo and asks the learner to self-mark; no per-term keyed implementation."
+    },
+    {
+      "id": "type_wk",
+      "family": "Type the answer",
+      "variant": "Meaning and reading",
+      "label": "Type the answer · Meaning and reading",
+      "description": "See an item; type its meaning, and separately how it is read.",
+      "cueRoles": {
+        "reading": 1.0
+      },
+      "responseRoles": {
+        "writing": 1.0
+      },
+      "semanticX": 58.32,
+      "semanticY": 24.0,
+      "implementation": "Generic lifecycle fallback: displays the Bank demo and asks the learner to self-mark; no per-term keyed implementation."
+    },
+    {
+      "id": "dictation",
+      "family": "Type what you hear",
+      "variant": "",
+      "label": "Type what you hear",
+      "description": "Hear a word or sentence; type exactly what was said.",
+      "cueRoles": {
+        "listening": 1.0
+      },
+      "responseRoles": {
+        "writing": 1.0
+      },
+      "semanticX": 56.24,
+      "semanticY": 43.76,
+      "implementation": "Types the supplied audio sentence; some scripts have answer-derived keys."
+    },
+    {
+      "id": "wordsearch",
+      "family": "Word search",
+      "variant": "",
+      "label": "Word search",
+      "description": "Find the word in a grid of letters.",
+      "cueRoles": {
+        "reading": 1.0
+      },
+      "responseRoles": {
+        "reading": 1.0
+      },
+      "semanticX": 24.0,
+      "semanticY": 24.0,
+      "implementation": "Generic lifecycle fallback: displays the Bank demo and asks the learner to self-mark; no per-term keyed implementation."
+    }
+  ]
+}
