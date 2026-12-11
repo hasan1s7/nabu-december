@@ -3,11 +3,49 @@
 :root{--paper:#f3f7f5;--ink:#163b33;--green:#28745f;--mint:#e6f2ec;--line:#cad9d1;--sky:#0b171d;--gold:#edc48a;font:16px/1.55 Inter,system-ui,sans-serif;color:var(--ink);background:var(--paper)}*{box-sizing:border-box}body{margin:0}a{color:inherit}button,input{font:inherit}button{cursor:pointer;border:1px solid var(--line);background:white;color:var(--ink);border-radius:9px;padding:.57rem .85rem}button:hover,button:focus-visible{outline:2px solid #76b9a0;outline-offset:2px}button.primary{color:white;background:#103f35;border-color:#103f35}button[aria-pressed=true]{background:#d3eadd;border-color:#478e75}header{border-bottom:1px solid var(--line)}.wrap{width:min(1220px,calc(100% - 36px));margin:auto}.nav{display:flex;justify-content:space-between;align-items:center;padding:15px 0;gap:15px;flex-wrap:wrap}.nav a{text-decoration:none}.brand{font: bold 28px Georgia}.nav nav{display:flex;gap:19px;font-size:14px}.hero{padding:36px 0 22px}.eyebrow{font:11px/1.4 monospace;letter-spacing:.14em;text-transform:uppercase;color:#55786b;font-weight:bold}h1,h2,h3{font-family:Georgia,serif;font-weight:400;line-height:1.12;margin:.25em 0 .45em}h1{font-size:clamp(36px,6vw,66px);letter-spacing:-.045em}h2{font-size:33px}h3{font-size:25px}p{margin:.45em 0 1em}.layout{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(290px,1fr);border:1px solid #b8cbbf;border-radius:18px;overflow:hidden;margin-bottom:28px}.sky{background:radial-gradient(ellipse at 50% 65%,#20443c,#0b171d 68%);color:#e5f1e8;min-width:0;position:relative;padding:16px}.sky-top{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;font-size:13px;color:#bdd7ca}.zooms{display:flex;gap:5px}.zooms button{background:#152c30;color:#e8f3ee;border-color:#44635a;padding:3px 10px}.sky svg{display:block;width:100%;height:auto;touch-action:pan-y;margin-top:8px;min-height:310px}.legend{font-size:12px;margin-top:8px;color:#bfd2c7;display:flex;flex-wrap:wrap;gap:14px}.panel{padding:24px;background:#e8f1eb;min-width:0}.panel label{display:block;margin:10px 0 4px;font-size:14px}.panel input[type=range]{width:100%;accent-color:#28745f}.stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:12px 0}.stat{padding:10px;border-top:1px solid #bbcfc3}.stat b{font-size:24px;font-family:Georgia;font-weight:400;display:block}.stat small{font-size:11px}.actions{display:flex;flex-wrap:wrap;gap:8px}.route-list{list-style:none;padding:0;margin:14px 0}.route-list li{padding:9px 0;border-bottom:1px solid #c8d9ce;font-size:14px}.route-list button{width:100%;text-align:left}.detail{border:1px solid var(--line);background:white;border-radius:14px;padding:20px;margin:16px 0}.stations{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0 8px}.stations button{text-align:left;min-height:96px;background:#fff}.stations b{display:block;font:21px Georgia;margin-bottom:5px}.station{padding:24px 0 38px}.station-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}.diagram{background:#10272b;color:#e9f4eb;border-radius:16px;padding:18px;min-width:0}.diagram svg{display:block;width:100%;height:auto;max-height:350px}.diagram text{fill:#dcece3;font:13px system-ui}.diagram line,.diagram path{stroke:#84ae9d;fill:none}.diagram .planet{fill:#275c4b;stroke:#a4c9b2}.muted{color:#547065;font-size:13px}.guide-area{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px;margin:12px 0 35px}.guides{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.guide{display:flex;align-items:center;gap:10px;text-align:left;font-size:13px}.guide svg{flex-shrink:0}.chat{border-radius:9px;background:#e6f2ec;padding:16px;margin-top:14px}.chat p{overflow-wrap:anywhere}.chat a{font-size:13px}.ask{display:flex;gap:7px;margin-top:15px}.ask input{min-width:0;flex:1;border:1px solid #a9c5b6;border-radius:8px;padding:10px;background:white;color:var(--ink)}.chips{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0}.chips button{font-size:13px}footer{border-top:1px solid var(--line);padding:18px 0 40px;font-size:13px}svg [role=button]{cursor:pointer}svg [role=button]:focus{outline:none;filter:drop-shadow(0 0 5px #fff)}.marker{fill:#8cc7ab;stroke:#d0efda;stroke-width:1.5}.no{font-size:13px;color:#637e71}@media(max-width:780px){#map text{font-size:20px}.layout,.station-grid{grid-template-columns:1fr}.hero{padding-top:22px}.stations{grid-template-columns:repeat(2,minmax(0,1fr))}.guides{grid-template-columns:1fr 1fr}.sky{padding:12px}.sky svg{min-height:270px}.panel{padding:18px}.stats{gap:4px}.stat b{font-size:20px}}@media(max-width:365px){.wrap{width:calc(100% - 22px)}.guides{grid-template-columns:1fr}.ask{flex-wrap:wrap}.ask input{width:100%;flex-basis:100%}}
 .sky{display:flex;flex-direction:column;justify-content:flex-start}.sky #map{min-height:0;max-height:370px}.sky .vsky{margin:16px 0 0;flex:1 0 auto}.sky .vsky h2{font-size:27px}.sky .vsky #vsky-map{max-height:350px}.sky .vsky-forms{grid-template-columns:repeat(4,minmax(0,1fr))}.sky .vsky-link{color:#e8d4a8}.sky .vsky-footer a{color:#e8d4a8}.sky .vsky p{color:#b5c9c1}.route-research{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:12px 0}.route-research button{background:#183138;color:#ead8aa;border:1px solid #56685d;font:12px system-ui;padding:7px;text-align:left}.guide-intro{padding:12px 14px;border-radius:9px;background:#f5faf5;border:1px solid #bad1c2;margin:8px 0}.guide-intro .eyebrow{display:block;margin-bottom:4px}@media(max-width:500px){.route-research{grid-template-columns:1fr 1fr}.sky .vsky-forms{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .goal-section{padding:12px 0 30px;scroll-margin-top:16px}.goal-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.goal-cards article{background:#fff;border:1px solid #c2d5c8;border-radius:12px;padding:20px}.goal-cards article:last-child{grid-column:1/-1}.goal-cards article p{font-size:14px}.goal-cards a{font-size:13px;color:#28745f;font-weight:650}.goal-cards h3{font-size:24px}@media(max-width:700px){.goal-cards{grid-template-columns:1fr}}
-</style><link rel="stylesheet" href="./vocabulary-sky.css?v=3">
+main.wrap{width:min(1570px,calc(100% - 40px))}
+.hero{padding:24px 0 20px}
+.layout{grid-template-columns:minmax(0,2.2fr) minmax(320px,1fr);background:#0b191e;align-items:stretch}
+.layout>.sky:first-child{justify-content:center}
+#route-observe-help{color:#afc7bd;font-size:12px;margin:8px 0 0}
+.sky #map{width:100%;height:auto;min-height:0;max-height:none;touch-action:none;background:radial-gradient(ellipse at 49% 51%,#203c3855,transparent 65%);border-radius:12px}
+#map[data-zoomed=true]{cursor:grab}
+#map[data-zoomed=true]:active{cursor:grabbing}
+#map .map-caption{paint-order:stroke;stroke:#102027;stroke-width:3.5px;stroke-linejoin:round}
+#map .orbit-anchor{fill:transparent;stroke:#b6cdb5;stroke-opacity:.34;stroke-dasharray:1 4;stroke-width:1;pointer-events:all}
+#map .drifting-planet{animation:waypoint-drift var(--cycle,8s) ease-in-out var(--phase,0s) infinite}
+#map[data-motion=paused] .drifting-planet,#map [role=button]:focus .drifting-planet,#map [role=button]:hover .drifting-planet{animation-play-state:paused}
+@keyframes waypoint-drift{
+  0%,100%{transform:translate(-3px,1px)}
+  30%{transform:translate(1px,-4px)}
+  63%{transform:translate(4px,1px)}
+  82%{transform:translate(1px,4px)}
+}
+#route-peek{border-left:2px solid #d7b477;padding:5px 9px;margin:5px 0;color:#edf3e9;font-size:14px}
+#route-peek a{color:#eacb92}
+.route-sky-controls{flex-wrap:wrap;align-items:center}
+.route-sky-controls button{min-height:38px;min-width:38px}
+.route-sky-controls button:disabled{opacity:.45;cursor:default}
+#zoom-scale{min-width:4ch;text-align:center;font-variant-numeric:tabular-nums;color:#c9dacb}
+.layout>.route-lexical{grid-column:1/-1;padding:clamp(10px,2vw,25px);border-top:1px solid #4e6d60}
+.route-lexical .vsky{margin:0}
+.nav nav{flex-wrap:wrap}
+@media(max-width:780px){
+  main.wrap{width:calc(100% - 20px)}
+  .layout{grid-template-columns:minmax(0,1fr)}
+  .sky #map{min-height:0}
+  #map text.map-caption{font-size:15px}
+}
+@media (max-width:620px){
+  #map text.map-caption{font-size:13px}
+  #map [data-route-portrait] text.map-caption,#map [data-recall] text.map-caption{font-size:10px}
+  .route-sky-controls button{min-height:38px;font-size:13px}
+}
+</style><link rel="stylesheet" href="./vocabulary-sky.css?v=4">
 <header><div class="wrap nav"><a class="brand" href="./">Nabu</a><nav aria-label="Navigation"><a href="./journey.html" style="font-weight:700;color:#226550">Start the journey ↗</a><a href="#vocabulary-sky">Vocabulary sky</a><a href="#goals">Five workstreams</a><a href="./night-sky.html">Night sky</a><a href="./">Exercise atlas</a><a href="./notes.html">Field notes</a><a href="../">Home</a></nav></div></header>
 <main class="wrap"><section class="hero"><div class="eyebrow">Learning maps · navigation</div><h1>Find a way through the sky.</h1><p>Go from what a learner can do today to what they want to do next. Follow a route, then change it as evidence arrives.</p><a href="./journey.html" style="display:inline-block;background:#174a3b;color:white;padding:10px 16px;border-radius:9px;text-decoration:none;font-weight:650">Follow one word through the whole sky →</a></section>
-<section class="layout" aria-label="Route simulator"><div class="sky"><div class="sky-top"><span id="sky-label">A journey through language</span><div class="zooms"><button type="button" id="minus" aria-label="Zoom out">−</button><button type="button" id="plus" aria-label="Zoom in">+</button><button type="button" id="reset-view" aria-label="Reset map view">⌖</button></div></div><svg id="map" viewBox="0 0 760 460" role="group" aria-label="Graph of possible practice routes" tabindex="0"></svg><div class="legend"><span>● Practice waypoints</span><span style="color:#edc48a">━ Planned route</span><span>◌ Recall uncertainty</span></div><div class="route-research" aria-label="Meet the researchers in the route"><button data-route-guide="0">◉ Dijkstra · time</button><button data-route-guide="1">◉ Golovin &amp; Krause · information</button><button data-route-guide="2">◉ Corbett &amp; Anderson · memory</button></div><section class="vsky" id="vocabulary-sky" aria-label="Vocabulary sky"></section></div>
-<aside class="panel"><div class="eyebrow">Route planner · illustrative model</div><h2 id="route-head">From reading to speaking.</h2><p id="step-copy">Try a short, original spoken message. The displayed time and probabilities are hypothetical.</p><div class="actions"><button id="fast" aria-pressed="true">Fastest route</button><button id="rich" aria-pressed="false">Most informative</button></div><label for="budget">Available time <b id="budget-value"></b></label><input id="budget" type="range" min="4" max="25" value="15"><label for="prior">Prior confidence in word retrieval <b id="prior-value"></b></label><input id="prior" type="range" min="5" max="95" value="50" step="1"><div class="stats"><div class="stat"><small>Time</small><b id="minutes">—</b></div><div class="stat"><small>Information</small><b id="bits">—</b></div><div class="stat"><small>Assumed benefit</small><b id="learn">—</b></div></div><ol id="route-list" class="route-list"></ol><div class="actions"><button class="primary" id="next">Try the next step</button><button id="restart">Start again</button></div><div class="detail" id="observation" hidden></div><p class="no" id="route-status" role="status"></p><details class="no"><summary>How this route is scored</summary><p>Every permitted route to the selected goal is enumerated. Fastest minimizes additive minutes. Most informative minimizes expected remaining entropy of one fixed binary retrieval state within the time budget. Response likelihoods assume conditional independence given that state. The separate benefit index combines assigned practice gains. Real fluency goals require observable tasks, delayed checks and uncertainty.</p></details></aside></section>
+<section class="layout" aria-label="Route simulator"><div class="sky"><div class="sky-top"><span id="sky-label">A journey through language</span><div class="zooms route-sky-controls"><button type="button" id="route-motion" aria-pressed="false">Pause drift</button><button type="button" id="minus" aria-label="Zoom out">−</button><span id="zoom-scale" aria-label="Map zoom">100%</span><button type="button" id="plus" aria-label="Zoom in">+</button><button type="button" id="reset-view" aria-label="Reset map view">Fit</button></div></div><svg id="map" viewBox="0 0 760 460" role="group" aria-label="Graph of possible practice routes" aria-describedby="route-observe-help" tabindex="0"></svg><div id="route-peek" role="status" hidden></div><div class="legend"><span>◌ Possible practice waypoint</span><span style="color:#edc48a">━ Planned route</span><span>◌ Recall uncertainty</span></div><p id="route-observe-help">Waypoints drift around fixed route anchors. The violet halo grows with uncertainty about recall. Tap a planet to explore or pinch to zoom.</p><div class="route-research" aria-label="Meet the researchers in the route"><button data-route-guide="0">◉ Dijkstra · time</button><button data-route-guide="1">◉ Golovin &amp; Krause · information</button><button data-route-guide="2">◉ Corbett &amp; Anderson · memory</button></div></div>
+<aside class="panel"><div class="eyebrow">Route planner · illustrative model</div><h2 id="route-head">From reading to speaking.</h2><p id="step-copy">Try a short, original spoken message. The displayed time and probabilities are hypothetical.</p><div class="actions"><button id="fast" aria-pressed="true">Fastest route</button><button id="rich" aria-pressed="false">Most informative</button></div><label for="budget">Available time <b id="budget-value"></b></label><input id="budget" type="range" min="4" max="25" value="15"><label for="prior">Prior confidence in word retrieval <b id="prior-value"></b></label><input id="prior" type="range" min="5" max="95" value="50" step="1"><div class="stats"><div class="stat"><small>Time</small><b id="minutes">—</b></div><div class="stat"><small>Information</small><b id="bits">—</b></div><div class="stat"><small>Assumed benefit</small><b id="learn">—</b></div></div><ol id="route-list" class="route-list"></ol><div class="actions"><button class="primary" id="next">Try the next step</button><button id="restart">Start again</button></div><div class="detail" id="observation" hidden></div><p class="no" id="route-status" role="status"></p><details class="no"><summary>How this route is scored</summary><p>Every permitted route to the selected goal is enumerated. Fastest minimizes additive minutes. Most informative minimizes expected remaining entropy of one fixed binary retrieval state within the time budget. Response likelihoods assume conditional independence given that state. The separate benefit index combines assigned practice gains. Real fluency goals require observable tasks, delayed checks and uncertainty.</p></details></aside><div class="sky route-lexical"><section class="vsky" id="vocabulary-sky" aria-label="Vocabulary sky"></section></div></section>
 <section><div class="eyebrow">Research observatory</div><h2>What makes the route possible?</h2><p>Explore the layers of the sky. Each station has an interactive experiment and a source.</p><div class="stations" id="stations"></div><div class="station" id="station"></div></section>
 <section id="goals" class="goal-section" aria-labelledby="goals-heading"><div class="eyebrow">10 December · Founder workstreams</div><h2 id="goals-heading">Five directions, one architecture.</h2><p>These five workstreams are linked by a single event: the learner encounters a form, receives help if needed, and leaves evidence. The next recommendation must depend on the evidence, not just the nearest word.</p><div class="goal-cards">
 <article><div class="eyebrow">01 · Anatomy of a word</div><h3>Preserve the identity behind the word.</h3><p>Use the real embedded forms, lexical IDs, inflection and a source occurrence. A shared concept is not a claim of interchangeable forms. Repeated labels already collide in E5; context-specific morphology cannot be reconstructed from labels alone.</p><p><b>Exit test:</b> round-trip a source occurrence with its sense candidates, lemma, morphology and uncertainty across Arabic, Russian and Spanish. Never discard the original form.</p><a href="#vocabulary-sky">Inspect real embeddings</a></article>
@@ -41,27 +79,210 @@ function paths(from){if(from===destination)return [[]];return edges.filter(e=>e.
 function measure(p,path){return {time:path.reduce((s,e)=>s+e.time,0),info:Math.max(0,H(p)-residual(p,path)),gain:1-path.reduce((s,e)=>s*(1-e.gain),1)}}
 function choose(){let b=Number($('budget').value)-spent,all=paths(current).map(path=>({path,...measure(prior,path)}));let feasible=all.filter(x=>x.time<=b);feasible.sort((a,b)=>mode==='fast'?a.time-b.time||b.info-a.info:b.info-a.info||a.time-b.time);return feasible[0]??null}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+const routeViewport = {width:760, height:460, x:380, y:230};
+const smallRouteScreen = typeof matchMedia === 'function' && matchMedia('(max-width: 620px)');
+const reduceRouteMotion = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)');
+let routePlaying = !(reduceRouteMotion && reduceRouteMotion.matches);
+try {
+  const preference = sessionStorage.getItem('nabu-sky-motion');
+  if (preference === 'paused' || preference === 'playing') routePlaying = preference === 'playing';
+} catch {}
+
+function applyRouteMotion(){
+  $('map').setAttribute('data-motion', routePlaying ? 'playing' : 'paused');
+  const button = $('route-motion');
+  button.textContent = routePlaying ? 'Pause drift' : 'Play drift';
+  button.setAttribute('aria-pressed', String(!routePlaying));
+}
+
+function updateRouteCamera(){
+  const camera = routeViewport, width = camera.width/zoom, height = camera.height/zoom;
+  camera.x = Math.max(width/2, Math.min(camera.width-width/2, camera.x));
+  camera.y = Math.max(height/2, Math.min(camera.height-height/2, camera.y));
+  $('map').setAttribute('viewBox', [camera.x-width/2,camera.y-height/2,width,height].join(' '));
+  $('map').setAttribute('data-zoomed', String(zoom > 1));
+  $('zoom-scale').textContent = Math.round(zoom*100)+'%';
+  $('minus').disabled = zoom <= 1;
+  $('plus').disabled = zoom >= 5;
+}
+
+function routeLayout(){
+  if (!smallRouteScreen || !smallRouteScreen.matches) return {
+    width:760, height:460, points:skills, recall:[381,219], guides:[[80,91],[677,92],[338,57]]
+  };
+  const positions = [[180,58],[73,175],[284,175],[73,315],[284,315],[180,442]];
+  return {
+    width:360,height:510,recall:[178,249],guides:[[44,61],[306,61],[188,311]],
+    points:skills.map((skill,index)=>({...skill,x:positions[index][0],y:positions[index][1]}))
+  };
+}
+
 function draw(){
-const g=$('map'),by=Object.fromEntries(skills.map(s=>[s.id,s])),chosen=new Set(route.map(e=>e.id)),done=new Set(completed.map(e=>e.id));
-g.setAttribute('viewBox',[(760-760/zoom)/2,(460-460/zoom)/2,760/zoom,460/zoom].join(' '));
-let html='<defs><radialGradient id="halo"><stop stop-color="#0d1220"/><stop offset=".45" stop-color="#222138"/><stop offset="1" stop-color="#17192b" stop-opacity="0"/></radialGradient></defs>';
-for(let i=0;i<125;i++){const x=(i*173.31)%760,y=(i*i*31.13+17*i)%460;html+='<circle cx="'+x+'" cy="'+y+'" r="'+(.5+i%3*.3)+'" fill="#b9dcc8" opacity=".35"/>'}
-html+='<circle cx="386" cy="230" r="70" fill="url(#halo)"/><ellipse cx="386" cy="230" rx="53" ry="16" transform="rotate(-22 386 230)" stroke="#9685ac" stroke-opacity=".8" fill="none"/><text x="386" y="268" text-anchor="middle" font-size="12" fill="#b8adcc">unobserved recall</text>';
-for(const e of edges){const a=by[e.a],b=by[e.b],on=chosen.has(e.id),finished=done.has(e.id),color=on?'#edc48a':finished?'#8edbb8':'#436d63';html+='<path d="M'+a.x+' '+a.y+' L'+b.x+' '+b.y+'" stroke="'+color+'" stroke-width="'+(on?3:finished?2.5:1.4)+'" opacity="'+(on||finished?1:.65)+'" fill="none"/>';if(on)html+='<text x="'+(a.x+b.x)/2+'" y="'+((a.y+b.y)/2-9)+'" fill="#f3d5a8" font-size="12" text-anchor="middle">'+e.time+'m</text>'}
-for(const s of skills){const here=s.id===current,goal=s.id===destination,lines=s.name.split(' '),a=lines.slice(0,Math.ceil(lines.length/2)).join(' '),b=lines.slice(Math.ceil(lines.length/2)).join(' ');html+='<g tabindex="0" role="button" aria-label="'+esc(s.name)+'" data-skill="'+s.id+'"><circle cx="'+s.x+'" cy="'+s.y+'" r="'+(here?26:goal?24:20)+'" fill="'+(here?'#4a9b76':goal?'#a8753d':'#274d43')+'" stroke="'+(here?'#d9f6df':goal?'#edc48a':'#8fb9a8')+'" stroke-width="1.5"/><circle cx="'+(s.x-6)+'" cy="'+(s.y-7)+'" r="5" fill="#e3f4dc" opacity=".23"/><text text-anchor="middle" x="'+s.x+'" y="'+(s.y+42)+'" font-size="15" fill="#e2f1e7">'+esc(a)+'</text><text text-anchor="middle" x="'+s.x+'" y="'+(s.y+59)+'" font-size="15" fill="#e2f1e7">'+esc(b)+'</text></g>'}
-for(const [i,x,y,label] of [[0,92,115,'Dijkstra'],[1,665,115,'Golovin & Krause'],[2,385,168,'Corbett & Anderson']]){
-const tether=i===0?[90,203]:i===1?[665,205]:[386,222];html+='<path d="M'+x+' '+y+'L'+tether[0]+' '+tether[1]+'" stroke="#b9a97c" stroke-dasharray="2 5" opacity=".45"/><g data-route-portrait="'+i+'" role="button" tabindex="0" aria-label="Meet the guide to '+esc(label)+'"><circle cx="'+x+'" cy="'+y+'" r="14" fill="#16312e" stroke="#d0b881"/><circle cx="'+x+'" cy="'+(y-4)+'" r="4" fill="#e1c58d"/><path d="M'+(x-8)+' '+(y+8)+'v-2q0 -7 8 -7t8 7v2z" fill="#79ae98"/><text x="'+x+'" y="'+(y-22)+'" font-size="11" text-anchor="middle" fill="#e6cb98">'+esc(label)+'</text></g>'}
-g.innerHTML=html;
+  const {width,height,points,recall,guides} = routeLayout(), compact = width < 500;
+  if (routeViewport.width !== width){
+    Object.assign(routeViewport,{width,height,x:width/2,y:height/2});
+    zoom = 1;
+  }
+  updateRouteCamera();
+  applyRouteMotion();
+  const chosen = new Set(route.map(edge=>edge.id)), done = new Set(completed.map(edge=>edge.id));
+  const byId = Object.fromEntries(points.map(point=>[point.id,point]));
+  const maxMist = compact ? 38 : 70;
+  const mistRadius = maxMist * (.35+.65*H(prior));
+  const [cx,cy] = recall;
+  let html = '<defs><radialGradient id="halo"><stop stop-color="#211a35"/><stop offset=".45" stop-color="#68507b" stop-opacity=".72"/><stop offset="1" stop-color="#4e3b70" stop-opacity="0"/></radialGradient></defs>';
+  for(let i=0;i<165;i++){
+    const x=(i*173.31)%width, y=(i*i*31.13+17*i)%height;
+    html += '<circle cx="'+x+'" cy="'+y+'" r="'+(.4+i%3*.35)+'" fill="#b9dcc8" opacity=".39"/>';
+  }
+  for(const edge of edges){
+    const a=byId[edge.a], b=byId[edge.b], on=chosen.has(edge.id), finished=done.has(edge.id);
+    const color=on?'#edc48a':finished?'#8edbb8':'#436d63';
+    html += '<path d="M'+a.x+' '+a.y+' L'+b.x+' '+b.y+'" stroke="'+color+'" stroke-width="'+(on?3:finished?2.5:1.4)+'" opacity="'+(on||finished?1:.65)+'" fill="none"/>';
+    if(on) html += '<text class="map-caption" x="'+(a.x+b.x)/2+'" y="'+((a.y+b.y)/2-8)+'" fill="#f3d5a8" font-size="12" text-anchor="middle">'+edge.time+'m</text>';
+  }
+  html += '<g role="button" tabindex="0" data-recall="true" aria-label="Explore recall uncertainty"><title>Explore recall uncertainty</title><circle cx="'+cx+'" cy="'+cy+'" r="'+maxMist+'" fill="transparent"/><circle cx="'+cx+'" cy="'+cy+'" r="'+mistRadius+'" fill="url(#halo)"/><ellipse cx="'+cx+'" cy="'+cy+'" rx="'+mistRadius*.76+'" ry="'+mistRadius*.24+'" transform="rotate(-22 '+cx+' '+cy+')" stroke="#c1a8da" stroke-opacity=".85" fill="none"/><text class="map-caption" x="'+cx+'" y="'+(cy+(compact?26:41))+'" text-anchor="middle" font-size="12" fill="#d1c1e6">unobserved recall</text></g>';
+  points.forEach((s,i)=>{
+    const here=s.id===current, goal=s.id===destination;
+    const words=s.name.split(' '), halfway=Math.ceil(words.length/2);
+    const labels=[words.slice(0,halfway).join(' '),words.slice(halfway).join(' ')];
+    const radius=compact?(here||goal?18:15):(here?27:goal?25:21);
+    const paint=here?'#4a9b76':goal?'#a8753d':'#274d43', rim=here?'#d9f6df':goal?'#edc48a':'#8fb9a8';
+    html += '<g tabindex="0" role="button" aria-label="'+esc(s.name)+'" data-skill="'+s.id+'"><title>'+esc(s.name)+'</title><circle cx="'+s.x+'" cy="'+s.y+'" r="'+(radius+8)+'" class="orbit-anchor"/><g class="drifting-planet" style="--phase:-'+(1.5+i*1.4)+'s;--cycle:'+(6+i%3)+'s"><circle cx="'+s.x+'" cy="'+s.y+'" r="'+radius+'" fill="'+paint+'" stroke="'+rim+'" stroke-width="1.5"/><circle cx="'+(s.x-radius*.32)+'" cy="'+(s.y-radius*.36)+'" r="'+(radius*.22)+'" fill="#e3f4dc" opacity=".35"/></g>';
+    labels.forEach((label,line)=>{html += '<text class="map-caption" text-anchor="middle" x="'+s.x+'" y="'+(s.y+radius+(compact?17:22)+line*(compact?15:18))+'" font-size="'+(compact?13:16)+'" fill="#e2f1e7">'+esc(label)+'</text>';});
+    html += '</g>';
+  });
+  ['Dijkstra','Golovin & Krause','Corbett & Anderson'].forEach((name,i)=>{
+    const [x,y]=guides[i];
+    const a = i===0 ? byId.start : i===1 ? byId.goal : {x:cx,y:cy};
+    const r = compact ? 12 : 15;
+    // A short leader places the source beside its concept without crossing the route.
+    html += '<path d="M'+x+' '+y+'l'+((a.x-x)*.16)+' '+((a.y-y)*.16)+'" stroke="#b9a97c" stroke-dasharray="2 4" opacity=".64"/><g data-route-portrait="'+i+'" role="button" tabindex="0" aria-label="Meet the guide to '+esc(name)+'"><title>'+esc(name)+'</title><circle cx="'+x+'" cy="'+y+'" r="'+(r+7)+'" fill="transparent"/><g class="drifting-planet" style="--phase:-'+(i+2)+'s;--cycle:9s"><circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="#16312e" stroke="#d0b881"/><circle cx="'+x+'" cy="'+(y-4)+'" r="4" fill="#e1c58d"/><path d="M'+(x-8)+' '+(y+8)+'v-2q0 -7 8 -7t8 7v2z" fill="#79ae98"/></g><text class="map-caption" x="'+x+'" y="'+(y-r-9)+'" font-size="11" text-anchor="middle" fill="#e6cb98">'+esc(name)+'</text></g>';
+  });
+  $('map').innerHTML=html;
 }
 function render(){const pick=choose();route=pick?.path??[];$('budget-value').textContent=$('budget').value+' min';$('prior-value').textContent=Math.round(prior*100)+'%';$('prior').value=Math.round(prior*100);$('minutes').textContent=pick?pick.time+'m':'—';$('bits').textContent=pick?fmt(pick.info)+'b':'—';$('learn').textContent=pick?Math.round(pick.gain*100)+'%':'—';$('route-head').textContent='Goal: '+skills.find(s=>s.id===destination).name.toLowerCase()+'.';$('route-list').innerHTML=route.map(e=>'<li><button data-edge="'+e.id+'">'+esc(e.name)+' · '+e.time+' min</button></li>').join('');$('next').disabled=!route.length;$('route-status').textContent=current===destination?'Goal scene attempted. A later independent check is still needed. Reaching the destination is not a fluency claim.':pick?'Route from '+skills.find(s=>s.id===current).name.toLowerCase()+'. '+spent+' min spent; estimates are hypothetical.':'No complete route fits the remaining time. Increase the budget or restart.';$('fast').setAttribute('aria-pressed',mode==='fast');$('rich').setAttribute('aria-pressed',mode==='rich');draw()}
 function inspect(e){$('observation').hidden=false;$('observation').innerHTML='<div class="eyebrow">Practice step</div><h3>'+esc(e.name)+'</h3><p>'+e.time+' minutes. Under the illustrative model, a correct answer is more likely when retrieval is available.</p><p>Try the next planned step to simulate an observation.</p>'}
 $('route-list').onclick=e=>{const id=e.target.closest('[data-edge]')?.dataset.edge;if(id)inspect(edges.find(x=>x.id===id))};
 $('next').onclick=()=>{const e=route[0];if(!e)return;$('observation').hidden=false;$('observation').innerHTML='<h3>'+esc(e.name)+'</h3><p>Imagine the learner makes an attempt. What was observed?</p><div class="actions"><button data-result="yes">Correct unaided</button><button data-result="no">Incorrect</button><button data-result="skip">Skip / help used</button></div>';$('observation').onclick=ev=>{const result=ev.target.dataset.result;if(!result||route[0]?.id!==e.id)return;if(result!=='skip'){prior=posterior(prior,e,result==='yes').value;current=e.b;completed.push(e)}spent+=e.time;$('observation').hidden=true;render()}}
-function clearObservation(){$('observation').hidden=true}
+function clearObservation(){$('observation').hidden=true;$('route-peek').hidden=true}
 $('fast').onclick=()=>{mode='fast';clearObservation();render()};$('rich').onclick=()=>{mode='rich';clearObservation();render()};$('budget').oninput=()=>{clearObservation();render()};$('prior').oninput=e=>{prior=Number(e.target.value)/100;clearObservation();render()};$('restart').onclick=()=>{current='start';prior=.5;spent=0;completed=[];destination='goal';clearObservation();render()};
-function setZoom(x){zoom=Math.max(1,Math.min(3,x));draw()}
-$('plus').onclick=()=>setZoom(zoom*1.25);$('minus').onclick=()=>setZoom(zoom/1.25);$('reset-view').onclick=()=>setZoom(1);$('map').addEventListener('wheel',e=>{if(!e.ctrlKey&&zoom===1&&e.deltaY>0)return;e.preventDefault();setZoom(zoom*(e.deltaY<0?1.15:1/1.15))},{passive:false});$('map').addEventListener('keydown',e=>{if(e.key==='+'||e.key==='='){e.preventDefault();setZoom(zoom*1.25)}else if(e.key==='-'){e.preventDefault();setZoom(zoom/1.25)}else if(e.key==='Enter'||e.key===' '){e.preventDefault();activateMap(e.target)}});$('map').onclick=e=>activateMap(e.target);
-function activateMap(target){const g=target.closest('[data-route-portrait]');if(g)showRouteGuide(Number(g.dataset.routePortrait));else showSkill(target.closest('[data-skill]')?.dataset.skill)}
+function setZoom(next, anchor = routeViewport){
+  const before = zoom;
+  zoom = Math.max(1,Math.min(5,next));
+  const ratio = before / zoom;
+  routeViewport.x = anchor.x + (routeViewport.x-anchor.x)*ratio;
+  routeViewport.y = anchor.y + (routeViewport.y-anchor.y)*ratio;
+  updateRouteCamera();
+}
+
+function routePoint(x,y){
+  const map = $('map'), point = map.createSVGPoint();
+  point.x=x; point.y=y;
+  return point.matrixTransform(map.getScreenCTM().inverse());
+}
+
+function resetRouteCamera(){
+  zoom=1;
+  routeViewport.x=routeViewport.width/2;
+  routeViewport.y=routeViewport.height/2;
+  updateRouteCamera();
+}
+
+$('plus').onclick=()=>setZoom(zoom*1.35);
+$('minus').onclick=()=>setZoom(zoom/1.35);
+$('reset-view').onclick=resetRouteCamera;
+$('route-motion').onclick=()=>{
+  routePlaying=!routePlaying;
+  applyRouteMotion();
+  try{sessionStorage.setItem('nabu-sky-motion',routePlaying?'playing':'paused')}catch{}
+};
+if (smallRouteScreen) smallRouteScreen.addEventListener('change',draw);
+if (reduceRouteMotion) reduceRouteMotion.addEventListener('change',event=>{
+  try{if(sessionStorage.getItem('nabu-sky-motion')) return}catch{}
+  routePlaying=!event.matches;
+  applyRouteMotion();
+});
+const routePointers = new Map();
+let dragDistance = 0;
+function midpoint(points){return {x:(points[0].x+points[1].x)/2,y:(points[0].y+points[1].y)/2}}
+function distance(points){return Math.hypot(points[0].x-points[1].x,points[0].y-points[1].y)}
+
+$('map').addEventListener('wheel',event=>{
+  if(!event.ctrlKey && zoom === 1 && event.deltaY>0) return;
+  event.preventDefault();
+  const units = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? 200 : 1;
+  setZoom(zoom*Math.exp(-Math.max(-170,Math.min(170,event.deltaY*units))*.0025),routePoint(event.clientX,event.clientY));
+},{passive:false});
+$('map').addEventListener('pointerdown',event=>{
+  if(event.button!==0 || routePointers.size>=2) return;
+  if(!routePointers.size) dragDistance=0;
+  event.target.setPointerCapture(event.pointerId);
+  routePointers.set(event.pointerId,{x:event.clientX,y:event.clientY});
+});
+$('map').addEventListener('pointermove',event=>{
+  const previous=routePointers.get(event.pointerId);
+  if(!previous) return;
+  const before=[...routePointers.values()], pointer={x:event.clientX,y:event.clientY};
+  routePointers.set(event.pointerId,pointer);
+  const after=[...routePointers.values()];
+  dragDistance+=Math.hypot(pointer.x-previous.x,pointer.y-previous.y);
+  if(after.length===2){
+    dragDistance=Math.max(dragDistance,8);
+    if(distance(before)<1)return;
+    const from=midpoint(before), to=midpoint(after), anchor=routePoint(from.x,from.y);
+    setZoom(zoom*distance(after)/distance(before),anchor);
+    const shifted=routePoint(to.x,to.y);
+    routeViewport.x+=anchor.x-shifted.x;
+    routeViewport.y+=anchor.y-shifted.y;
+  } else if(zoom>1 && dragDistance>4){
+    const from=routePoint(previous.x,previous.y), to=routePoint(pointer.x,pointer.y);
+    routeViewport.x+=from.x-to.x;
+    routeViewport.y+=from.y-to.y;
+  }else return;
+  updateRouteCamera();
+});
+for(const eventName of ['pointerup','pointercancel','lostpointercapture']){
+  $('map').addEventListener(eventName,event=>routePointers.delete(event.pointerId));
+}
+$('map').addEventListener('keydown',event=>{
+  const key=event.key;
+  if(!['+','=','-','0','Enter',' ','ArrowUp','ArrowLeft','ArrowDown','ArrowRight'].includes(key))return;
+  if(key.startsWith('Arrow') && zoom===1)return;
+  event.preventDefault();
+  if(key==='+'||key==='=') setZoom(zoom*1.35);
+  else if(key==='-')setZoom(zoom/1.35);
+  else if(key==='0')resetRouteCamera();
+  else if(key==='Enter'||key===' ')activateMap(event.target);
+  else{
+    const step=routeViewport.width*.12/zoom;
+    if(key==='ArrowLeft')routeViewport.x-=step;
+    if(key==='ArrowRight')routeViewport.x+=step;
+    if(key==='ArrowUp')routeViewport.y-=step;
+    if(key==='ArrowDown')routeViewport.y+=step;
+    updateRouteCamera();
+  }
+});
+$('map').onclick=event=>{
+  if(event.detail===0 || dragDistance<7)activateMap(event.target);
+};
+
+function activateMap(target){
+  const portrait=target.closest('[data-route-portrait]'), recall=target.closest('[data-recall]');
+  const skill=target.closest('[data-skill]');
+  if(!portrait && !skill && !recall)return;
+  if(portrait)showRouteGuide(Number(portrait.dataset.routePortrait));
+  else if(recall){
+    showRouteGuide(2);
+  }else showSkill(skill.dataset.skill);
+  const peek=$('route-peek');
+  peek.hidden=false;
+  peek.textContent=skill?skills.find(s=>s.id===skill.dataset.skill).name:recall?'Recall uncertainty':paper[Number(portrait.dataset.routePortrait)].name;
+  const link=document.createElement('a');
+  link.href='#observation';
+  link.textContent=skill?'Plan from this waypoint':'Read the guide';
+  peek.append(' · ',link);
+}
 function showSkill(id){if(!id)return;const s=skills.find(s=>s.id===id);$('observation').hidden=false;$('observation').innerHTML='<h3>'+esc(s.name)+'</h3><p>A possible practice waypoint or goal. Reaching a waypoint records an attempt, not that the person mastered it. A learner may start here independently of their history in other channels.</p><div class="actions"><button id="start-here">Start route here</button><button id="goal-here">Make this the goal</button></div>';$('start-here').onclick=()=>{current=id;spent=0;completed=[];clearObservation();render()};$('goal-here').onclick=()=>{destination=id;clearObservation();render()}}
 const research=[
 {title:'Graph identity',sub:'Why ran is a junction',body:'Two Arabic verbs may both translate to ran in a given context. Their lexeme, sense and inflection stay separately addressable. Exact round-trip recovery requires the original identity or ambiguity set.',kind:'graph'},
@@ -120,4 +341,4 @@ function openGuideFromHash(){
  requestAnimationFrame(()=>$('research-guides').scrollIntoView({behavior:'auto',block:'start'}));
 }
 if(typeof location!=='undefined'){openGuideFromHash();window.addEventListener('hashchange',openGuideFromHash);}
-</script><script src="./embedding-sky.js?v=1" defer></script><script src="./vocabulary-sky.js?v=3" defer></script></html>
+</script><script src="./embedding-sky.js?v=2" defer></script><script src="./vocabulary-sky.js?v=3" defer></script></html>
