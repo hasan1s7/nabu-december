@@ -130,9 +130,39 @@ function coordinate(row){
   // Authored coordinates remain on the row. A small packing displacement separates tied entries.
   return {x:w*(.18+.64*row.x/100), y:h*(.17+.68*row.y/100)};
 }
+
+const researchStars=[
+ {id:'identity',title:'Lexical identity',short:'Identity',pos:[.34,.145],near:'reading',papers:[[5,'OntoLex · 2016','Forms, senses and concepts are distinct. Two words can share a meaning without becoming the same word.']]},
+ {id:'geometry',title:'Grammar in embeddings',short:'Geometry',pos:[.66,.145],near:'writing',papers:[[3,'Hewitt & Manning · 2019','A learned linear transformation recovered syntactic tree distances. PCA alone cannot isolate grammar.'],[4,'Brinkmann et al. · 2025','Shared morphosyntactic features can be probed and intervened on across languages.']]},
+ {id:'script',title:'Script and abstraction',short:'Script',pos:[.115,.45],near:'reading',papers:[[7,'ACL · 2026','Script can dominate multilingual representations; compare native and transliterated forms before claiming shared grammar.']]},
+ {id:'routes',title:'Finding a route',short:'Routes',pos:[.885,.45],near:'speaking',papers:[[0,'Dijkstra · 1959','Find the lowest total cost among paths with nonnegative edge costs.'],[1,'Golovin & Krause · 2011','Choose observations for expected information, subject to assumptions about diminishing returns.']]},
+ {id:'recall',title:'The invisible learner state',short:'Recall research',pos:[.65,.80],near:'lens',papers:[[2,'Corbett & Anderson · 1994','Infer latent knowledge from observed responses. Recall itself is not directly observed.']]},
+ {id:'compute',title:'Test and build',short:'Experiments',pos:[.33,.79],near:'belt',papers:[[6,'Belrose et al. · 2023','Erase linearly detectable information and compare performance against controls.'],[8,'Dettmers et al. · 2023','Train adapters on a frozen quantized model to reduce memory; validate representation geometry before quantizing.']]}
+];
+function drawResearch(g){
+  const {w,h}=sky;
+  for(const r of researchStars){
+    let x=w*r.pos[0],y=h*r.pos[1];
+    const narrow=w<480,anchor=r.pos[0]<.2?'start':r.pos[0]>.8?'end':'middle';
+    const target=positions[r.near];if(target)curve(g,'M'+f(x)+' '+f(y)+'L'+f(target[0])+' '+f(target[1]),'#d4bc88',.65,.26,'2 5');
+    const n=el('g',{'data-research':r.id,transform:'translate('+f(x)+' '+f(y)+')'},g);
+    control(n,'Research guide: '+r.title+' ('+r.papers.length+' '+(r.papers.length===1?'source':'sources')+')');
+    el('title',{},n,r.title+' · '+r.papers.map(p=>p[1]).join('; '));
+    el('circle',{r:17,fill:'transparent'},n);
+    el('circle',{r:13,fill:'#192b2c',stroke:'#bda675','stroke-width':.8,opacity:.98},n);
+    el('circle',{r:15.5,class:'focusring'},n);
+    el('circle',{cy:-4,r:3.4,fill:'#e1c58d'},n);
+    el('path',{d:'M-7 8V5Q-7 0 0 0Q7 0 7 5V8Z',fill:'#699a85'},n);
+    if(r.papers.length>1)el('circle',{cx:10,cy:-10,r:3.2,fill:'#e1c58d'},n);
+    if(sky.selection.kind==='research'&&sky.selection.key===r.id)el('circle',{r:17,fill:'none',stroke:'#f7d695','stroke-width':1.7},n);
+    el('text',{x:anchor==='start'?17:anchor==='end'?-17:0,y:anchor==='middle'?(r.pos[1]>.7?-20:25):4,'text-anchor':anchor,class:'research-label'},n,narrow&&r.id==='recall'?'Memory':r.short);
+    bodies.set('research-'+r.id,{x,y});
+  }
+}
+
 function mapData(){
-  const grid=$('gridlines'), cel=$('celestial'), marks=$('stars'), notes=$('annotations'),{w,h}=sky;
-  [grid,cel,marks,notes].forEach(g=>{g.textContent="";}); points.clear();bodies.clear();makePositions();
+  const grid=$('gridlines'), cel=$('celestial'), marks=$('stars'), notes=$('annotations'), guides=$('research-stars'),{w,h}=sky;
+  [grid,cel,marks,notes,guides].forEach(g=>{g.textContent="";}); points.clear();bodies.clear();makePositions();
   if(sky.mode==='plane'){
     for(const [a,b] of [['reading','speaking'],['listening','writing']]){
       const p=positions[a],q=positions[b];curve(grid,'M'+f(p[0])+' '+f(p[1])+'L'+f(q[0])+' '+f(q[1]),'#9dbeb0',.65,.23,'2 6');
@@ -174,6 +204,7 @@ function mapData(){
   if(sky.mode==='plane'){
     // Labels remain above the data points and keep their own pointer/touch targets.
     for(const m of modes) {const p=positions[m.id];el('circle',{cx:p[0],cy:p[1],r:0,fill:'none'},notes);}
+    drawResearch(guides);
   }
   $('plot-label').textContent=sky.mode==='plane'?'Channel map':'Exercise ladder';
   $('map-status').textContent=sky.mode==='plane'?'Four language channels':'0 consume – 100 produce';
@@ -198,6 +229,7 @@ function zoomAt(x,y,z,animate=true){z=clamp(z,1,5);const r=z/sky.scale;camera(z,
 function focusCurrent(animate=true){
   const {kind,key}=sky.selection;
   if(kind==='exercise')focusPoint(points.get(key),2.7,animate);
+  else if(kind==='research')focusPoint(bodies.get('research-'+key),2.0,animate);
   else if(kind==='cluster')focusPoint(bodies.get(key),1.95,animate);
   else if(kind==='feature')focusPoint(bodies.get(key),2.1,animate);
   else if(kind==='tour'&&key>0){const id=['','listening','speaking','lens'][key];focusPoint(bodies.get(id),key===3?2.1:1.72,animate);}
@@ -217,6 +249,13 @@ function panel(){
   if(kind==='tour'){
     const d=tour[key];body.innerHTML=eyebrow('Field guide · '+(key+1)+' / 4')+head(d.title)+'<p>'+cut(d.body)+'</p><div class="route" aria-hidden="true">'+tour.map((_,i)=>'<i class="'+(i<=key?'done':'')+'"></i>').join('')+'</div><p class="phase-note">'+cut(d.note)+'</p>';
     actions.innerHTML=btn('tour-next',d.next);
+  }else if(kind==='research'){
+    const r=researchStars.find(r=>r.id===key);
+    body.innerHTML=eyebrow('Research constellation · '+r.papers.length+' '+(r.papers.length===1?'source':'sources'))+head(r.title)+r.papers.map(p=>'<div class="paper-note"><span class="phase">'+cut(p[1])+'</span><p>'+cut(p[2])+'</p><a href="./routes.html#guide-'+p[0]+'">Explore diagram &amp; ask the guide ↗</a></div>').join('')+'<p class="phase-note">Curated research summaries, not the authors speaking. The dotted tether is a conceptual connection, not a measured coordinate.</p>';
+    actions.innerHTML=btn('detail-back','Return to the whole sky');
+  }else if(kind==='research-index'){
+    body.innerHTML=eyebrow('Sky observatory · 9 sources')+head('Meet the research guides.')+'<p>Every constellation is attached to the part of the engine it helps explain.</p>'+researchStars.map(r=>'<button type="button" class="list-chip" data-guide-star="'+r.id+'">'+cut(r.title)+' · '+r.papers.length+' ↗</button>').join('');
+    actions.innerHTML=btn('detail-back','Return to the whole sky');
   }else if(kind==='cluster'){
     const m=modes.find(m=>m.id===key), nearby=actual.filter(r=>r.cueRoles[key]>0||r.responseRoles[key]>0);
     const keep={reading:['reader_text','context'],listening:['clip','dictation'],writing:['dictation','peer'],speaking:['dlg_repeat','aiconv']}[key].filter(id=>nearby.some(r=>r.id===id));
@@ -236,7 +275,7 @@ function panel(){
   }
 }
 function select(kind,key,scroll=false){
-  if((kind==='cluster'||kind==='feature'||kind==='tour')&&sky.mode==='ladder'&&!(kind==='tour'&&key===0))sky.mode='plane';
+  if((kind==='cluster'||kind==='feature'||kind==='tour'||kind==='research'||kind==='research-index')&&sky.mode==='ladder'&&!(kind==='tour'&&key===0))sky.mode='plane';
   sky.selection={kind,key};mapData();panel();focusCurrent();
   if(scroll){
     $('skyframe').scrollIntoView({behavior:reduced.matches?'auto':'smooth',block:'start'});
@@ -249,6 +288,7 @@ function switchProjection(mode){
   mapData();panel();focusCurrent(false);
 }
 function routeAction(target){
+  const r=target.closest('[data-guide-star]');if(r){select('research',r.dataset.guideStar);return;}
   const e=target.closest('[data-exercise]');if(e){select('exercise',e.dataset.exercise,Boolean(e.closest('#bank-list')));return;}
   if(target.closest('#tour-next')){select('tour',(sky.selection.key+1)%tour.length);return;}
   if(target.closest('#detail-back'))select('tour',0);
@@ -258,12 +298,13 @@ $('bank-list').addEventListener('click',e=>routeAction(e.target));
 $('plane-mode').onclick=()=>switchProjection('plane');$('ladder-mode').onclick=()=>switchProjection('ladder');
 $('zoom-in').onclick=()=>zoomAt(sky.w/2,sky.h/2,sky.scale*1.4);
 $('zoom-out').onclick=()=>zoomAt(sky.w/2,sky.h/2,sky.scale/1.4);
+$('open-research').onclick=()=>select('research-index',0);
 $('reset').onclick=()=>select('tour',0);$('open-belt').onclick=()=>select('feature','belt');$('open-lens').onclick=()=>select('feature','lens');
 function coords(e){const rect=svg.getBoundingClientRect();return {x:(e.clientX-rect.left)*sky.w/rect.width,y:(e.clientY-rect.top)*sky.h/rect.height};}
 function activateNode(node){
   if(!node)return false;
-  const star=node.closest('[data-star]'),cluster=node.closest('[data-cluster]'),feature=node.closest('[data-feature]');
-  if(cluster)select('cluster',cluster.dataset.cluster);else if(feature)select('feature',feature.dataset.feature);else if(star)select('exercise',star.dataset.star);else return false;
+  const star=node.closest('[data-star]'),cluster=node.closest('[data-cluster]'),feature=node.closest('[data-feature]'),research=node.closest('[data-research]');
+  if(research)select('research',research.dataset.research);else if(cluster)select('cluster',cluster.dataset.cluster);else if(feature)select('feature',feature.dataset.feature);else if(star)select('exercise',star.dataset.star);else return false;
   return true;
 }
 svg.addEventListener('wheel',e=>{
