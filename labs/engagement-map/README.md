@@ -1,5 +1,7 @@
 # Nabu engagement map
 
+**[Open the live exercise atlas](https://hasan1s7.github.io/nabu-december-pages/engagement-map/)** · [Field notes, exercise bank and editor](https://hasan1s7.github.io/nabu-december-pages/engagement-map/notes.html) · [Atlas source and build](atlas/README.md)
+
 Open **[Nabu-Consume-Produce.html](Nabu-Consume-Produce.html)** in a browser. In GitHub, download the HTML file first. It works offline. Patrick can read straight through the examples and both graphs without choosing a language, a learner or an exercise.
 
 V1 answers two questions about an exercise. **Which language channels does it use?** The plane shows reading, listening, writing and speaking. **How much language does the learner supply?** The line runs from consuming supplied language at 0 to communicating a self-chosen message in the learner’s own words at 100. Both views refer to the same stable exercise IDs. The numbers give an editable order. A ten-point difference carries no unit of difficulty, memory or learning.

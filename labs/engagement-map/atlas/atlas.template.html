@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#f7f8f5">
+<title>Exercise Atlas · Nabu</title><meta name="description" content="Explore how reading, listening, writing and speaking fit across the Nabu exercise bank.">
+<link rel="icon" href="__ICON__"><style>__STYLES__</style>
+</head>
+<body>
+<header class="sitehead"><div class="wrap navinner"><a class="brand" href="../" aria-label="Nabu home"><img src="__ICON__" width="38" height="38" alt=""><b>Nabu</b></a><span class="navdivider"></span><span class="labname">Learning Lab</span><nav aria-label="Page links"><a href="#exercise-index">Exercise index</a><a href="./notes.html">Field notes <span aria-hidden="true">↗</span></a></nav></div></header>
+<main class="wrap">
+<div class="intro"><div><p class="eyebrow">Nabu learning maps</p><h1>The exercise atlas<span>.</span></h1><p class="lead">Trace a word from the language you take in to the language you make.</p></div><a class="notes-top" href="#how-to-read">How to read the map <span aria-hidden="true">↓</span></a></div>
+<section class="atlas" aria-label="Interactive exercise observatory">
+<div class="sky-column">
+<div class="skyframe" id="skyframe">
+<div class="skybar"><div class="plot-name"><span class="signal"></span><span id="plot-label">Channel map</span></div><div class="modes" role="group" aria-label="Map projection"><button type="button" id="plane-mode" aria-pressed="true">Channels</button><button type="button" id="ladder-mode" aria-pressed="false">Ladder</button></div></div>
+<svg id="sky" viewBox="0 0 800 440" tabindex="0" role="group" aria-labelledby="sky-title sky-desc"><title id="sky-title">Zoomable exercise map</title><desc id="sky-desc">Select a channel or an exercise. Use plus and minus to zoom, arrow keys to pan, and Home to return. The exercise index offers a keyboard-accessible list.</desc>
+<defs>
+<radialGradient id="well"><stop offset="0" stop-color="#101421"/><stop offset=".63" stop-color="#151b28"/><stop offset="1" stop-color="#090f17" stop-opacity="0"/></radialGradient>
+<radialGradient id="umbra" cx=".43" cy=".42" r=".7"><stop offset="0" stop-color="#0a101a"/><stop offset=".74" stop-color="#101222"/><stop offset="1" stop-color="#312a43"/></radialGradient>
+<linearGradient id="lens" x1="0" y1=".8" x2="1" y2=".2" gradientUnits="objectBoundingBox"><stop stop-color="#8e7587" stop-opacity=".12"/><stop offset=".35" stop-color="#d7b58b"/><stop offset=".59" stop-color="#ece5ed"/><stop offset=".83" stop-color="#a091bd"/><stop offset="1" stop-color="#8f98a9" stop-opacity=".06"/></linearGradient>
+<linearGradient id="ladder-line"><stop stop-color="#89deca"/><stop offset=".5" stop-color="#b8cbd1"/><stop offset="1" stop-color="#f0bb83"/></linearGradient>
+</defs>
+<g id="background"></g><g id="world"><g id="gridlines"></g><g id="celestial"></g><g id="stars"></g><g id="annotations"></g></g>
+</svg>
+<div class="skyfoot"><span class="chartcode" id="map-status">Four language channels</span><div class="zoom-controls"><button id="zoom-out" type="button" aria-label="Zoom out">−</button><output id="zoom-readout" aria-label="Zoom level">100%</output><button id="zoom-in" type="button" aria-label="Zoom in">+</button><button id="reset" type="button" aria-label="Reset map view" title="Reset map view">⌖</button></div></div>
+</div><div class="cap"><span class="legend"><i class="s-dot"></i>Exercise</span><button type="button" class="legend" id="open-belt" aria-label="Explore cue barriers"><i class="s-rock"></i>Cue barriers</button><button type="button" class="legend" id="open-lens" aria-label="Explore recall as dark matter"><i class="s-lens"></i>Recall</button><span class="gestures">Scroll to zoom · Drag to pan</span></div>
+</div>
+<aside id="detail" class="side" aria-label="Map field guide" aria-live="polite"><div id="detail-interior"><p class="eyebrow">Field guide</p><h2 id="detail-title">A word during a game.</h2><p>A player needs an Arabic word for a joke. Follow the exchange from hearing that word to making a sentence.</p></div><div id="side-actions"></div></aside>
+</section>
+<noscript><p class="noscript">The atlas uses JavaScript for zooming. <a href="./notes.html">Open the complete graph and exercise list in Field notes.</a></p></noscript>
+<section class="reading-key" id="how-to-read" aria-label="How to read the map"><div><span class="keyhead"><span class="orb one"></span>Channels</span><p>Reading and listening receive language. Writing and speaking let someone supply it. One exercise can involve several.</p></div><div><span class="keyhead"><span class="orb two"></span>Ladder</span><p>At 0, the wording is supplied. At 100, the learner chooses the message and its words. Mixed turns sit in between.</p></div><div><span class="keyhead"><span class="orb three"></span>Recall as dark matter</span><p>Silent recall is hidden. A later answer can tell us what someone produced under a particular cue. The halo has no score.</p></div></section>
+<section class="index-section" id="exercise-index"><div class="index-head"><div><p class="eyebrow">The bank</p><h2>Exercise index</h2></div><label class="search"><span aria-hidden="true">⌕</span><input type="search" id="query" aria-label="Find an exercise" placeholder="Find an exercise…"></label></div><p class="index-copy" id="index-count"></p><div id="bank-list"></div><button id="more" type="button" class="secondary">Show more exercises</button></section>
+<footer><a class="smallbrand" href="../">Nabu home</a><a href="./notes.html">Read the field notes ↗</a></footer></main>
+<script type="application/json" id="catalog-data">__CATALOG__</script><script>__SCRIPT__</script></body></html>
