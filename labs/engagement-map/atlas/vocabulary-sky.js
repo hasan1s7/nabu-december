@@ -1,6 +1,6 @@
 (() => {
 'use strict';
-const host=document.getElementById('vocabulary-sky');
+const host=document.getElementById('catalog-sky');
 if(!host)return;
 const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const palettes=['#a9d9bd','#dfc48a','#a4c7df','#c7b9e2','#e6a48e','#b0c88b'];
