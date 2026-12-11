@@ -1,0 +1,273 @@
+{
+  "omni": {
+    "source": "https://raw.githubusercontent.com/NYUCCL/omni_releases/78d86bea97dac1feff7b66d86a0e1de4172bebca/data_release_1/omni_behav_data_release_April-2-2018.csv",
+    "sha256": "51e1aa4c48b4a26f35642a0aebdc624ce1148ea2366df82878dae5a0ceca36b4",
+    "participants": 190,
+    "pairs": 45,
+    "trials": 8550,
+    "correct": 3575,
+    "cohorts": [
+      {
+        "label": "Immediate",
+        "participants": 20,
+        "trials": 900,
+        "correct": 552,
+        "cluster_bootstrap_95": [
+          0.5278,
+          0.7056
+        ]
+      },
+      {
+        "label": "24 hours",
+        "participants": 49,
+        "trials": 2205,
+        "correct": 1156,
+        "cluster_bootstrap_95": [
+          0.4449,
+          0.6059
+        ]
+      },
+      {
+        "label": "48 hours (one participant)",
+        "participants": 1,
+        "trials": 45,
+        "correct": 10,
+        "cluster_bootstrap_95": null
+      },
+      {
+        "label": "72 hours",
+        "participants": 50,
+        "trials": 2250,
+        "correct": 955,
+        "cluster_bootstrap_95": [
+          0.3556,
+          0.4924
+        ]
+      },
+      {
+        "label": "72 hours (scanner study)",
+        "participants": 21,
+        "trials": 945,
+        "correct": 353,
+        "cluster_bootstrap_95": [
+          0.2635,
+          0.491
+        ]
+      },
+      {
+        "label": "7 days",
+        "participants": 49,
+        "trials": 2205,
+        "correct": 549,
+        "cluster_bootstrap_95": [
+          0.1955,
+          0.3079
+        ]
+      }
+    ]
+  },
+  "zerr": {
+    "source": "https://osf.io/download/38u29/",
+    "sha256": "b7976ece42a09b05f09b74c821e758af84bbc0d52ce5383ae722040d3048fe93",
+    "participants": 119,
+    "mean_delay_hours": 51.28,
+    "delay_hours_range": [
+      41.78,
+      78.76
+    ],
+    "tasks": {
+      "Lithuanian–English": {
+        "subjects": 119,
+        "trials_per_full_list_test": 3332,
+        "initial_correct": 1154,
+        "reached_all_28_by_criterion": 119,
+        "mean_blocks_to_criterion": 5.96,
+        "delayed_correct": 1550
+      },
+      "Chinese–English": {
+        "subjects": 119,
+        "trials_per_full_list_test": 3332,
+        "initial_correct": 874,
+        "reached_all_28_by_criterion": 119,
+        "mean_blocks_to_criterion": 6.6,
+        "delayed_correct": 1416
+      }
+    },
+    "resampled_classes": {
+      "seed": 4021,
+      "classes": 10000,
+      "participants_drawn_per_class": 24,
+      "mean_delayed_accuracy": 0.4454,
+      "middle_95_percent_of_simulated_class_means": [
+        0.3698,
+        0.5208
+      ]
+    }
+  },
+  "synthetic": {
+    "dataKind": "Entirely synthetic",
+    "seed": 20261210,
+    "n": 600,
+    "days": 180,
+    "items": 8,
+    "contrast": {
+      "difference": 0.0006472491909385113,
+      "low": -0.005537459283387622,
+      "high": 0.006873977086743044
+    },
+    "sensitivity": [
+      {
+        "scenario": "base",
+        "rates": {
+          "fixed": 0.4029126213592233,
+          "history": 0.4035598705501618
+        },
+        "difference": 0.0006472491909385113,
+        "low": -0.005537459283387622,
+        "high": 0.006873977086743044
+      },
+      {
+        "scenario": "fast_forgetting",
+        "rates": {
+          "fixed": 0.3585760517799353,
+          "history": 0.35825242718446604
+        },
+        "difference": -0.00032362459546925567,
+        "low": -0.005612722170252572,
+        "high": 0.005108556832694764
+      },
+      {
+        "scenario": "higher_response_friction",
+        "rates": {
+          "fixed": 0.38823094004441155,
+          "history": 0.38786084381939306
+        },
+        "difference": -0.0003700962250185048,
+        "low": -0.007641921397379912,
+        "high": 0.00652090525508247
+      }
+    ],
+    "arms": [
+      {
+        "id": "fixed",
+        "practiceSlots": 90346,
+        "final": {
+          "day": 180,
+          "offered": 4800,
+          "scored": 3090,
+          "correct": 1245,
+          "rate": 0.4029126213592233,
+          "lower": 0.259375,
+          "upper": 0.615625
+        },
+        "series": [
+          {
+            "day": 2,
+            "offered": 4800,
+            "scored": 3684,
+            "correct": 853,
+            "rate": 0.23154180238870792,
+            "lower": 0.17770833333333333,
+            "upper": 0.41020833333333334
+          },
+          {
+            "day": 7,
+            "offered": 4800,
+            "scored": 3516,
+            "correct": 966,
+            "rate": 0.27474402730375425,
+            "lower": 0.20125,
+            "upper": 0.46875
+          },
+          {
+            "day": 30,
+            "offered": 4800,
+            "scored": 3609,
+            "correct": 1176,
+            "rate": 0.3258520365752286,
+            "lower": 0.245,
+            "upper": 0.493125
+          },
+          {
+            "day": 90,
+            "offered": 4800,
+            "scored": 3352,
+            "correct": 1231,
+            "rate": 0.3672434367541766,
+            "lower": 0.25645833333333334,
+            "upper": 0.558125
+          },
+          {
+            "day": 180,
+            "offered": 4800,
+            "scored": 3090,
+            "correct": 1245,
+            "rate": 0.4029126213592233,
+            "lower": 0.259375,
+            "upper": 0.615625
+          }
+        ]
+      },
+      {
+        "id": "history",
+        "practiceSlots": 90346,
+        "final": {
+          "day": 180,
+          "offered": 4800,
+          "scored": 3090,
+          "correct": 1247,
+          "rate": 0.4035598705501618,
+          "lower": 0.25979166666666664,
+          "upper": 0.6160416666666667
+        },
+        "series": [
+          {
+            "day": 2,
+            "offered": 4800,
+            "scored": 3684,
+            "correct": 853,
+            "rate": 0.23154180238870792,
+            "lower": 0.17770833333333333,
+            "upper": 0.41020833333333334
+          },
+          {
+            "day": 7,
+            "offered": 4800,
+            "scored": 3516,
+            "correct": 964,
+            "rate": 0.27417519908987487,
+            "lower": 0.20083333333333334,
+            "upper": 0.4683333333333333
+          },
+          {
+            "day": 30,
+            "offered": 4800,
+            "scored": 3609,
+            "correct": 1171,
+            "rate": 0.32446661124965365,
+            "lower": 0.24395833333333333,
+            "upper": 0.4920833333333333
+          },
+          {
+            "day": 90,
+            "offered": 4800,
+            "scored": 3352,
+            "correct": 1227,
+            "rate": 0.36605011933174225,
+            "lower": 0.255625,
+            "upper": 0.5572916666666666
+          },
+          {
+            "day": 180,
+            "offered": 4800,
+            "scored": 3090,
+            "correct": 1247,
+            "rate": 0.4035598705501618,
+            "lower": 0.25979166666666664,
+            "upper": 0.6160416666666667
+          }
+        ]
+      }
+    ]
+  }
+}

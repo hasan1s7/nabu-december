@@ -1,0 +1,379 @@
+{
+  "schemaVersion": 1,
+  "phases": [
+    {
+      "id": "map",
+      "label": "V1 · Describe the interaction",
+      "decision": "Publish the four-channel map and the editable line of exercise formats. A learner can enter at either end."
+    },
+    {
+      "id": "measure",
+      "label": "Next · Decide what one answer means",
+      "decision": "Write a cue- and response-specific rubric before using a memory observation to change a learner record."
+    },
+    {
+      "id": "sequence",
+      "label": "V2 · Decide what to offer next",
+      "decision": "Compare proposed actions at the same decision point. Include continuing the original activity."
+    },
+    {
+      "id": "extend",
+      "label": "Later · Extend the model",
+      "decision": "Add a dimension when it changes a real decision and improves a held-out outcome enough to justify the extra work."
+    }
+  ],
+  "questions": [
+    {
+      "id": "Q01",
+      "phase": "map",
+      "question": "What belongs at the two ends?",
+      "example": "Listening to a podcast without responding is consumption. Initiating an original voice message is production.",
+      "when": "Before placing the first dot.",
+      "decision": "Give each default exercise turn an editorial position from 0 to 100 and a short explanation of what the learner contributes in the target language. Preserve ties and uncertainty.",
+      "check": "Two reviewers explain an endpoint and a mixed case from the prompt and response alone. Revise a label when their reasoning differs.",
+      "dependsOn": [],
+      "sources": [
+        "cefr-2020"
+      ],
+      "status": "design-decision"
+    },
+    {
+      "id": "Q02",
+      "phase": "map",
+      "question": "How can one dot represent a turn with several channels?",
+      "example": "In dictation a learner listens then writes supplied words. In shadowing they listen then speak supplied words. Captions can add reading.",
+      "when": "When placing a mixed or multimodal format.",
+      "decision": "Keep cue and response channels with their order. The plane and line are views of the same stable exercise ID. Distinct actions may share a point or a line position.",
+      "check": "Round-trip a dot edit and inspect its before and after channel record. Trace one episode involving all four channels.",
+      "dependsOn": [
+        "Q01"
+      ],
+      "sources": [
+        "cefr-2020"
+      ],
+      "status": "design-decision"
+    },
+    {
+      "id": "Q03",
+      "phase": "map",
+      "question": "What gets a provisional position in the Bank?",
+      "example": "A generic review session could serve a picture choice or an open message. A lookup may be a step between two turns.",
+      "when": "When the default example has no fixed linguistic response.",
+      "decision": "Show the format and its provisional or administrative meaning. Place a concrete child turn when its cue and response become known. Preserve the original definition and revision.",
+      "check": "A reviewer can locate every Bank ID, distinguish a wrapper from a delivered task and explain an edit without inventing a learner action.",
+      "dependsOn": [
+        "Q01",
+        "Q02"
+      ],
+      "sources": [],
+      "status": "design-decision"
+    },
+    {
+      "id": "Q04",
+      "phase": "map",
+      "question": "Where does a learner enter and what gets shaded?",
+      "example": "Patrick already had a FIFA joke to say. He asked for a way to express pride, received help and, in Hasan’s account, formed a spoken sentence.",
+      "when": "At the first encounter and after every modality change.",
+      "decision": "Allow any entry point. Keep intended action, supplied language, performed channels and source of the report. Unobserved areas begin unknown. Existing languages and prior experience travel with the person.",
+      "check": "A speaking-first report can coexist with assisted lexical access and unobserved writing. A newly opened reading card creates no spoken performance.",
+      "dependsOn": [
+        "Q02"
+      ],
+      "sources": [],
+      "status": "design-decision"
+    },
+    {
+      "id": "Q05",
+      "phase": "map",
+      "question": "Can Patrick understand the graph just by following it?",
+      "example": "An original passage supplies a term, Life Cycle calls one exercise, the reader returns to the source.",
+      "when": "Before inviting a cofounder or instructor to review v1.",
+      "decision": "Make the reading path continuous, keep the target visible and put editing in a separate author view.",
+      "check": "On a fresh phone and desktop, follow the story both ways. Confirm zero setup choices and unchanged learner history. Ask a first-time reader what the dot and line describe.",
+      "dependsOn": [
+        "Q01",
+        "Q03",
+        "Q04"
+      ],
+      "sources": [],
+      "status": "design-decision"
+    },
+    {
+      "id": "Q06",
+      "phase": "measure",
+      "question": "Is it remembering if the learner has a visual hint?",
+      "example": "A picture prompts a Spanish word. Showing the letter g, showing the full word and showing only the animal supply different information.",
+      "when": "Before scoring any new prompt or changing any scheduling rule.",
+      "decision": "Declare what answer unit is hidden and what the initial cue already supplies. Record every extra hint, its timing and who requested it. Apply the cue examples below to the actual first response.",
+      "check": "For one target, test the planned cue, extra meaning, a prefix and the full word. Inspect the keyboard, audio, feedback and visible neighbours for leaks.",
+      "dependsOn": [
+        "Q03",
+        "Q04"
+      ],
+      "sources": [
+        "tulving-1966",
+        "laufer-2004"
+      ],
+      "status": "open"
+    },
+    {
+      "id": "Q07",
+      "phase": "measure",
+      "question": "Can the app know whether an unspoken answer was right?",
+      "example": "A learner silently considers the prompt and says they remembered. Another cannot use the keyboard.",
+      "when": "Before interpreting silence, skips or missing responses.",
+      "decision": "Keep private practice, confidence, explicit inability to recall, a wrong overt answer and unusable input distinct. Report the number offered, attempted, scorable and missing.",
+      "check": "Only a committed, keyed or reviewed response yields an accuracy score. Verify that an unanswered prompt cannot become an incorrect answer after a timeout.",
+      "dependsOn": [
+        "Q06"
+      ],
+      "sources": [
+        "smith-2013"
+      ],
+      "status": "open"
+    },
+    {
+      "id": "Q08",
+      "phase": "measure",
+      "question": "Which part of a successful answer belongs to this term?",
+      "example": "A learner sees a Spanish word and explains its meaning in English. A valid synonym or freshly derived form can convey the intended message.",
+      "when": "Before assigning recognition, recall or production credit across senses or languages.",
+      "decision": "Record answer unit, cue language, response language, sense, allowed alternatives and rubric. Distinguish communicating the idea from retrieving a particular form.",
+      "check": "Review cases with two valid words, two senses, productive morphology, normal input-method suggestions and copied speech. Preserve an ambiguous result for review.",
+      "dependsOn": [
+        "Q06",
+        "Q07"
+      ],
+      "sources": [
+        "laufer-2004"
+      ],
+      "status": "open"
+    },
+    {
+      "id": "Q09",
+      "phase": "measure",
+      "question": "What does the exercise on this device actually require?",
+      "example": "One Mandarin typed gap offers 猫 on a single answer-derived key. A speaking demo can advance when the learner self-marks in silence.",
+      "when": "Before using an exercise variant as a measurement instrument.",
+      "decision": "Bind the prompt, actual term, cue, available input and grading to the event. Store first response before revealing feedback. Keep a source or rubric revision with the result.",
+      "check": "Try the actual format in its supported languages. Verify mismatched terms, forced last matches and inaccessible channels stay distinguishable.",
+      "dependsOn": [
+        "Q03",
+        "Q06",
+        "Q08"
+      ],
+      "sources": [],
+      "status": "open"
+    },
+    {
+      "id": "Q10",
+      "phase": "measure",
+      "question": "How long did access last?",
+      "example": "The learner generated a word after a clue on Monday, saw it in feedback and met it again before Thursday’s check.",
+      "when": "When timing a real follow-up or estimating retention.",
+      "decision": "Keep exposure, practice, answer disclosure and feedback-close clocks separately. Predeclare the time window and report the actual delay. External exposure can be reported or unknown.",
+      "check": "Use fresh cues at a prespecified 48-hour check, sample longer delays separately, balance probe count, and report losses to follow-up.",
+      "dependsOn": [
+        "Q06",
+        "Q07",
+        "Q09"
+      ],
+      "sources": [
+        "karpicke-2008"
+      ],
+      "status": "open"
+    },
+    {
+      "id": "Q11",
+      "phase": "sequence",
+      "question": "Which exercise, if any, should come back now?",
+      "example": "Ten years after studying French, the same learner might write gare readily and ask what pourtant changes in a podcast.",
+      "when": "Once scoped observations are reliable and the menu has more than one reasonable next action.",
+      "decision": "Condition proposals on goal, current sense, available channels, prior documented response, exposure age and time budget. Treat related languages and years away as uncertain clues. Include continuing the source.",
+      "check": "For the same person vary only the term, then vary only the observed history. Record which decision changes and why, including a decision to leave the reader alone.",
+      "dependsOn": [
+        "Q08",
+        "Q09",
+        "Q10"
+      ],
+      "sources": [],
+      "status": "open"
+    },
+    {
+      "id": "Q12",
+      "phase": "sequence",
+      "question": "When does going up or down help?",
+      "example": "Someone composing a message asks for a missing word. Later the same learner wants to try a new message.",
+      "when": "Before promoting an adaptive rule.",
+      "decision": "Treat a change of rung as a proposed change in task demand. Preserve the earlier encounter and its help. Allow starting high, moving down, holding, skipping and returning.",
+      "check": "Hold the candidate menu and budget fixed. Compare plausible same-rung and off-rung actions on fresh delayed answers.",
+      "dependsOn": [
+        "Q11"
+      ],
+      "sources": [
+        "karpicke-2008"
+      ],
+      "status": "open"
+    },
+    {
+      "id": "Q13",
+      "phase": "sequence",
+      "question": "How do we keep the engine from manufacturing its own evidence?",
+      "example": "Nabu serves gato again after a lookup. Its next exposure can look like extra interest if the origin is lost.",
+      "when": "Before using engagement to decide which word or exercise to serve.",
+      "decision": "Record original learner intent, independent encounter, served offer, observed consumption, response, support, return position and later assessment. Keep assessment assignment independent of the recommender.",
+      "check": "Replay repeated engine offers. Check that they consume interruption budget without creating a fresh learner preference. At consenting eligible decision points, randomize between acceptable actions and log probabilities.",
+      "dependsOn": [
+        "Q09",
+        "Q11"
+      ],
+      "sources": [
+        "klasnja-2015"
+      ],
+      "status": "open"
+    },
+    {
+      "id": "Q14",
+      "phase": "sequence",
+      "question": "How do we tell whether the smarter sequence earns its interruptions?",
+      "example": "A synthetic policy can look better in practice while learners receive more hints or fewer follow-up checks.",
+      "when": "Before claiming Nabu improves learning or replacing the fixed route.",
+      "decision": "Assign human learners to fixed and proposed ordering at equal practice time and comparable interruption opportunities. Predeclare fresh form recall and fresh passage comprehension separately.",
+      "check": "Use blind scoring, record missingness and assistance, and estimate uncertainty by learner. Report 48-hour outcomes, burden and a later check. Public human replays and synthetic stress tests support design and debugging.",
+      "dependsOn": [
+        "Q10",
+        "Q12",
+        "Q13"
+      ],
+      "sources": [
+        "klasnja-2015",
+        "karpicke-2008"
+      ],
+      "status": "open"
+    },
+    {
+      "id": "Q15",
+      "phase": "extend",
+      "question": "Which language-specific mechanisms generalize?",
+      "example": "A reusable Arabic pattern can suggest a possible word. Attestation, its meaning in this sentence and the learner’s ability to generate it are separate questions.",
+      "when": "Before reusing an exercise or decision across languages and scripts.",
+      "decision": "Keep lexical links, proposed patterns, conventional senses and learner evidence distinct. Require local review of cues, synonyms, register and input methods.",
+      "check": "Replicate the same teaching decision in a second language that uses a different cue. Hold out constructions and independently review accepted alternatives.",
+      "dependsOn": [
+        "Q08",
+        "Q09",
+        "Q14"
+      ],
+      "sources": [],
+      "status": "open"
+    },
+    {
+      "id": "Q16",
+      "phase": "extend",
+      "question": "Would effort, energy, interaction or mediation change what Nabu does?",
+      "example": "A tired learner may prefer uninterrupted listening. A bilingual speaker may explain a passage aloud for someone else.",
+      "when": "When the existing observations repeatedly leave a concrete teaching or access decision unresolved.",
+      "decision": "Retain purpose and accessibility context. Candidate new dimensions can be optional and revisable. Signed, mixed-script and other interactions may need finer channel descriptions.",
+      "check": "Name the decision an added variable would change, collect only the needed observation, and compare on held-out outcomes and learner burden.",
+      "dependsOn": [
+        "Q11",
+        "Q14"
+      ],
+      "sources": [
+        "cefr-2020"
+      ],
+      "status": "open"
+    }
+  ],
+  "hintCases": [
+    {
+      "id": "free",
+      "label": "Free recall",
+      "prompt": "After yesterday’s lesson, write any words you remember.",
+      "answerShown": "No target or item-specific cue.",
+      "interpretation": "An independently supplied word is evidence it was accessible under this prompt. An omitted word has no individual failure score."
+    },
+    {
+      "id": "picture",
+      "label": "Planned picture cue",
+      "prompt": "Picture of a cat. Give a common Spanish noun for this animal.",
+      "answerShown": "The referent is visible. Spanish text and audio are hidden.",
+      "interpretation": "An accepted first answer is picture-cued form retrieval. Predeclare accepted variants. Unaided here means no extra help beyond this specified cue."
+    },
+    {
+      "id": "semantic",
+      "label": "Extra semantic hint",
+      "prompt": "Same picture and request. The learner opens a clue describing a pet that meows.",
+      "answerShown": "Additional meaning is supplied. Spanish spelling stays hidden.",
+      "interpretation": "A later answer is retrieval under extra semantic assistance. Keep it distinct from a response made before opening the clue."
+    },
+    {
+      "id": "prefix",
+      "label": "Partial form",
+      "prompt": "Same request. The learner asks for the beginning and sees ga…",
+      "answerShown": "Part of the Spanish answer is visible.",
+      "interpretation": "The learner completed a partly supplied form. Record the prefix, its timing and the remaining linguistic contribution."
+    },
+    {
+      "id": "reveal",
+      "label": "Full reveal or candidate",
+      "prompt": "The interface displays gato or reads the word aloud before the learner answers.",
+      "answerShown": "The requested word is available in full.",
+      "interpretation": "Typing or repeating it can document copying or imitation. Selecting it among alternatives can document recognition in that format. Independent retrieval of gato remains open."
+    },
+    {
+      "id": "covert",
+      "label": "Silent attempt",
+      "prompt": "The learner considers the original picture, taps “I remembered it” and supplies no word.",
+      "answerShown": "Private mental content is unknown.",
+      "interpretation": "Keep a self-report and the practice opportunity. A later overt response can be scored under its own cue and delay."
+    }
+  ],
+  "sources": [
+    {
+      "id": "cefr-2020",
+      "title": "Council of Europe (2020), CEFR Companion Volume, pp. 33–34",
+      "url": "https://rm.coe.int/cefr-companion-volume-with-new-descriptors-2020/16809ea0d4#page=34",
+      "finding": "The framework distinguishes reception, production, interaction and mediation. Listening, reading, speaking and writing capture channels. Turn-taking, explanation for another person and cross-language purpose can survive as additional event details."
+    },
+    {
+      "id": "laufer-2004",
+      "title": "Laufer & Goldstein (2004), Testing Vocabulary Knowledge",
+      "url": "https://doi.org/10.1111/j.0023-8333.2004.00260.x",
+      "finding": "In a bilingual vocabulary test with 435 learners of English, performance differed by recognition versus recall and by direction. Their observed ordering concerns these tasks and learners. A Nabu score of 60 has no established equivalent in that study."
+    },
+    {
+      "id": "tulving-1966",
+      "title": "Tulving & Pearlstone (1966), Availability versus accessibility of information in memory for words",
+      "url": "https://doi.org/10.1016/S0022-5371(66)80048-8",
+      "finding": "Adults recalled more studied words when supplied with category names under the reported conditions. A cue can make previously studied information accessible. For a Nabu trace, keep the exact cue and its relation to the requested answer."
+    },
+    {
+      "id": "smith-2013",
+      "title": "Smith, Roediger & Karpicke (2013), Covert retrieval practice benefits retention as much as overt retrieval practice",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/23815513/",
+      "finding": "Across four experiments, silent retrieval practice supported later retention. Later overt tests supplied the observable performance evidence. A silent individual trial leaves the particular answer unavailable for scoring."
+    },
+    {
+      "id": "karpicke-2008",
+      "title": "Karpicke & Roediger (2008), The critical importance of retrieval for learning",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/18276894/",
+      "finding": "In foreign-vocabulary experiments, repeated testing after successful retrieval improved delayed performance under the studied conditions. Extra assessments can therefore change the outcome a sequencing experiment is trying to measure."
+    },
+    {
+      "id": "klasnja-2015",
+      "title": "Klasnja et al. (2015), Microrandomized trials",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/26651463/",
+      "finding": "The paper develops a design for randomizing intervention components at repeated decision points to estimate effects and moderators. Applying that design to vocabulary practice is a proposed evaluation."
+    }
+  ],
+  "maintenance": {
+    "identity": "Each question keeps its stable ID.",
+    "revision": "Append new questions with their dependency, decision point and reason. Keep prior answers, disagreements and evidence references when a decision changes.",
+    "closure": "Resolve a research question only after recording its test, result, date and scope. If evidence changes, reopen the same ID.",
+    "statusMeaning": {
+      "design-decision": "Provisional v1 convention, open to revision.",
+      "open": "Research or product decision still to be tested."
+    }
+  }
+}
